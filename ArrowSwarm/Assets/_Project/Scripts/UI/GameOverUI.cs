@@ -29,6 +29,8 @@ namespace ArrowSwarm.UI
         [Header("Action Buttons")]
         [SerializeField] private Button _retryButton;
         [SerializeField] private Button _mainMenuButton;
+        [Tooltip("Watch a rewarded ad to continue the attempt with mobs cleared and full lives. Hidden once no continue is left.")]
+        [SerializeField] private Button _reviveButton;
 
         [Header("Visual Placeholders")]
         [SerializeField] private Image _boardFrameImage;
@@ -36,6 +38,7 @@ namespace ArrowSwarm.UI
 
         private Coroutine _fadeCoroutine;
         private bool _isShowing;
+        private bool _awaitingAd;
 
         private void Awake()
         {
@@ -128,6 +131,12 @@ namespace ArrowSwarm.UI
                 if (btn != null) _mainMenuButton = btn.GetComponent<Button>();
             }
 
+            if (_reviveButton == null)
+            {
+                var btn = transform.Find("DialogBox/ButtonsContainer/ReviveBtn");
+                if (btn != null) _reviveButton = btn.GetComponent<Button>();
+            }
+
             if (_bottomBadgeImage == null)
             {
                 var badge = transform.Find("DialogBox/BottomBadge");
@@ -139,12 +148,14 @@ namespace ArrowSwarm.UI
         {
             if (_retryButton != null) _retryButton.onClick.AddListener(OnRetry);
             if (_mainMenuButton != null) _mainMenuButton.onClick.AddListener(OnMainMenu);
+            if (_reviveButton != null) _reviveButton.onClick.AddListener(OnRevive);
         }
 
         private void UnsubscribeButtons()
         {
             if (_retryButton != null) _retryButton.onClick.RemoveListener(OnRetry);
             if (_mainMenuButton != null) _mainMenuButton.onClick.RemoveListener(OnMainMenu);
+            if (_reviveButton != null) _reviveButton.onClick.RemoveListener(OnRevive);
         }
 
         /// <summary>
@@ -176,6 +187,12 @@ namespace ArrowSwarm.UI
             if (_levelText != null)
             {
                 _levelText.text = $"Level {level} Failed";
+            }
+
+            _awaitingAd = false;
+            if (_reviveButton != null)
+            {
+                _reviveButton.gameObject.SetActive(GameManager.Instance != null && GameManager.Instance.CanRevive);
             }
 
             if (_canvasGroup != null)
@@ -225,6 +242,32 @@ namespace ArrowSwarm.UI
             InputManager.Instance?.BlockInput(0.35f);
             Hide(instant: true);
             LevelManager.Instance?.RetryLevel();
+        }
+
+        private void OnRevive()
+        {
+            if (_awaitingAd || !_isShowing || GameManager.Instance == null || !GameManager.Instance.CanRevive) return;
+            AudioManager.Instance?.PlayButtonClick();
+            var ads = ArrowSwarm.Ads.AdManager.Instance;
+            if (ads == null) return;
+
+            // Lock the panel while the ad is up so Retry/Main Menu cannot race the reward.
+            _awaitingAd = true;
+            if (_canvasGroup != null) _canvasGroup.interactable = false;
+            ads.ShowRewardedAd(success =>
+            {
+                if (this == null) return;
+                _awaitingAd = false;
+                bool stillLost = _isShowing && GameManager.Instance != null && GameManager.Instance.CanRevive;
+                if (!success || !stillLost)
+                {
+                    if (_isShowing && _canvasGroup != null) _canvasGroup.interactable = true;
+                    return;
+                }
+
+                Hide();
+                GameManager.Instance.TryRevive();
+            });
         }
 
         private void OnMainMenu()
