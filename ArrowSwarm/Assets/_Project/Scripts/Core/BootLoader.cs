@@ -57,7 +57,35 @@ namespace ArrowSwarm.Core
             }
         }
 
+        private const float MaxInitialUpdateWaitSeconds = 2.5f;
+
         private void OnLoadingCompleted()
+        {
+            StartCoroutine(ProceedAfterUpdateGateRoutine());
+        }
+
+        private IEnumerator ProceedAfterUpdateGateRoutine()
+        {
+            if (AppUpdateManager.HasInstance)
+            {
+                float waited = 0f;
+                while (!AppUpdateManager.Instance.HasCompletedInitialCheck && waited < MaxInitialUpdateWaitSeconds)
+                {
+                    waited += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+
+                // Never transition into gameplay/menu while a mandatory Google Play update is blocking.
+                while (AppUpdateManager.HasInstance && AppUpdateManager.Instance.IsUpdateBlocking)
+                {
+                    yield return null;
+                }
+            }
+
+            TransitionToNextScene();
+        }
+
+        private void TransitionToNextScene()
         {
             string targetScene = "MainMenuScene";
             if (Data.DataManager.Instance != null && !Data.DataManager.Instance.IsTutorialCompleted)

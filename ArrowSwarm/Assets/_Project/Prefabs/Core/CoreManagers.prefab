@@ -34,6 +34,7 @@ GameObject:
   - component: {fileID: 8891129683768234088}
   - component: {fileID: 6436622014099591335}
   - component: {fileID: 1905478818183369392}
+  - component: {fileID: 4528448914634256834}
   m_Layer: 0
   m_Name: CoreManagers
   m_TagString: Untagged
@@ -495,6 +496,20 @@ MonoBehaviour:
   _layer3SortingOrder: -9
   _innerMargin: 0.55
   _outerMargin: 0.55
+--- !u!114 &4528448914634256834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036625359666785736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63b68a757f4fccf409734f3b1aa71e7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.Core.AppUpdateManager
+  _enableInAppUpdates: 1
+  _retryDelaySeconds: 0.5
 --- !u!1 &1532447086922548065
 GameObject:
   m_ObjectHideFlags: 0
