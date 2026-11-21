@@ -11,6 +11,8 @@ namespace ArrowSwarm.Core
     {
         [Header("Lives")]
         [SerializeField] private int _maxLives = 3;
+        [Tooltip("How many times a Defense attempt can be continued after Game Over by watching a rewarded ad.")]
+        [SerializeField, Min(0)] private int _maxRevivesPerLevel = 1;
 
         [Header("Arrow")]
         [SerializeField] private float _arrowMoveSpeed = 15f;
@@ -71,6 +73,9 @@ namespace ArrowSwarm.Core
         // --- Properties ---
         /// <summary>Maximum number of lives per level.</summary>
         public int MaxLives => _maxLives;
+
+        /// <summary>Rewarded-ad continues allowed per Defense attempt.</summary>
+        public int MaxRevivesPerLevel => _maxRevivesPerLevel;
 
         /// <summary>Arrow movement speed in units/second.</summary>
         public float ArrowMoveSpeed => _arrowMoveSpeed;

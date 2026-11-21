@@ -161,6 +161,7 @@ namespace ArrowSwarm.Core
 
             // Start playing
             GameManager.Instance.InitializeLives();
+            GameManager.Instance.ResetRevives();
             InputManager.Instance?.BlockInput(0.4f);
             GameManager.Instance.SetState(GameState.Playing);
 

@@ -1,6 +1,7 @@
 namespace ArrowSwarm.Core
 {
     using System;
+    using ArrowSwarm.Mob;
     using ArrowSwarm.Utils;
     using UnityEngine;
     using UnityEngine.SceneManagement;
@@ -15,6 +16,7 @@ namespace ArrowSwarm.Core
 
         private GameState _currentState = GameState.Loading;
         private int _currentLives;
+        private int _revivesUsed;
 
         /// <summary>Current game configuration asset.</summary>
         public GameConfig Config
@@ -54,6 +56,9 @@ namespace ArrowSwarm.Core
 
         /// <summary>Fired when the level is lost.</summary>
         public static event Action OnLevelLost;
+
+        /// <summary>Fired after a lost attempt is continued with a rewarded ad.</summary>
+        public static event Action OnLevelRevived;
 
         /// <summary>Fired when an arrow is fired successfully.</summary>
         public static event Action OnArrowFired;
@@ -111,6 +116,35 @@ namespace ArrowSwarm.Core
         {
             _currentLives = _gameConfig != null ? _gameConfig.MaxLives : 3;
             OnLivesChanged?.Invoke(_currentLives);
+        }
+
+        /// <summary>Starts a fresh attempt: every continue is available again.</summary>
+        public void ResetRevives()
+        {
+            _revivesUsed = 0;
+        }
+
+        /// <summary>Whether the lost Defense attempt can still be continued with a rewarded ad.</summary>
+        public bool CanRevive => _currentState == GameState.Lose &&
+            _revivesUsed < (_gameConfig != null ? _gameConfig.MaxRevivesPerLevel : 1) &&
+            ArrowSwarm.Puzzle.PuzzleSession.Active == null;
+
+        /// <summary>
+        /// Continues the lost attempt where it stopped: arrows stay, every mob is cleared,
+        /// spawning restarts from its first wave and lives refill to full.
+        /// </summary>
+        public bool TryRevive()
+        {
+            if (!CanRevive) return false;
+            _revivesUsed++;
+            Time.timeScale = 1f;
+            if (MobSpawner.HasInstance) MobSpawner.Instance.RestartSpawning();
+            InitializeLives();
+            InputManager.Instance?.BlockInput(0.35f);
+            SetState(GameState.Playing);
+            OnLevelRevived?.Invoke();
+            LogDebug($"Level revived ({_revivesUsed} used)");
+            return true;
         }
 
         /// <summary>

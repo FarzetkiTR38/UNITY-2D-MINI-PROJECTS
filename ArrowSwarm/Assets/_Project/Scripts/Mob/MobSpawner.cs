@@ -31,6 +31,8 @@ namespace ArrowSwarm.Mob
         private float _desiredSpacing = 1.6f;
         private float _gapCloseMultiplier = 1.5f;
         private bool _isFrozen;
+        private LevelParams _levelParams;
+        private bool _hasLevelParams;
 
         /// <summary>Fired whenever a mob is spawned at the start portal.</summary>
         public static event System.Action OnMobSpawned;
@@ -112,6 +114,8 @@ namespace ArrowSwarm.Mob
         /// </summary>
         public void StartSpawning(LevelParams levelParams)
         {
+            _levelParams = levelParams;
+            _hasLevelParams = true;
             StopSpawning();
             ClearAllMobs();
 
@@ -144,6 +148,16 @@ namespace ArrowSwarm.Mob
             _spawnCoroutine = StartCoroutine(InfiniteContinuousSpawnRoutine(levelParams, spawnInterval));
 
             LogDebug($"Infinite spawning started: Length={totalPathLength:F1}, Speed={_baseMobSpeed:F2}, Scale={_mobScaleFactor:F2}x, Spacing={_desiredSpacing:F2}, Interval={spawnInterval:F2}s");
+        }
+
+        /// <summary>
+        /// Clears every mob and restarts spawning of the current level from its first wave
+        /// (used when a lost attempt is continued).
+        /// </summary>
+        public void RestartSpawning()
+        {
+            if (!_hasLevelParams) { ClearAllMobs(); return; }
+            StartSpawning(_levelParams);
         }
 
         /// <summary>
