@@ -39,8 +39,8 @@ namespace ArrowSwarm.Data
                 }
             }
             if (!playerFound) entries.Add(player);
-            return entries.OrderByDescending(entry => entry.HighestLevel)
-                .ThenByDescending(entry => entry.TotalStars).Take(count).ToList();
+            LeaderboardScore.Sort(entries);
+            return entries.Take(count).ToList();
         }
 
         private static LeaderboardEntry CopyDisplayEntry(LeaderboardEntry entry)

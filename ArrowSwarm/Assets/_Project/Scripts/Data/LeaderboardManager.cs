@@ -26,7 +26,9 @@ namespace ArrowSwarm.Data
         protected override void OnSingletonAwake()
         {
             _cloudService = CreateCloudService();
+            QueueResubmitAfterFormulaChange();
             LoadCachedLeaderboard();
+            LeaderboardScore.Sort(_cachedEntries);
             _ = InitializeAndSyncAsync();
         }
 
@@ -87,7 +89,7 @@ namespace ArrowSwarm.Data
         public Task<List<LeaderboardEntry>> RefreshFromCloudAsync(int count = 10) => RefreshCoreAsync(count, true);
 
         /// <summary>
-        /// Submits the current player's highest level and stars to UGS.
+        /// Submits the current player's Defense level and total stars (all modes) to UGS.
         /// If offline, marks pending sync for when network becomes available.
         /// </summary>
         public async Task<bool> SubmitScoreAsync(int highestLevel, int totalStars)
