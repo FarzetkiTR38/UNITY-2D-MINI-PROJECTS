@@ -138,6 +138,14 @@ namespace ArrowSwarm.Core.Editor
             Check(game.CurrentState == GameState.Win, "level won after both halves finished (" + (Time.time - fireTime).ToString("F2") + " s)");
             Check(lastAlive == 0, "arrows themselves cleared every mob before the win (" + lastAlive + " left of " + before + ")");
 
+            int leftovers = 0;
+            foreach (var arrow in spawner.ActiveArrows)
+            {
+                var line = arrow != null ? arrow.GetComponentInChildren<LineRenderer>() : null;
+                if (line != null && line.enabled && line.positionCount >= 2) leftovers++;
+            }
+            Check(leftovers == 0, "no finished arrow body left on the path (" + leftovers + ")");
+
             var listed = new System.Collections.Generic.HashSet<Arrow>(spawner.ActiveArrows);
             int strays = 0;
             foreach (var arrow in UnityEngine.Object.FindObjectsByType<Arrow>(FindObjectsSortMode.None))

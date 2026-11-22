@@ -246,6 +246,8 @@ namespace ArrowSwarm.Arrow
             {
                 _isMoving = false;
                 _mode = MovementMode.None;
+                // A long frame can jump past the end without a final draw; never leave the last body on the path.
+                _arrow?.Visuals?.UpdateSlitheringBody(null, transform.position, transform.rotation, false);
                 CompleteMovement();
                 return;
             }
