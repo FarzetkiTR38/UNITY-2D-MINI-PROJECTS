@@ -21,6 +21,7 @@ namespace ArrowSwarm.Mob
         private void HandleDamageTaken(int damage, int remainingHP)
         {
             UpdateHPDisplay(remainingHP);
+            if (remainingHP > 0) PunchHpText();
             if (!_isShaking && _spriteRenderer != null && gameObject.activeInHierarchy)
             {
                 _flashCoroutine = StartCoroutine(FlashCoroutine());

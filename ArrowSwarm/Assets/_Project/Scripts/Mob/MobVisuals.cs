@@ -40,6 +40,7 @@ namespace ArrowSwarm.Mob
         public void Initialize(int hp)
         {
             StopDamageFlash();
+            ResetHpText();
             _isFrozen = false;
             if (_spriteRenderer != null)
             {
@@ -72,7 +73,8 @@ namespace ArrowSwarm.Mob
         /// <summary>Updates the HP text display.</summary>
         public void UpdateHPDisplay(int currentHP)
         {
-            if (_hpText != null) _hpText.text = currentHP.ToString();
+            if (_hpText != null) _hpText.SetText("{0}", currentHP);
+            ApplyHpColor(currentHP);
         }
 
         /// <summary>Applies freeze tint and pauses the authored sprite animation.</summary>
@@ -96,6 +98,7 @@ namespace ArrowSwarm.Mob
         public void ResetVisuals()
         {
             StopDamageFlash();
+            ResetHpText();
             _isFrozen = false;
             _animation?.ResetAnimation();
             if (_spriteRenderer != null)
