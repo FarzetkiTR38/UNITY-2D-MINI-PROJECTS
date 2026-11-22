@@ -11,7 +11,7 @@ namespace ArrowSwarm.UI
     public class ShopProductRow : MonoBehaviour
     {
         /// <summary>Which configured product this row sells.</summary>
-        public enum ProductKind { RemoveAds }
+        public enum ProductKind { RemoveAds, StarterPack }
 
         [SerializeField] private ProductKind _product;
         [SerializeField] private Button _buyButton;
@@ -38,7 +38,7 @@ namespace ArrowSwarm.UI
             {
                 var config = GameManager.HasInstance ? GameManager.Instance.Config : null;
                 if (config == null) return null;
-                return config.RemoveAdsProductId;
+                return _product == ProductKind.StarterPack ? config.StarterPackProductId : config.RemoveAdsProductId;
             }
         }
 
