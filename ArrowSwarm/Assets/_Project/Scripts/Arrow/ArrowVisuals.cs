@@ -57,14 +57,15 @@ namespace ArrowSwarm.Arrow
         // Curated vivid spectrum palette for dynamic multi-color rainbow
         private static readonly Color[] CuratedRainbowPalette = new Color[]
         {
-            new Color(0.39f, 0.71f, 0.96f, 1f), // Electric Sky Blue (#64B5F6)
-            new Color(0.30f, 0.85f, 0.90f, 1f), // Cyan Teal
-            new Color(0.48f, 0.85f, 0.52f, 1f), // Mint Green (#81C784)
-            new Color(1.00f, 0.84f, 0.30f, 1f), // Golden Sun Yellow
-            new Color(1.00f, 0.62f, 0.30f, 1f), // Vivid Orange (#FFB74D)
-            new Color(0.98f, 0.38f, 0.55f, 1f), // Coral Rose (#FF6B8B)
-            new Color(0.73f, 0.41f, 0.82f, 1f), // Orchid Violet (#BA68C8)
-            new Color(0.50f, 0.45f, 0.95f, 1f), // Electric Indigo
+            // Saturated, clearly separated hues so the arrow reads as a rainbow, not as one blue tint.
+            new Color(1.00f, 0.25f, 0.30f, 1f), // Red
+            new Color(1.00f, 0.58f, 0.12f, 1f), // Orange
+            new Color(1.00f, 0.88f, 0.18f, 1f), // Yellow
+            new Color(0.30f, 0.86f, 0.33f, 1f), // Green
+            new Color(0.15f, 0.80f, 0.95f, 1f), // Cyan
+            new Color(0.28f, 0.45f, 1.00f, 1f), // Blue
+            new Color(0.62f, 0.33f, 0.98f, 1f), // Violet
+            new Color(0.96f, 0.30f, 0.78f, 1f), // Magenta
         };
 
         private static Color SampleRainbowColor(float normalizedT)
@@ -370,6 +371,7 @@ namespace ArrowSwarm.Arrow
                 _headTransform.localScale = _baseHeadScale != Vector3.zero ? _baseHeadScale : Vector3.one * _headSize;
             }
 
+            SetRainbowSparkles(rainbow);
             if (rainbow)
             {
                 UpdateRainbowColor();
@@ -497,8 +499,9 @@ namespace ArrowSwarm.Arrow
         {
             if (!_isRainbow || _lineRenderer == null) return;
 
-            float flowSpeed = 0.75f;
-            float repeatCycles = Mathf.Clamp((_arrow != null ? _arrow.Weight : 4) * 0.4f, 1.2f, 3.0f);
+            float flowSpeed = 1.4f;
+            // At least one full spectrum along the body, even for short arrows and mid-flight trimmed bodies.
+            float repeatCycles = Mathf.Clamp((_arrow != null ? _arrow.Weight : 4) * 0.35f, 1.0f, 2.2f);
             float timeOffset = Time.time * flowSpeed;
 
             int keyCount = _rainbowColorKeys.Length;
@@ -743,6 +746,7 @@ namespace ArrowSwarm.Arrow
             _isSpawning = false;
             _isPulsing = false;
             _isRainbow = false;
+            StopRainbowSparkles();
             _pulseTimer = 0f;
             _pulseAmount = 0.05f;
             _pulseSpeed = 2f;
