@@ -198,6 +198,15 @@ namespace ArrowSwarm.Arrow
             Vector2 exitPoint = GridManager.Instance.GetGridExitPoint(HeadPoint, _headDirection);
             _movement?.StartMovement(this, exitPoint);
 
+            // The last (rainbow) arrow splits where it meets the path: a twin runs the other way
+            // so both halves of the loop are swept and the two meet at the portal.
+            // No new mobs join during the finale, so the two rainbows really clear the board.
+            if (_isRainbow && ArrowSpawner.HasInstance)
+            {
+                ArrowSpawner.Instance.LaunchRainbowTwin(this, exitPoint);
+                if (ArrowSwarm.Mob.MobSpawner.HasInstance) ArrowSwarm.Mob.MobSpawner.Instance.StopSpawning();
+            }
+
             // Update visuals
             _visuals?.PlayFireEffect();
 
@@ -210,6 +219,18 @@ namespace ArrowSwarm.Arrow
             GameManager.Instance.HandleArrowFired();
 
             LogDebug($"Arrow FIRED at {HeadPoint}, Dir={_headDirection}, W={Weight}");
+        }
+
+        /// <summary>
+        /// Launches this pooled copy as the rainbow twin: it shares the source's body and grid exit,
+        /// then follows the path with the mobs. It never sits on the grid and raises no fire events.
+        /// </summary>
+        internal void LaunchAsRainbowTwin(Vector2 exitPoint)
+        {
+            _isFired = true;
+            _movement = GetComponent<ArrowMovement>();
+            _movement?.StartMovement(this, exitPoint, followMobDirection: true);
+            _visuals?.PlayFireEffect();
         }
 
         /// <summary>

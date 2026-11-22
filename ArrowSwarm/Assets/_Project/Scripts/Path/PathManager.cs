@@ -155,6 +155,22 @@ namespace ArrowSwarm.Path
             return _finishPoint;
         }
 
+        /// <summary>
+        /// Builds the forward route from the entry point to the finish, the same way the mobs walk.
+        /// Used by the rainbow twin so the two halves of the loop are cleared at once.
+        /// </summary>
+        public List<Vector2> GetForwardPathWaypoints(Vector2 entryWorldPos)
+        {
+            int closestSegmentIndex = FindClosestSegment(entryWorldPos);
+            var forwardPath = new List<Vector2> { GetClosestPointOnSegment(entryWorldPos, closestSegmentIndex) };
+            for (int i = closestSegmentIndex + 1; i < _waypoints.Count; i++)
+            {
+                forwardPath.Add(_waypoints[i]);
+            }
+
+            return forwardPath;
+        }
+
         private int FindClosestSegment(Vector2 point)
         {
             float minDist = float.MaxValue;

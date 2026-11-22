@@ -224,6 +224,22 @@ namespace ArrowSwarm.Arrow
         }
 
         /// <summary>
+        /// Spawns a rainbow copy of <paramref name="source"/> that overlaps it until the path and then
+        /// sweeps the other half of the loop. Counted as a moving arrow so the win waits for both.
+        /// </summary>
+        internal void LaunchRainbowTwin(Arrow source, Vector2 exitPoint)
+        {
+            if (_arrowPool == null || source == null) return;
+            Arrow twin = _arrowPool.Get();
+            twin.transform.position = source.transform.position;
+            twin.Initialize(new List<Vector2Int>(source.PathPoints), source.HeadDirection, true, 0f, false);
+            _activeArrows.Add(twin);
+            _movingArrowsCount++;
+            twin.LaunchAsRainbowTwin(exitPoint);
+            LogDebug($"Rainbow twin launched from {source.HeadPoint}");
+        }
+
+        /// <summary>
         /// Finds the last unfired arrow and promotes it to rainbow.
         /// </summary>
         private void PromoteLastArrowToRainbow()

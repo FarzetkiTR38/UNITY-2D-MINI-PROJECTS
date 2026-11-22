@@ -76,7 +76,9 @@ namespace ArrowSwarm.Arrow
         /// Starts the slithering arrow movement along its unified trajectory:
         /// Tail -> Head -> Grid Exit -> Reverse Enemy Path.
         /// </summary>
-        public void StartMovement(Arrow arrow, Vector2 gridExitPoint)
+        /// <param name="followMobDirection">When true the arrow turns the other way on the path and runs to the finish
+        /// with the mobs (the rainbow twin), instead of back toward the spawn portal.</param>
+        public void StartMovement(Arrow arrow, Vector2 gridExitPoint, bool followMobDirection = false)
         {
             _arrow = arrow;
             arrow.Visuals?.StopFeedback();
@@ -111,8 +113,11 @@ namespace ArrowSwarm.Arrow
                 _trajectory.Add(gridExitPoint);
             }
 
-            // Step C: Add reverse enemy path waypoints
-            var reversePath = ArrowSwarm.Path.PathManager.Instance?.GetArrowPathWaypoints(gridExitPoint);
+            // Step C: Add enemy path waypoints (reverse toward the portal, or forward for the rainbow twin)
+            var pathManager = ArrowSwarm.Path.PathManager.Instance;
+            var reversePath = pathManager == null ? null : followMobDirection
+                ? pathManager.GetForwardPathWaypoints(gridExitPoint)
+                : pathManager.GetArrowPathWaypoints(gridExitPoint);
             if (reversePath != null)
             {
                 for (int i = 0; i < reversePath.Count; i++)
