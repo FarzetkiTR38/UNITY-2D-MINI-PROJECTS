@@ -98,7 +98,8 @@ namespace ArrowSwarm.Ads
         public void ShowInterstitialAd(Action onClosed)
         {
             ResolveService();
-            if (_isShowingAd) { onClosed?.Invoke(); return; }
+            // Remove Ads / Starter Pack owners never see interstitials; rewarded ads stay player-initiated.
+            if (_isShowingAd || Entitlements.AdsRemoved) { onClosed?.Invoke(); return; }
             if (_adService != null && _adService.IsInterstitialAdReady())
             {
                 _lastInterstitialTime = Time.realtimeSinceStartup;

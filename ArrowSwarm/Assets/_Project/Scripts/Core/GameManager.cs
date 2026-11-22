@@ -94,6 +94,7 @@ namespace ArrowSwarm.Core
             var analytics = GameAnalytics.Instance;
             var review = ReviewPrompter.Instance;
             var achievements = AchievementManager.Instance;
+            var store = StoreManager.Instance;
             var touchEffectMgr = ArrowSwarm.Effects.TouchEffectManager.Instance;
             var audioMgr = ArrowSwarm.Audio.AudioManager.Instance;
             var locMgr = ArrowSwarm.Localization.LocalizationManager.Instance;
