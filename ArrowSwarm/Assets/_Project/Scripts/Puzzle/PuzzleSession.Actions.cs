@@ -49,12 +49,12 @@ namespace ArrowSwarm.Puzzle
             float distance = blocked ? Mathf.Max(.1f, Mathf.Min(obstacle - _config.StrokeWidth, wallDistance + _config.WallOffset - _config.StrokeWidth) - view.HeadForwardOffset)
                 : wallDistance + view.Length + _config.WallOffset + _config.HeadSize;
             float speed = blocked ? _config.Speed : Mathf.Max(_config.Speed, distance / _config.MaximumFlightDuration);
-            if (!blocked) { _removed[index] = true; Remaining--; AudioManager.Instance?.PlayArrowFire(false); }
+            if (!blocked) { _removed[index] = true; Remaining--; AudioManager.Instance?.PlayArrowFire(false); ArrowSwarm.Core.HapticManager.TriggerLight(); }
             float travel = 0;
             while (travel < distance) { travel = Mathf.Min(distance, travel + Time.deltaTime * speed); view.RenderTravel(travel); yield return null; }
             if (blocked)
             {
-                Lives = Mathf.Max(0, Lives - 1); AudioManager.Instance?.PlayArrowWrong(); Notify();
+                Lives = Mathf.Max(0, Lives - 1); AudioManager.Instance?.PlayArrowWrong(); ArrowSwarm.Core.HapticManager.TriggerWarning(); Notify();
                 if (version != _version) yield break;
                 while (travel > 0) { travel = Mathf.Max(0, travel - Time.deltaTime * _config.Speed); view.RenderTravel(travel); yield return null; }
             }
@@ -104,10 +104,11 @@ namespace ArrowSwarm.Puzzle
             if (won)
             {
                 AudioManager.Instance?.PlayLevelWin();
+                ArrowSwarm.Core.HapticManager.TriggerSuccess();
                 if (!_awarded && !Preview) { _awarded = true; DataManager.Instance.CompletePuzzleLevel(_mode, LevelNumber, Lives, _catalog.Count); }
                 SetMessage(LastLevel ? "puzzle_campaign_complete" : "puzzle_cleared");
             }
-            else AudioManager.Instance?.PlayLevelLose();
+            else { AudioManager.Instance?.PlayLevelLose(); ArrowSwarm.Core.HapticManager.TriggerHeavy(); }
             Notify();
         }
 

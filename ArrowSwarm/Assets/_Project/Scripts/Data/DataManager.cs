@@ -384,8 +384,11 @@ namespace ArrowSwarm.Data
         public void SetVibrationEnabled(bool enabled)
         {
             if (_playerData == null) return;
+            bool turnedOn = enabled && !_playerData.vibrationEnabled;
             _playerData.vibrationEnabled = enabled;
             NotifyAndSave(false);
+            // Turning vibration on previews it so the player feels the setting work.
+            if (turnedOn) ArrowSwarm.Core.HapticManager.TriggerMedium();
         }
 
         /// <summary>
