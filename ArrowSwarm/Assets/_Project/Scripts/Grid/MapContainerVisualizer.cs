@@ -13,7 +13,7 @@ namespace ArrowSwarm.Grid
     /// the mob path always flows through the exact center of the grey channel.
     /// 100% procedural — no external sprite assets required.
     /// </summary>
-    public class MapContainerVisualizer : MonoBehaviour
+    public partial class MapContainerVisualizer : MonoBehaviour
     {
         [Header("Layer 1: Camera Background")]
         [SerializeField] private Color _cameraBackgroundColor = new Color(0.96f, 0.94f, 0.90f, 1f); // #F5EFE6
@@ -22,7 +22,7 @@ namespace ArrowSwarm.Grid
         [Header("Layer 2: Outer Track Container Card")]
         [SerializeField] private Color _outerContainerColor = new Color(0.92f, 0.89f, 0.85f, 1f); // #EBE4D8
         [SerializeField] private Color _darkOuterContainerColor = new Color(0.065f, 0.080f, 0.135f, 1f); // #111422
-        [SerializeField] private int _layer2SortingOrder = -10;
+        [SerializeField] private int _layer2SortingOrder = -12;
 
         [Header("Layer 3: Inner Grid Card Surface")]
         [SerializeField] private Color _innerGridColor = new Color(0.99f, 0.98f, 0.97f, 1f); // #FDFBF7
@@ -95,6 +95,7 @@ namespace ArrowSwarm.Grid
             {
                 _innerGridRenderer.color = isDark ? _darkInnerGridColor : _innerGridColor;
             }
+            ApplyDecorColors(isDark);
         }
 
         /// <summary>
@@ -146,6 +147,8 @@ namespace ArrowSwarm.Grid
             float innerH = totalGridHeight + 2f * cardMargin;
             EnsureCardLayer(ref _innerGridRenderer, "Layer3_InnerGridCard", center,
                 new Vector2(innerW, innerH), innerColor, _layer3SortingOrder, 28f);
+
+            BuildDecor(center, new Vector2(innerW, innerH), spacing, isDark);
         }
 
         /// <summary>
@@ -174,9 +177,8 @@ namespace ArrowSwarm.Grid
                 }
             }
 
-            // Generate 100% procedural 9-sliced rounded rectangle sprite
-            Sprite cardSprite = ProceduralSpriteUtility.CreateRoundedRectangleSprite(256, 256, cornerRadius, Color.white);
-            renderer.sprite = cardSprite;
+            // Procedural 9-sliced rounded rectangle, generated once per corner radius instead of every level.
+            renderer.sprite = GetCardSprite(cornerRadius);
             renderer.drawMode = SpriteDrawMode.Sliced;
             renderer.size = size;
             renderer.color = color;
