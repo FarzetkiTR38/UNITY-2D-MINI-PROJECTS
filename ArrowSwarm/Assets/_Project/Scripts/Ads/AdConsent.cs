@@ -34,7 +34,8 @@ namespace ArrowSwarm.Ads
         public static void Gather(MonoBehaviour owner, Action onCanRequestAds)
         {
 #if UNITY_EDITOR
-            onCanRequestAds?.Invoke();
+            _readyRaised = false;
+            Raise(onCanRequestAds);
 #else
             _readyRaised = false;
             // A choice made in a previous session already allows requests; do not wait for the network.
@@ -80,11 +81,20 @@ namespace ArrowSwarm.Ads
             catch (Exception) { return false; }
         }
 
+        /// <summary>True once consent allows requests (or was not required) in this session.</summary>
+        public static bool CanCollect { get; private set; }
+
+        /// <summary>Raised once per session when <see cref="CanCollect"/> becomes true (analytics waits for it).</summary>
+        public static event Action OnCanCollect;
+
         private static void Raise(Action callback)
         {
             if (_readyRaised) return;
             _readyRaised = true;
             callback?.Invoke();
+            if (CanCollect) return;
+            CanCollect = true;
+            OnCanCollect?.Invoke();
         }
     }
 }
