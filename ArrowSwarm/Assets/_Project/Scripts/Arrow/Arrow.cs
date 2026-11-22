@@ -23,6 +23,9 @@ namespace ArrowSwarm.Arrow
         private bool _isBlockedAnimating;
         private bool _isMarkedBlocked;
 
+        /// <summary>Mobs killed by this flight so far (combo ladder).</summary>
+        internal int ComboKills;
+
         /// <summary>Direction the arrow head faces.</summary>
         public ArrowDirection HeadDirection => _headDirection;
 
@@ -110,6 +113,7 @@ namespace ArrowSwarm.Arrow
             _isBlockedAnimating = false;
             _isMarkedBlocked = false;
             _isRainbow = isRainbow;
+            ComboKills = 0;
 
             _movement = GetComponent<ArrowMovement>();
             _visuals = GetComponent<ArrowVisuals>();
@@ -276,6 +280,7 @@ namespace ArrowSwarm.Arrow
             _isBlockedAnimating = false;
             _isMarkedBlocked = false;
             _isRainbow = false;
+            ComboKills = 0;
             _pathPoints.Clear();
             _movement?.ResetMovement();
             _visuals?.ResetVisuals();

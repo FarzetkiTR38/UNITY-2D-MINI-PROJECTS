@@ -78,6 +78,8 @@ namespace ArrowSwarm.Audio
         public void PlayMobHit() => PlaySFX(_sfxLibrary?.MobHit);
         /// <summary>Plays the terminal mob cue without an additional hurt cue.</summary>
         public void PlayMobDie() => PlaySFX(_sfxLibrary?.MobDie);
+        /// <summary>Plays the death cue at the exact ladder note for an arrow's 1-based kill step.</summary>
+        public void PlayComboKill(int step) => PlaySFX(_sfxLibrary?.MobDie, _sfxLibrary != null ? _sfxLibrary.GetComboPitch(step) : 1f, 1f, false, true);
         /// <summary>Plays the portal escape cue.</summary>
         public void PlayMobFinish() => PlaySFX(_sfxLibrary?.MobFinish);
         /// <summary>Plays the freeze activation cue.</summary>

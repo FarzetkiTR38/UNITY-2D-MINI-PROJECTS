@@ -440,7 +440,7 @@ namespace ArrowSwarm.Arrow
             // Most trigger contacts are not mobs; TryGetComponent avoids the null-result overhead.
             if (other.TryGetComponent(out ArrowSwarm.Mob.Mob mob))
             {
-                mob.TakeDamage(_arrow.GetDamage());
+                ArrowCombo.Hit(_arrow, mob);
             }
         }
 

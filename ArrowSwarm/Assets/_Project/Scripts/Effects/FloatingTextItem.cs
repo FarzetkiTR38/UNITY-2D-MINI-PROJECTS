@@ -17,6 +17,7 @@ namespace ArrowSwarm.Effects
 
         private Action<FloatingTextItem> _returnToPool;
         private Coroutine _animRoutine;
+        private float _scale = 1f;
 
         private void Awake()
         {
@@ -33,11 +34,12 @@ namespace ArrowSwarm.Effects
         /// <summary>
         /// Initializes and starts the floating text animation.
         /// </summary>
-        public void Spawn(string content, Vector3 startPos, Color color, Action<FloatingTextItem> returnCallback)
+        public void Spawn(string content, Vector3 startPos, Color color, Action<FloatingTextItem> returnCallback, float scale = 1f)
         {
             if (_text == null) Awake();
 
             _returnToPool = returnCallback;
+            _scale = scale;
             transform.position = startPos;
             transform.localScale = Vector3.one;
 
@@ -69,7 +71,7 @@ namespace ArrowSwarm.Effects
                 float scaleMult = t < 0.25f
                     ? Mathf.Lerp(0.7f, 1.35f, t / 0.25f)
                     : Mathf.Lerp(1.35f, 0.95f, (t - 0.25f) / 0.75f);
-                transform.localScale = Vector3.one * scaleMult;
+                transform.localScale = Vector3.one * (scaleMult * _scale);
 
                 // Alpha fade out during second half
                 float alpha = t < 0.45f ? 1f : Mathf.Lerp(1f, 0f, (t - 0.45f) / 0.55f);
