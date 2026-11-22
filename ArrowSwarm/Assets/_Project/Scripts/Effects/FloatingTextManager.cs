@@ -15,8 +15,15 @@ namespace ArrowSwarm.Effects
         [SerializeField] private Color _damageColor = new Color(1.0f, 0.72f, 0.30f, 1f); // #FFB74D
         [SerializeField] private Color _killColor = new Color(0.91f, 0.27f, 0.38f, 1f);   // #E94560
         [SerializeField] private Color _comboColor = new Color(1f, 0.85f, 0.2f, 1f);
-        [SerializeField, Min(0.5f)] private float _comboScale = 1.45f;
-        [SerializeField] private float _comboHeight = 0.95f;
+        [SerializeField, Min(0.5f)] private float _comboScale = 1.25f;
+        [SerializeField] private float _comboHeight = 1.25f;
+
+        [Header("Style")]
+        [SerializeField] private TMPro.TMP_FontAsset _font;
+        [SerializeField] private Material _fontMaterial;
+        [SerializeField, Min(0f)] private float _fontSize = 5.6f;
+        [Tooltip("Added to the hit position so the number clears the mob's own HP label.")]
+        [SerializeField] private Vector3 _damageOffset = new Vector3(0.3f, 0.5f, 0f);
 
         [Header("Pool Settings")]
         [SerializeField] private int _initialPoolSize = 12;
@@ -67,6 +74,7 @@ namespace ArrowSwarm.Effects
             var go = new GameObject("FloatingTextItem");
             go.transform.SetParent(_poolContainer, false);
             var item = go.AddComponent<FloatingTextItem>();
+            item.ApplyStyle(_font, _fontMaterial, _fontSize);
             go.SetActive(false);
             _pool.Enqueue(item);
             return item;
@@ -77,16 +85,10 @@ namespace ArrowSwarm.Effects
         /// </summary>
         public void ShowDamage(Vector3 worldPos, int damage, bool isKill = false)
         {
-            // If lethal blow, user requested no "KILL!" text (pure visual destroy effect instead)
-            if (isKill) return;
-
-            if (DataManager.Instance?.PlayerData != null && !DataManager.Instance.PlayerData.vfxEnabled)
-            {
-                return;
-            }
-
+            // Every hit shows its damage, the lethal one included; a combo callout floats above it separately.
+            if (damage <= 0 || !VfxEnabled()) return;
             FloatingTextItem item = _pool.Count > 0 ? _pool.Dequeue() : CreatePoolItem();
-            item.Spawn($"-{damage}", worldPos, _damageColor, ReturnToPool);
+            item.Spawn("-" + damage, worldPos + _damageOffset, isKill ? _killColor : _damageColor, ReturnToPool);
         }
 
         private void ReturnToPool(FloatingTextItem item)

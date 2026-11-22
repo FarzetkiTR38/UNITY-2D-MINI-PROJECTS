@@ -459,6 +459,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.Effects.FloatingTextManager
   _damageColor: {r: 1, g: 0.72, b: 0.3, a: 1}
   _killColor: {r: 0.91, g: 0.27, b: 0.38, a: 1}
+  _comboColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  _comboScale: 1.25
+  _comboHeight: 1.25
+  _font: {fileID: 11400000, guid: 7428427740b043c419edeac1e2425da2, type: 2}
+  _fontMaterial: {fileID: 2100000, guid: 74fa7a98ba3e5ee4e9489ab92a164ea0, type: 2}
+  _fontSize: 5.6
+  _damageOffset: {x: 0.3, y: 0.5, z: 0}
   _initialPoolSize: 12
 --- !u!114 &6436622014099591335
 MonoBehaviour:

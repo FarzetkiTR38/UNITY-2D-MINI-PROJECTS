@@ -31,6 +31,17 @@ namespace ArrowSwarm.Effects
             }
         }
 
+        /// <summary>Applies the manager's authored font, outline material and size (called once per pooled item).</summary>
+        public void ApplyStyle(TMP_FontAsset font, Material material, float fontSize)
+        {
+            if (_text == null) Awake();
+            if (font != null) _text.font = font;
+            if (material != null) _text.fontSharedMaterial = material;
+            if (fontSize > 0f) _text.fontSize = fontSize;
+            _text.fontStyle = FontStyles.Normal;
+            _text.enableWordWrapping = false;
+        }
+
         /// <summary>
         /// Initializes and starts the floating text animation.
         /// </summary>
