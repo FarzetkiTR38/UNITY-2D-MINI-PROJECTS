@@ -14,11 +14,11 @@ namespace ArrowSwarm.Ads
         [SerializeField] private MonoBehaviour _adServiceProvider;
 
         [Header("Interstitial Pacing")]
-        [SerializeField] private float _interstitialCooldownSeconds = 90f;
+        [SerializeField] private float _interstitialCooldownSeconds = 600f;
         [SerializeField] private int _minLevelForInterstitials = 4;
 
         private IAdService _adService;
-        private float _lastInterstitialTime = -999f;
+        private float _lastInterstitialTime = float.NegativeInfinity;
 
         protected override void OnSingletonAwake()
         {
