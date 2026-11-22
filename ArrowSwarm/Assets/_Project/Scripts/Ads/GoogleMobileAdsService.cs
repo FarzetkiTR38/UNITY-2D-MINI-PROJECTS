@@ -46,11 +46,16 @@ namespace ArrowSwarm.Ads
         private void Start()
         {
             AdUnityThread.Initialize();
-            InitializeSdk();
+            // EEA/UK consent first (UMP); the SDK starts only once requesting ads is allowed.
+            AdConsent.Gather(this, InitializeSdk);
         }
+
+        private bool _sdkStarted;
 
         private void InitializeSdk()
         {
+            if (_sdkStarted) return;
+            _sdkStarted = true;
             if (_testDeviceIds != null && _testDeviceIds.Length > 0)
             {
                 MobileAds.SetRequestConfiguration(new RequestConfiguration
