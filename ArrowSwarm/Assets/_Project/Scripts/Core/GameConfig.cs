@@ -7,7 +7,7 @@ namespace ArrowSwarm.Core
     /// Assigned via Inspector — no magic numbers in code.
     /// </summary>
     [CreateAssetMenu(fileName = "GameConfig", menuName = "ArrowSwarm/GameConfig")]
-    public class GameConfig : ScriptableObject
+    public partial class GameConfig : ScriptableObject
     {
         [Header("Lives")]
         [SerializeField] private int _maxLives = 3;
