@@ -12,7 +12,47 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 205c4ded7a57c234091fb91e44df285c, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.Core.GameConfig
+  _playGamesEnabled: 0
+  _achievements:
+  - _key: combo_5
+    _playGamesId: REPLACE_COMBO_5
+    _type: 0
+    _target: 5
+  - _key: combo_10
+    _playGamesId: REPLACE_COMBO_10
+    _type: 0
+    _target: 10
+  - _key: level_10
+    _playGamesId: REPLACE_LEVEL_10
+    _type: 1
+    _target: 10
+  - _key: level_25
+    _playGamesId: REPLACE_LEVEL_25
+    _type: 1
+    _target: 25
+  - _key: level_50
+    _playGamesId: REPLACE_LEVEL_50
+    _type: 1
+    _target: 50
+  - _key: stars_100
+    _playGamesId: REPLACE_STARS_100
+    _type: 2
+    _target: 100
+  - _key: perfect_10
+    _playGamesId: REPLACE_PERFECT_10
+    _type: 3
+    _target: 10
+  - _key: shapes_10
+    _playGamesId: REPLACE_SHAPES_10
+    _type: 4
+    _target: 10
+  _cameraShakeEnabled: 1
+  _lifeLossShakeAmplitude: 0.12
+  _lifeLossShakeDuration: 0.28
+  _rainbowShakeAmplitude: 0.09
+  _rainbowShakeDuration: 0.4
   _maxLives: 3
+  _maxRevivesPerLevel: 1
   _arrowMoveSpeed: 15
   _arrowColors:
   - {r: 0.39, g: 0.71, b: 0.96, a: 1}
@@ -33,6 +73,11 @@ MonoBehaviour:
   _mobSpacingMultiplier: 1.18
   _minZoom: 1
   _maxZoom: 3
+  _tapSlopMm: 4.5
+  _flickSlopMm: 12
+  _flickMaxSeconds: 0.28
+  _arrowTouchToleranceMm: 2.5
+  _arrowTouchMaxCells: 0.72
   _mobSpawnDelay: 2.5
   _maxRegenerateAttempts: 100
   _winabilityRatio: 0.6
