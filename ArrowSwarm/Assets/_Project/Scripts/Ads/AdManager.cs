@@ -20,6 +20,16 @@ namespace ArrowSwarm.Ads
         private IAdService _adService;
         private float _lastInterstitialTime = float.NegativeInfinity;
 
+        /// <summary>Master switch (GameConfig &gt; Ads). Off: no ads at all, rewards are granted without an ad.</summary>
+        public static bool AdsEnabled
+        {
+            get
+            {
+                var config = ArrowSwarm.Core.GameManager.HasInstance ? ArrowSwarm.Core.GameManager.Instance.Config : null;
+                return config == null || config.AdsEnabled;
+            }
+        }
+
         protected override void OnSingletonAwake()
         {
             ResolveService();
@@ -70,6 +80,7 @@ namespace ArrowSwarm.Ads
         {
             ResolveService();
             if (_isShowingAd) { onRewardGranted?.Invoke(false); return; }
+            if (!AdsEnabled) { onRewardGranted?.Invoke(true); return; }
             int request = BeginRequest(onRewardGranted, null);
             try
             {
@@ -89,6 +100,7 @@ namespace ArrowSwarm.Ads
         public bool IsRewardedAdReady()
         {
             ResolveService();
+            if (!AdsEnabled) return !_isShowingAd;
             return !_isShowingAd && _adService != null && _adService.IsAdReady();
         }
 
@@ -99,7 +111,7 @@ namespace ArrowSwarm.Ads
         {
             ResolveService();
             // Remove Ads / Starter Pack owners never see interstitials; rewarded ads stay player-initiated.
-            if (_isShowingAd || Entitlements.AdsRemoved) { onClosed?.Invoke(); return; }
+            if (_isShowingAd || Entitlements.AdsRemoved || !AdsEnabled) { onClosed?.Invoke(); return; }
             if (_adService != null && _adService.IsInterstitialAdReady())
             {
                 _lastInterstitialTime = Time.realtimeSinceStartup;
@@ -144,6 +156,7 @@ namespace ArrowSwarm.Ads
         public bool IsInterstitialAdReady()
         {
             ResolveService();
+            if (!AdsEnabled) return false;
             return !_isShowingAd && _adService != null && _adService.IsInterstitialAdReady();
         }
     }

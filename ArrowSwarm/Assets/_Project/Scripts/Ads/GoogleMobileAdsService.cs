@@ -55,6 +55,8 @@ namespace ArrowSwarm.Ads
         private void InitializeSdk()
         {
             if (_sdkStarted) return;
+            // Ads switched off in GameConfig: never start the SDK, so no ad (not even a test ad) is requested.
+            if (!AdManager.AdsEnabled) { Debug.Log("[ArrowSwarm] Ads disabled in GameConfig; ad SDK not started."); return; }
             _sdkStarted = true;
             if (_testDeviceIds != null && _testDeviceIds.Length > 0)
             {
