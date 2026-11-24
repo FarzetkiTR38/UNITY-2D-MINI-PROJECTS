@@ -37,10 +37,13 @@ namespace ArrowSwarm.Data
                     var scores = await _cloudService.FetchTopScoresAsync(Mathf.Max(count, FetchWindow));
                     if (scores != null)
                     {
+                        int hiddenAbove = RemoveHiddenPlayers(scores);
                         LeaderboardScore.Sort(scores);
-                        int rank = await _cloudService.FetchPlayerRankAsync();
+                        int rank = IsCurrentPlayerHidden() ? -1 : await _cloudService.FetchPlayerRankAsync();
                         int listed = scores.FindIndex(entry => entry != null && entry.IsPlayer);
                         if (listed >= 0) rank = listed + 1;
+                        // Outside the fetched page, every hidden row removed from it ranked above this player.
+                        else if (rank > 0) rank = UnityEngine.Mathf.Max(1, rank - hiddenAbove);
                         _cachedEntries = scores;
                         _cachedPlayerRank = rank;
                         _lastSuccessfulRefreshUtc = DateTime.UtcNow;

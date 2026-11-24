@@ -28,6 +28,7 @@ namespace ArrowSwarm.Data
             _cloudService = CreateCloudService();
             QueueResubmitAfterFormulaChange();
             LoadCachedLeaderboard();
+            RemoveHiddenPlayers(_cachedEntries);
             LeaderboardScore.Sort(_cachedEntries);
             _ = InitializeAndSyncAsync();
         }
@@ -98,6 +99,14 @@ namespace ArrowSwarm.Data
             var playerData = DataManager.Instance?.PlayerData;
             string playerName = playerData?.playerName ?? "Player";
             string country = playerData?.playerCountry ?? "TR";
+
+            if (IsCurrentPlayerHidden())
+            {
+                // Developer/test accounts never reach the board; treat as done so nothing stays pending.
+                RecordSubmissionResult(version, true);
+                LogDebug("Score not submitted: this account is hidden from the leaderboard.");
+                return true;
+            }
 
             if (!_cloudService.IsOnline())
             {
