@@ -10,6 +10,9 @@ namespace ArrowSwarm.Audio
         [SerializeField] private int[] _comboSemitones = { 0, 2, 4, 5, 7, 9, 11, 12 };
 
         /// <summary>Exact pitch for the given 1-based kill step of one arrow (major scale, capped at the top note).</summary>
+        /// <summary>Number of notes on the combo ladder.</summary>
+        public int ComboSteps => _comboSemitones != null ? _comboSemitones.Length : 0;
+
         public float GetComboPitch(int step)
         {
             if (_comboSemitones == null || _comboSemitones.Length == 0 || step <= 0) return 1f;

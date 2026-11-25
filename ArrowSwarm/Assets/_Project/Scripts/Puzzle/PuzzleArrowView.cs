@@ -134,6 +134,31 @@ namespace ArrowSwarm.Puzzle
                 ? Mathf.Min(result, HeadDistanceTo(world)) : result;
         }
 
+        /// <summary>Briefly tints the arrow (e.g. red on a blocked shot), then restores its themed colour.</summary>
+        public void Flash(Color tint, float seconds)
+        {
+            if (!isActiveAndEnabled || _data == null) return;
+            if (_flashRoutine != null) StopCoroutine(_flashRoutine);
+            _flashRoutine = StartCoroutine(FlashRoutine(tint, seconds));
+        }
+
+        private Coroutine _flashRoutine;
+
+        private System.Collections.IEnumerator FlashRoutine(Color tint, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                Color baseColor = _config.ThemeColor(_data.Color, ThemeManager.CurrentTheme);
+                Color c = Color.Lerp(tint, baseColor, t / seconds);
+                _body.startColor = _body.endColor = c;
+                if (_head != null) _head.startColor = _head.endColor = c;
+                if (_filledHead != null) _filledHead.color = c;
+                yield return null;
+            }
+            _flashRoutine = null;
+            ApplyTheme(ThemeManager.CurrentTheme);
+        }
+
         /// <summary>Highlights a safe hint without changing its configured color.</summary>
         public void Highlight(bool value)
         {

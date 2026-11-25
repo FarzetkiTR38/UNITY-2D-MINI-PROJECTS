@@ -28,7 +28,7 @@ namespace ArrowSwarm.Puzzle.Editor
             if (!session.Preview) return "refused: not a preview session";
             Directory.CreateDirectory(folder);
             Log.Clear();
-            float next = Time.realtimeSinceStartup + .8f, popupAt = 0f, revealAt = 0f;
+            float next = Time.realtimeSinceStartup + .8f, popupAt = 0f, revealAt = 0f, blockedAt = 0f;
             bool mid = false, reveal = false, revealFull = false, done = false, blockedDone = !oneBlockedShot;
             int start = session.Remaining;
             ScreenCapture.CaptureScreenshot(folder + "/" + prefix + "_start.png");
@@ -46,6 +46,7 @@ namespace ArrowSwarm.Puzzle.Editor
                     if (popupAt > 0f && now > popupAt + .8f) { done = true; ScreenCapture.CaptureScreenshot(folder + "/" + prefix + "_result.png"); Finish(tick, "finished"); }
                     return;
                 }
+                if (blockedAt > 0f && now > blockedAt + .12f) { blockedAt = 0f; ScreenCapture.CaptureScreenshot(folder + "/" + prefix + "_blocked.png"); Log.Add("blocked frame lives " + ps.Lives); }
                 if (now < next || !ps.Ready) return;
                 next = now + interval;
                 var removed = (bool[])RemovedField.GetValue(ps); var flight = (bool[])FlightField.GetValue(ps);
@@ -55,7 +56,7 @@ namespace ArrowSwarm.Puzzle.Editor
                 {
                     if (removed[i] || flight[i]) continue;
                     bool legal = PuzzleRules.CanRemove(ps.Level, removed, i, ps.Orientation);
-                    if (!blockedDone && !legal) { pick = i; blockedDone = true; Log.Add("deliberate blocked shot " + i); }
+                    if (!blockedDone && !legal) { pick = i; blockedDone = true; blockedAt = now; next = now + .9f; Log.Add("deliberate blocked shot " + i); }
                     else if (blockedDone && legal) pick = i;
                 }
                 if (pick < 0) return;

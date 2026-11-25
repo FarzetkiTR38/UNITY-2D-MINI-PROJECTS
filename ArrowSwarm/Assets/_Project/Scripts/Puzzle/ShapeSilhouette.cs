@@ -24,11 +24,16 @@ namespace ArrowSwarm.Puzzle
         [Header("Clear Flash")]
         [SerializeField, Range(0f, 1f)] private float _flashAlpha = .7f;
         [SerializeField, Min(.01f)] private float _flashSeconds = .45f;
+        [Header("Sparkles")]
+        [SerializeField] private Sprite _sparkleSprite;
+        [SerializeField, Min(.05f)] private float _sparkleSeconds = .38f;
+        [SerializeField, Min(.1f)] private float _sparkleSize = 1.8f;
+        [SerializeField, Range(0, 24)] private int _revealSparkles = 10;
         [Header("Reveal")]
         [SerializeField, Min(0f)] private float _waveSeconds = .55f;
         [SerializeField, Min(.01f)] private float _cellPopSeconds = .28f;
         [SerializeField, Min(0f)] private float _pulseSeconds = .4f;
-        [SerializeField, Min(1f)] private float _pulseScale = 1.06f;
+        [SerializeField, Min(1f)] private float _pulseScale = 1.035f;
         [SerializeField, Min(0f)] private float _holdSeconds = .45f;
 
         private readonly List<SpriteRenderer> _cells = new List<SpriteRenderer>();
@@ -51,6 +56,7 @@ namespace ArrowSwarm.Puzzle
             StopAllCoroutines();
             transform.localScale = Vector3.one;
             _config = config; _revealed = false; _flashing = false;
+            for (int i = 0; i < _sparkles.Count; i++) { _sparkleAge[i] = _sparkleSeconds; _sparkles[i].gameObject.SetActive(false); }
             _byCell.Clear();
             bool shapes = level != null && level.Mode == GameModeId.Shapes;
             var coords = new List<Vector2Int>(); var colors = new List<Color>();
@@ -73,12 +79,54 @@ namespace ArrowSwarm.Puzzle
             }
         }
 
-        /// <summary>Briefly brightens the cells a launched arrow just vacated.</summary>
+        /// <summary>Briefly brightens the cells a launched arrow just vacated and twinkles at its head.</summary>
         public void OnArrowCleared(PuzzleArrowData arrow)
         {
             if (arrow == null || _revealed) return;
             foreach (var cell in arrow.Points) if (_byCell.TryGetValue(cell, out int i)) _flash[i] = 1f;
             _flashing = true;
+            Sparkle(arrow.Head, Color.white, 1f);
+        }
+
+        private readonly List<SpriteRenderer> _sparkles = new List<SpriteRenderer>();
+        private readonly List<float> _sparkleAge = new List<float>();
+        private readonly List<float> _sparkleScale = new List<float>();
+
+        /// <summary>Plays one short twinkle centred on a grid cell (respects the player's VFX toggle).</summary>
+        public void Sparkle(Vector2Int cell, Color tint, float scale)
+        {
+            if (_sparkleSprite == null) return;
+            if (DataManager.HasInstance && DataManager.Instance.PlayerData != null && !DataManager.Instance.PlayerData.vfxEnabled) return;
+            int slot = _sparkleAge.FindIndex(age => age >= _sparkleSeconds);
+            if (slot < 0)
+            {
+                var go = new GameObject("Sparkle") { layer = gameObject.layer };
+                go.transform.SetParent(transform, false);
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sprite = _sparkleSprite; r.sortingOrder = 40;
+                if (_cellMaterial != null) r.sharedMaterial = _cellMaterial;
+                _sparkles.Add(r); _sparkleAge.Add(0f); _sparkleScale.Add(1f);
+                slot = _sparkles.Count - 1;
+            }
+            var origin = new Vector3(-(_width - 1) * .5f, -(_height - 1) * .5f, 0f);
+            _sparkles[slot].transform.localPosition = origin + new Vector3(cell.x, cell.y, 0f);
+            _sparkles[slot].color = tint;
+            _sparkles[slot].gameObject.SetActive(true);
+            _sparkleAge[slot] = 0f; _sparkleScale[slot] = scale;
+        }
+
+        private void UpdateSparkles()
+        {
+            for (int i = 0; i < _sparkles.Count; i++)
+            {
+                if (_sparkleAge[i] >= _sparkleSeconds) continue;
+                _sparkleAge[i] += Time.deltaTime;
+                float p = Mathf.Clamp01(_sparkleAge[i] / _sparkleSeconds);
+                var t = _sparkles[i].transform;
+                t.localScale = Vector3.one * (_sparkleSize * _sparkleScale[i] * Mathf.Sin(p * Mathf.PI));
+                t.localRotation = Quaternion.Euler(0f, 0f, 90f * p);
+                if (p >= 1f) _sparkles[i].gameObject.SetActive(false);
+            }
         }
 
         /// <summary>Colour wave from the top-left, a pop per tile, then a gentle pulse of the whole picture.</summary>
@@ -95,11 +143,12 @@ namespace ArrowSwarm.Puzzle
                     float delay = (_coords[i].x + (_height - 1 - _coords[i].y)) / span * _waveSeconds;
                     float p = Mathf.Clamp01((t - delay) / _cellPopSeconds);
                     Paint(i, Mathf.Lerp(ghost, 1f, p));
-                    _cells[i].transform.localScale = Vector3.one * (_cellScale * (1f + .28f * Mathf.Sin(p * Mathf.PI)));
+                    _cells[i].transform.localScale = Vector3.one * (_cellScale * (1f + .18f * Mathf.Sin(p * Mathf.PI)));
                 }
                 yield return null;
             }
             for (int i = 0; i < _count; i++) { Paint(i, 1f); _cells[i].transform.localScale = Vector3.one * _cellScale; }
+            for (int k = 0; k < _revealSparkles; k++) Sparkle(_coords[Random.Range(0, _count)], Color.white, Random.Range(.8f, 1.4f));
             for (float t = 0f; t < _pulseSeconds; t += Time.deltaTime)
             {
                 transform.localScale = Vector3.one * Mathf.Lerp(1f, _pulseScale, Mathf.Sin(t / _pulseSeconds * Mathf.PI));
@@ -111,6 +160,7 @@ namespace ArrowSwarm.Puzzle
 
         private void Update()
         {
+            UpdateSparkles();
             if (!_flashing) return;
             bool any = false; float ghost = GhostAlpha, step = Time.deltaTime / _flashSeconds;
             for (int i = 0; i < _count; i++)

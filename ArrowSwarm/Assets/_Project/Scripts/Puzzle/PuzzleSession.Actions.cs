@@ -51,14 +51,21 @@ namespace ArrowSwarm.Puzzle
             float speed = blocked ? _config.Speed : Mathf.Max(_config.Speed, distance / _config.MaximumFlightDuration);
             if (!blocked)
             {
-                _removed[index] = true; Remaining--; AudioManager.Instance?.PlayArrowFire(false); ArrowSwarm.Core.HapticManager.TriggerLight();
+                _removed[index] = true; Remaining--; ArrowSwarm.Core.HapticManager.TriggerLight();
+                // Shapes: consecutive clean shots climb a musical ladder; a blocked shot resets it.
+                if (_mode == GameModeId.Shapes) AudioManager.Instance?.PlayArrowFireStep(++_streak);
+                else AudioManager.Instance?.PlayArrowFire(false);
                 if (_silhouette != null) _silhouette.OnArrowCleared(arrow);
             }
             float travel = 0;
             while (travel < distance) { travel = Mathf.Min(distance, travel + Time.deltaTime * speed); view.RenderTravel(travel); yield return null; }
             if (blocked)
             {
-                Lives = Mathf.Max(0, Lives - 1); AudioManager.Instance?.PlayArrowWrong(); ArrowSwarm.Core.HapticManager.TriggerWarning(); Notify();
+                Lives = Mathf.Max(0, Lives - 1); AudioManager.Instance?.PlayArrowWrong(); ArrowSwarm.Core.HapticManager.TriggerWarning();
+                _streak = 0;
+                view.Flash(new Color(1f, .26f, .26f), .5f);
+                if (_cameraController != null) _cameraController.Shake(.12f, .24f);
+                Notify();
                 if (version != _version) yield break;
                 while (travel > 0) { travel = Mathf.Max(0, travel - Time.deltaTime * _config.Speed); view.RenderTravel(travel); yield return null; }
             }

@@ -72,6 +72,14 @@ namespace ArrowSwarm.Audio
         public void PlayArrowFire(bool rainbow) => PlaySFX(rainbow ? _sfxLibrary?.RainbowArrow : _sfxLibrary?.ArrowFire);
         /// <summary>Plays a blocked-arrow impact and return cue.</summary>
         public void PlayArrowWrong() => PlaySFX(_sfxLibrary?.ArrowWrong);
+
+        /// <summary>Arrow launch on a rising major-scale ladder (puzzle streaks); the ladder loops after its top note.</summary>
+        public void PlayArrowFireStep(int step)
+        {
+            int notes = _sfxLibrary != null ? _sfxLibrary.ComboSteps : 0;
+            int looped = notes > 0 && step > 0 ? (step - 1) % notes + 1 : step;
+            PlaySFX(_sfxLibrary?.ArrowFire, _sfxLibrary != null ? _sfxLibrary.GetComboPitch(looped) : 1f, 1f, false, true);
+        }
         /// <summary>Legacy explicit collision cue; normal mob damage uses one hurt or death cue instead.</summary>
         public void PlayArrowHit() => PlaySFX(_sfxLibrary?.ArrowHitEnemy);
         /// <summary>Plays the hurt cue for a mob that survived its damage.</summary>
