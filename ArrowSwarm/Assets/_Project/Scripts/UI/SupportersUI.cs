@@ -10,8 +10,13 @@ namespace ArrowSwarm.UI
     /// Supporters / testers credits (opened from Settings). Names are authored in the Inspector and split across
     /// the column texts in order; back and close return to Settings.
     /// </summary>
-    public class SupportersUI : MonoBehaviour
+    public class SupportersUI : MonoBehaviour, IAnimatedMenuPanel
     {
+        [Header("Pop-in")]
+        [SerializeField] private RectTransform _dialogBox;
+        [SerializeField] private CanvasGroup _canvasGroup;
+        private readonly MenuPanelTransition _transition = new MenuPanelTransition();
+
         [SerializeField] private string[] _names = new string[0];
         [SerializeField] private TextMeshProUGUI[] _columns = new TextMeshProUGUI[0];
         [SerializeField] private Button _backButton;
@@ -25,6 +30,18 @@ namespace ArrowSwarm.UI
         }
 
         private void OnEnable() => Fill();
+
+        private void OnDisable() => _transition.Reset(this);
+
+        /// <summary>Activates the panel with the shared menu pop-in.</summary>
+        public void Show()
+        {
+            gameObject.SetActive(true);
+            _transition.Open(this, _dialogBox, _canvasGroup);
+        }
+
+        /// <summary>Plays the pop-out, then deactivates.</summary>
+        public bool CloseAnimated(System.Action onClosed) => _transition.Close(this, _dialogBox, _canvasGroup, onClosed);
 
         /// <summary>Writes the names into the columns, top to bottom then left to right.</summary>
         public void Fill()

@@ -9,8 +9,13 @@ namespace ArrowSwarm.UI
     using UnityEngine.UI;
 
     /// <summary>Shop panel: product rows, Restore Purchases, a short status line, and back/close navigation.</summary>
-    public class ShopUI : MonoBehaviour
+    public class ShopUI : MonoBehaviour, IAnimatedMenuPanel
     {
+        [Header("Pop-in")]
+        [SerializeField] private RectTransform _dialogBox;
+        [SerializeField] private CanvasGroup _canvasGroup;
+        private readonly MenuPanelTransition _transition = new MenuPanelTransition();
+
         [SerializeField] private Button _backButton;
         [SerializeField] private Button _closeButton;
         [SerializeField] private Button _restoreButton;
@@ -34,6 +39,18 @@ namespace ArrowSwarm.UI
             if (_statusText != null) _statusText.text = string.Empty;
             if (StoreManager.HasInstance) StoreManager.Instance.Connect();
         }
+
+        private void OnDisable() => _transition.Reset(this);
+
+        /// <summary>Activates the shop with the shared menu pop-in.</summary>
+        public void Show()
+        {
+            gameObject.SetActive(true);
+            _transition.Open(this, _dialogBox, _canvasGroup);
+        }
+
+        /// <summary>Plays the pop-out, then deactivates.</summary>
+        public bool CloseAnimated(System.Action onClosed) => _transition.Close(this, _dialogBox, _canvasGroup, onClosed);
 
         /// <summary>Shows a localized status message for a few seconds.</summary>
         public void ShowStatus(string key, string fallback)

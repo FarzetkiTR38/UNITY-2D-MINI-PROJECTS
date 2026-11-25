@@ -343,6 +343,8 @@ namespace ArrowSwarm.UI
                 started = leaderboard.CloseAnimated(ReturnHome);
             else if (panel.TryGetComponent<LevelSelectUI>(out var levels))
                 started = levels.CloseAnimated(ReturnHome);
+            else if (panel.TryGetComponent<IAnimatedMenuPanel>(out var animated))
+                started = animated.CloseAnimated(ReturnHome);
             else
             {
                 ReturnHome();
@@ -378,6 +380,8 @@ namespace ArrowSwarm.UI
                 leaderboard.Show();
             else if (panel.TryGetComponent<LevelSelectUI>(out var levels))
                 levels.Show();
+            else if (panel.TryGetComponent<IAnimatedMenuPanel>(out var animated))
+                animated.Show();
             else
             {
                 panel.SetActive(true);
