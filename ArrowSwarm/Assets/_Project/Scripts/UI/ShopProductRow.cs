@@ -23,6 +23,7 @@ namespace ArrowSwarm.UI
         {
             StoreManager.OnChanged += Refresh;
             StoreManager.OnPurchaseFinished += HandlePurchaseFinished;
+            _purchasing = false;
             Refresh();
         }
 
@@ -51,19 +52,41 @@ namespace ArrowSwarm.UI
             string price = store?.PriceText(id);
             if (_priceText != null)
                 _priceText.text = owned ? Text("shop_owned", "OWNED") : !string.IsNullOrEmpty(price) ? price : "…";
-            if (_buyButton != null) _buyButton.interactable = !owned && !string.IsNullOrEmpty(price);
+            // Stays tappable while prices load so a tap can retry the store connection and explain the wait.
+            if (_buyButton != null) _buyButton.interactable = !owned && !_purchasing;
         }
+
+        private bool _purchasing;
 
         private void Buy()
         {
             AudioManager.Instance?.PlayButtonClick();
             string id = ProductId;
-            if (id == null || !StoreManager.HasInstance) return;
-            if (_buyButton != null) _buyButton.interactable = false;
-            StoreManager.Instance.Buy(id);
+            var store = StoreManager.HasInstance ? StoreManager.Instance : null;
+            if (id == null || store == null) return;
+            if (string.IsNullOrEmpty(store.PriceText(id)))
+            {
+                store.Connect();
+                Shop?.ShowStatus("shop_unavailable", "Store unavailable right now. Please try again.");
+                return;
+            }
+            _purchasing = true;
+            Refresh();
+            store.Buy(id);
         }
 
-        private void HandlePurchaseFinished(string productId, bool success) => Refresh();
+        private void HandlePurchaseFinished(string productId, bool success)
+        {
+            if (productId == ProductId && _purchasing)
+            {
+                _purchasing = false;
+                if (success) Shop?.ShowStatus("shop_thanks", "Thank you! Purchase complete.");
+                else Shop?.ShowStatus("shop_failed", "Purchase was not completed.");
+            }
+            Refresh();
+        }
+
+        private ShopUI Shop => GetComponentInParent<ShopUI>(true);
 
         private static string Text(string key, string fallback) =>
             LocalizationManager.HasInstance ? LocalizationManager.Instance.GetText(key, fallback) : fallback;
