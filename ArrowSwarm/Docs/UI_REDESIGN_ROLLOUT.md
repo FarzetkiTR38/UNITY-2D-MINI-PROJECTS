@@ -110,3 +110,11 @@ Boot credit, three shared campaign selectors including ColorShift, classic lock 
 November 9 follow-up: the menu exit animations, Home player avatar, final rejected shot timing and Shapes-only board polish are complete. See Docs/UI_NOV09_REVISIONS.md and Captures/UIRollout/Nov09/index.html for the checked implementation and actual Unity preview. No additional numbered board was started.
 
 The November 10 follow-up simplifies the Home logo and compacts all 50 Shapes boards. See Docs/UI_NOV10_REVISIONS.md for the checked implementation and Captures/UIRollout/Nov10/index.html for the Unity comparisons and per-level gallery.
+
+## Approved Settings footer icons
+
+- [x] Bind the approved Shop, Supporters and Policies art in MainMenuScene and the Settings Links authoring tool. All three sprites share one 512 × 256 atlas with ASTC 6×6 on Android and mipmaps disabled.
+- [x] Capture the old and new Settings panel through Unity MCP. In Play Mode, verify sprite references, live Turkish and English captions, safe-area bounds and pointer hits for each tile in both themes at 1080 × 1920 and 1080 × 2400. The Supporters button opens its panel through the original pointer handler.
+- [x] Add the native captures to `Captures/UIRollout/SettingsFooterIcons/index.html`. The verification logs sit beside the captures.
+
+Resume at the existing numbered board approval gate.
