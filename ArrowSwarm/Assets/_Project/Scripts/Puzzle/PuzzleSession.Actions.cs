@@ -49,7 +49,11 @@ namespace ArrowSwarm.Puzzle
             float distance = blocked ? Mathf.Max(.1f, Mathf.Min(obstacle - _config.StrokeWidth, wallDistance + _config.WallOffset - _config.StrokeWidth) - view.HeadForwardOffset)
                 : wallDistance + view.Length + _config.WallOffset + _config.HeadSize;
             float speed = blocked ? _config.Speed : Mathf.Max(_config.Speed, distance / _config.MaximumFlightDuration);
-            if (!blocked) { _removed[index] = true; Remaining--; AudioManager.Instance?.PlayArrowFire(false); ArrowSwarm.Core.HapticManager.TriggerLight(); }
+            if (!blocked)
+            {
+                _removed[index] = true; Remaining--; AudioManager.Instance?.PlayArrowFire(false); ArrowSwarm.Core.HapticManager.TriggerLight();
+                if (_silhouette != null) _silhouette.OnArrowCleared(arrow);
+            }
             float travel = 0;
             while (travel < distance) { travel = Mathf.Min(distance, travel + Time.deltaTime * speed); view.RenderTravel(travel); yield return null; }
             if (blocked)
@@ -107,9 +111,19 @@ namespace ArrowSwarm.Puzzle
                 ArrowSwarm.Core.HapticManager.TriggerSuccess();
                 if (!_awarded && !Preview) { _awarded = true; DataManager.Instance.CompletePuzzleLevel(_mode, LevelNumber, Lives, _catalog.Count); }
                 SetMessage(LastLevel ? "puzzle_campaign_complete" : "puzzle_cleared");
+                if (_silhouette != null && _mode == GameModeId.Shapes) StartCoroutine(PlayReveal(_version));
             }
             else { AudioManager.Instance?.PlayLevelLose(); ArrowSwarm.Core.HapticManager.TriggerHeavy(); }
             Notify();
+        }
+
+        /// <summary>Holds the win popup while the cleared shape is revealed in colour.</summary>
+        private IEnumerator PlayReveal(int version)
+        {
+            RevealPlaying = true; Notify();
+            yield return _silhouette.Reveal();
+            if (version != _version) yield break;
+            RevealPlaying = false; Notify();
         }
 
         /// <summary>Uses the solution witness for a safe arrow or needed frame rotation.</summary>

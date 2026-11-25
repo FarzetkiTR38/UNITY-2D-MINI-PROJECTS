@@ -73,10 +73,11 @@ namespace ArrowSwarm.UI
                 ResetPanels();
                 _attemptVersion = session.AttemptVersion;
             }
-            bool openingWin = session.Won && !_visible[1];
+            bool showWin = session.Won && !session.RevealPlaying;
+            bool openingWin = showWin && !_visible[1];
             if (session.Paused && !_visible[0]) RefreshToggles();
             SetPanelVisible(0, session.Paused && !session.Won && !session.Lost);
-            SetPanelVisible(1, session.Won);
+            SetPanelVisible(1, showWin);
             SetPanelVisible(2, session.Lost);
             SetPanelVisible(3, session.HintPromptOpen && !session.Won && !session.Lost && !session.Paused);
             if (_winLevel != null) _winLevel.text = FormatLevel("puzzle_level_cleared", "Level {0} Cleared", session.LevelNumber);
