@@ -22,7 +22,6 @@ namespace ArrowSwarm.Marketing.Editor
             menu.OpenLeaderboard(); yield return StoreWait(2);
             var board = UnityEngine.Object.FindFirstObjectByType<ArrowSwarm.UI.LeaderboardUI>();
             if (board == null) throw new InvalidOperationException("Leaderboard did not open.");
-            typeof(ArrowSwarm.UI.LeaderboardUI).GetField("_showSampleRivalsInEditor", Private).SetValue(board, false);
             var refresh = manager.RefreshFromCloudAsync();
             while (!refresh.IsCompleted) yield return null;
             if (refresh.IsFaulted || manager.RefreshState != LeaderboardRefreshState.Ready)
