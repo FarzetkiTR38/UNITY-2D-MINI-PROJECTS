@@ -2634,9 +2634,9 @@ RectTransform:
   - {fileID: 183149523}
   m_Father: {fileID: 1535878252}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 455, y: -70}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 620, y: 104}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &61085222
@@ -10031,7 +10031,7 @@ MonoBehaviour:
   _backButton: {fileID: 1112671394}
   _closeButton: {fileID: 1699826513}
   _restoreButton: {fileID: 60065913}
-  _returnPanel: {fileID: 1320563382}
+  _returnPanel: {fileID: 0}
   _statusText: {fileID: 694728558}
   _statusSeconds: 3
 --- !u!225 &227256740
@@ -31782,7 +31782,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 27.3
+  m_fontSize: 34
   m_fontSizeBase: 51
   m_fontWeight: 400
   m_enableAutoSizing: 1
