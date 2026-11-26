@@ -41,8 +41,11 @@ namespace ArrowSwarm.Path
         /// <summary>Distance from the path center to the straight edge of the grid card.</summary>
         public float LaneHalfWidth => (_pathOffsetMultiplier - 0.5f) * GridManager.Instance.PointSpacing;
 
+        /// <summary>World radius of the route centerline at the perimeter bends.</summary>
+        public float CornerRadius => LaneHalfWidth * 0.72f;
+
         /// <summary>
-        /// Initializes the path as a rectangle wrapping around the grid with clean spacing offset.
+        /// Initializes the perimeter route, rounding the corners between the portal endpoints.
         /// </summary>
         public void InitializePath(MapData mapData)
         {
@@ -67,7 +70,7 @@ namespace ArrowSwarm.Path
             _finishPoint = _spawnPoint;
             
             _waypoints.Add(_spawnPoint);
-            float bend = DefenseThemePresentation.Current != null ? LaneHalfWidth * 0.35f : 0f;
+            float bend = CornerRadius;
             AddCorner(tr, Vector2.left, Vector2.down, bend);
             AddCorner(br, Vector2.up, Vector2.left, bend);
             AddCorner(bl, Vector2.right, Vector2.up, bend);
@@ -93,12 +96,12 @@ namespace ArrowSwarm.Path
 
         private void AddCorner(Vector2 corner, Vector2 incoming, Vector2 outgoing, float bend)
         {
-            if (bend <= 0f) { _waypoints.Add(corner); return; }
-            const int segments = 5;
+            Vector2 center = corner + (incoming + outgoing) * bend;
+            const int segments = 8;
             for (int i = 0; i <= segments; i++)
             {
-                float t = i / (float)segments;
-                _waypoints.Add(corner + bend * ((1f - t) * (1f - t) * incoming + t * t * outgoing));
+                float angle = i * (Mathf.PI * 0.5f / segments);
+                _waypoints.Add(center - bend * (Mathf.Sin(angle) * incoming + Mathf.Cos(angle) * outgoing));
             }
         }
 

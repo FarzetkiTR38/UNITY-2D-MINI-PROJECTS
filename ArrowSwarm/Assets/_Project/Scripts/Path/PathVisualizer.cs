@@ -132,7 +132,7 @@ namespace ArrowSwarm.Path
             {
                 sr.sprite = theme.Portal;
                 float laneWidth = PathManager.Instance.LaneHalfWidth * 2f;
-                float size = Mathf.Min(theme.PortalWorldSize * scaleFactor * 0.94f, laneWidth * 0.94f);
+                float size = Mathf.Min(theme.PortalWorldSize * scaleFactor, laneWidth * 0.98f);
                 portal.transform.localScale = Vector3.one * DefenseTheme.Fit(sr.sprite, size);
                 return;
             }

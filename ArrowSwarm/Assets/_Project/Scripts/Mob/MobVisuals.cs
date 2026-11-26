@@ -58,15 +58,13 @@ namespace ArrowSwarm.Mob
                     bool walking = _animation != null && _theme.WalkFrames.Count > 0 && _theme.WalkFrames[0] != null;
                     var frame = walking ? _theme.WalkFrames[0] : _theme.Idle;
                     float size = _theme.EnemyWorldSize * (walking ? _theme.WalkScale : 1f);
-                    _currentLocalScale *= DefenseTheme.Fit(frame, size);
-                    var path = Path.PathManager.Instance;
-                    if (path != null)
+                    if (walking && _theme.WalkVisibleRadius > 0f && Path.PathManager.HasInstance)
                     {
-                        Vector2 extents = frame.bounds.extents;
-                        Vector2 envelope = Vector2.Scale(extents, _currentLocalScale) * mobScale;
-                        // Keep the complete posed silhouette inside the lane even during hit squash.
-                        _currentLocalScale *= Mathf.Min(1f, path.LaneHalfWidth / (envelope.magnitude * 1.22f));
+                        float authoredScale = Mathf.Max(Mathf.Abs(_originalLocalScale.x), Mathf.Abs(_originalLocalScale.y));
+                        float visibleRadiusScale = _theme.WalkVisibleRadius * authoredScale * mobScale;
+                        size = Mathf.Min(size, Path.PathManager.Instance.LaneHalfWidth * 0.985f / visibleRadiusScale);
                     }
+                    _currentLocalScale *= DefenseTheme.Fit(frame, size);
                     _spriteRenderer.sprite = frame;
                 }
                 else if ((_animation == null || !_animation.IsConfigured) &&

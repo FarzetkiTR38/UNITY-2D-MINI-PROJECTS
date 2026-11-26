@@ -37,6 +37,10 @@ namespace ArrowSwarm.Modes.Editor
         /// <summary>Loads 1–161 with the saved dark preference and checks repeat selection.</summary>
         public static void BeginSweep(string folder) => Begin(folder, ThemeMode.Dark, Sweep());
 
+        /// <summary>Captures the palette boundary and the first live portal exit in the chosen preference.</summary>
+        public static void BeginBoundary(string folder, bool dark) =>
+            Begin(folder, dark ? ThemeMode.Dark : ThemeMode.Light, CaptureBoundaryAndSpawn());
+
         /// <summary>Captures the first live level for each selected one-based theme index.</summary>
         public static void BeginCaptures(string folder, bool dark, int firstTheme = 1, int lastTheme = 31, int stride = 1)
         {

@@ -115,6 +115,7 @@ namespace ArrowSwarm.Modes.Editor
             Number(theme, "_portalSize", source["portalSize"]);
             Number(theme, "_enemySize", source["enemySize"]);
             Number(theme, "_walkScale", source["walkScale"]);
+            theme.FindPropertyRelative("_walkVisibleRadius").floatValue = DefenseSpriteOutline.MaxVisibleRadius(walk);
             Palette(theme, "_ground", source["ground"][1]);
             Palette(theme, "_road", source["road"][0]);
             Palette(theme, "_roadEdge", source["road"][1]);

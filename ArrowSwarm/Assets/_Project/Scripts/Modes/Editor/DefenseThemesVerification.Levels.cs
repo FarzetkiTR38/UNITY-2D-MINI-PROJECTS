@@ -55,6 +55,8 @@ namespace ArrowSwarm.Modes.Editor
                 CheckScreenLayout(hud);
                 var portal = FindRenderer(DefenseThemePresentation.Current.Portal);
                 Check(portal != null, "Theme portal is present before mobs spawn");
+                string prefix = "Level " + level + " / " + DefenseThemePresentation.Current.Id + " ";
+                CheckPortalClearance(prefix);
                 if (motion) yield return RecordMotion();
                 yield return (Func<bool>)(() => MobReady(portal));
                 yield return CheckMobAndCapture(level);
@@ -97,6 +99,8 @@ namespace ArrowSwarm.Modes.Editor
             var actors = theme.Portal.texture;
             Check(actors == theme.Idle.texture && theme.WalkFrames.All(sprite => sprite.texture == actors),
                 theme.Id + " uses one texture for all actor sprites");
+            Check(Mathf.Abs(theme.WalkVisibleRadius - DefenseSpriteOutline.MaxVisibleRadius(theme.WalkFrames)) < 0.0001f,
+                theme.Id + " stores the measured visible walking radius from its native sprite atlas");
             foreach (var texture in new[] { theme.Terrain.texture, actors })
             {
                 var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture)) as TextureImporter;
@@ -129,6 +133,7 @@ namespace ArrowSwarm.Modes.Editor
                 Mathf.Approximately(grid.PointSpacing, data.Map.PointSpacing),
                 prefix + "retains the original grid dimensions and spacing");
             CheckRoute(grid, path, prefix);
+            CheckPortalClearance(prefix);
             if (theme != null) CheckTrackAndGrid(theme, prefix);
 
             var hud = UnityEngine.Object.FindFirstObjectByType<GameHUD>();
@@ -150,21 +155,12 @@ namespace ArrowSwarm.Modes.Editor
             Vector2 min = grid.Origin - Vector2.one * ((0.5f + 0.6f * mapScale) * grid.PointSpacing);
             Vector2 max = -min;
             var expected = new[] { new Vector2(min.x, max.y), max, new Vector2(max.x, min.y), min, new Vector2(min.x, max.y) };
-            bool themed = DefenseThemePresentation.Current != null;
             float sharpLength = 4f * (max.x + max.y);
-            Check(path != null && (themed
-                    ? path.Waypoints.Count > expected.Length && path.TotalPathLength < sharpLength
-                        && path.TotalPathLength > sharpLength * .96f
-                    : path.Waypoints.Count == expected.Length && Mathf.Abs(path.TotalPathLength - sharpLength) < tolerance) &&
+            Check(path != null && GetBends(path.Waypoints).Count == 3 && path.TotalPathLength < sharpLength &&
+                path.TotalPathLength > sharpLength * .96f &&
                 Vector2.Distance(path.SpawnPoint, expected[0]) < tolerance &&
                 Vector2.Distance(path.FinishPoint, expected[0]) < tolerance,
-                prefix + "uses the correct loop geometry and preserves spawn and finish points");
-            if (themed) return;
-            for (int i = 0; i < expected.Length; i++)
-            {
-                if (Vector2.Distance(path.Waypoints[i], expected[i]) >= tolerance)
-                    throw new InvalidOperationException(prefix + "changed path waypoint " + i);
-            }
+                prefix + "uses three rounded bends and preserves spawn and finish points");
         }
 
         private static Func<bool> NextFrames(int count)

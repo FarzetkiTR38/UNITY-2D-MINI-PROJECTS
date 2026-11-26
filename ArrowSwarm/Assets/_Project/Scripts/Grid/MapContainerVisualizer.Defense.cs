@@ -9,11 +9,10 @@ namespace ArrowSwarm.Grid
     {
         private DefenseTheme _defenseTheme;
         private Sprite _defenseGridSprite;
-        private Transform _defenseTrack;
-        private Material _roadMaterial;
-        private LineRenderer _roadEdge;
-        private LineRenderer _roadHighlight;
-        private LineRenderer _road;
+        private SpriteRenderer _roadEdge;
+        private SpriteRenderer _roadHighlight;
+        private SpriteRenderer _road;
+        private SpriteRenderer _roadGridTrim;
 
         private void BuildDefenseLayers(DefenseTheme theme, Vector2 center, Vector2 innerSize, float trackWidth)
         {
@@ -32,66 +31,33 @@ namespace ArrowSwarm.Grid
             EnsureCardLayer(ref _innerGridRenderer, "Layer3_InnerGridCard", center,
                 innerSize, Color.white, _layer3SortingOrder, 28f);
             _innerGridRenderer.sprite = _defenseGridSprite;
-            DrawDefenseTrack(trackWidth, theme);
+            DrawDefenseTrack(theme, center, innerSize, trackWidth);
         }
 
-        private void DrawDefenseTrack(float width, DefenseTheme theme)
+        private void DrawDefenseTrack(DefenseTheme theme, Vector2 center, Vector2 innerSize, float width)
         {
-            var waypoints = PathManager.HasInstance ? PathManager.Instance.Waypoints : null;
-            if (waypoints == null || waypoints.Count < 2)
-            {
-                if (_defenseTrack != null) _defenseTrack.gameObject.SetActive(false);
-                return;
-            }
-
-            if (_defenseTrack == null)
-            {
-                Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default");
-                if (shader == null) return;
-                _roadMaterial = new Material(shader) { name = "Defense Track Material" };
-                _defenseTrack = new GameObject("DefenseTrack").transform;
-                _defenseTrack.SetParent(transform, false);
-                _roadEdge = CreateRoadLine("RoadEdge", _layer2SortingOrder - 2);
-                _roadHighlight = CreateRoadLine("RoadHighlight", _layer2SortingOrder - 1);
-                _road = CreateRoadLine("Road", _layer2SortingOrder);
-            }
-
-            _defenseTrack.gameObject.SetActive(true);
-            bool loop = waypoints[0] == waypoints[waypoints.Count - 1];
-            int points = loop ? waypoints.Count - 1 : waypoints.Count;
-            ConfigureRoadLine(_roadEdge, width, theme.RoadEdge, loop, points);
-            ConfigureRoadLine(_roadHighlight, width * 0.93f, theme.RoadHighlight, loop, points);
-            ConfigureRoadLine(_road, width * 0.88f, theme.Road, loop, points);
-            for (int i = 0; i < points; i++)
-            {
-                Vector2 waypoint = waypoints[i];
-                Vector3 p = new Vector3(waypoint.x, waypoint.y);
-                _roadEdge.SetPosition(i, p);
-                _roadHighlight.SetPosition(i, p);
-                _road.SetPosition(i, p);
-            }
+            // Nested cards keep the track continuous at the portal and the rim the same width around corners.
+            float radius = PathManager.Instance.CornerRadius + width * 0.5f;
+            Vector2 outerSize = innerSize + Vector2.one * (width * 2f);
+            float rim = width * 0.036f;
+            EnsureRoadCard(ref _roadEdge, "DefenseRoadEdge", theme.RoadEdge, _layer2SortingOrder - 2,
+                center, outerSize, radius);
+            EnsureRoadCard(ref _roadHighlight, "DefenseRoadHighlight", theme.RoadHighlight, _layer2SortingOrder - 1,
+                center, outerSize - Vector2.one * rim, radius - rim * 0.5f);
+            EnsureRoadCard(ref _road, "DefenseRoad", theme.Road, _layer2SortingOrder,
+                center, outerSize - Vector2.one * (2f * rim), radius - rim);
+            EnsureRoadCard(ref _roadGridTrim, "DefenseRoadGridTrim", theme.RoadHighlight, _layer2SortingOrder + 1,
+                center, innerSize + Vector2.one * (rim * 2f), 0.18f + rim);
         }
 
-        private LineRenderer CreateRoadLine(string name, int sortingOrder)
+        private void EnsureRoadCard(ref SpriteRenderer renderer, string name, Color color, int sortingOrder,
+            Vector2 center, Vector2 size, float radius)
         {
-            var layer = new GameObject(name);
-            layer.transform.SetParent(_defenseTrack, false);
-            var line = layer.AddComponent<LineRenderer>();
-            line.sharedMaterial = _roadMaterial;
-            line.sortingOrder = sortingOrder;
-            line.numCornerVertices = 8;
-            line.numCapVertices = 8;
-            line.useWorldSpace = true;
-            line.alignment = LineAlignment.View;
-            return line;
-        }
-
-        private static void ConfigureRoadLine(LineRenderer line, float width, Color color, bool loop, int points)
-        {
-            line.loop = loop;
-            line.positionCount = points;
-            line.startWidth = line.endWidth = width;
-            line.startColor = line.endColor = color;
+            const float spriteRadius = 40f;
+            const float pixelsPerUnit = 100f;
+            float scale = radius * pixelsPerUnit / spriteRadius;
+            EnsureCardLayer(ref renderer, name, center, size / scale, color, sortingOrder, spriteRadius);
+            renderer.transform.localScale = new Vector3(scale, scale, 1f);
         }
 
         private void ClearDefenseLayers()
@@ -102,7 +68,7 @@ namespace ArrowSwarm.Grid
                 _innerGridRenderer.enabled = false;
                 _innerGridRenderer.sprite = null;
             }
-            if (_defenseTrack != null) _defenseTrack.gameObject.SetActive(false);
+            _roadEdge.enabled = _roadHighlight.enabled = _road.enabled = _roadGridTrim.enabled = false;
             ReleaseDefenseGridSprite();
         }
 

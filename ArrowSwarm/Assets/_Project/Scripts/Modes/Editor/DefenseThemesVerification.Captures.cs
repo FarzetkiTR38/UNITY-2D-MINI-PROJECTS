@@ -28,8 +28,6 @@ namespace ArrowSwarm.Modes.Editor
             var body = mob.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(renderer =>
                 renderer.enabled && theme.WalkFrames.Contains(renderer.sprite));
             Check(body != null && mob.IsAlive, prefix + "renders the theme's walking art on a real active pooled mob");
-            Check(((Vector2)body.bounds.extents).magnitude <= PathManager.Instance.LaneHalfWidth,
-                prefix + "keeps the walking silhouette inside the lane through bends");
             var hp = mob.GetComponentInChildren<TextMeshPro>();
             var collider = mob.GetComponent<CircleCollider2D>();
             float radius = collider != null ? collider.radius : 0f;
@@ -62,12 +60,18 @@ namespace ArrowSwarm.Modes.Editor
                 Vector2.Distance(portal.transform.position, PathManager.Instance.SpawnPoint) < 0.002f,
                 prefix + "keeps the theme portal stationary and centered on the true spawn");
 
-            string capture = System.IO.Path.Combine(_folder, "level-" + level.ToString("D3") + "-" + theme.Id + ".png");
+            yield return CaptureFrame("level-" + level.ToString("D3") + "-" + theme.Id + ".png");
+            Check(true, prefix + "captured " + Screen.width + "×" + Screen.height + " in " + ThemeManager.CurrentTheme);
+            yield return CheckCornersAndCapture(body, follower, level, theme.Id, prefix);
+        }
+
+        private static IEnumerator CaptureFrame(string fileName)
+        {
+            string capture = System.IO.Path.Combine(_folder, fileName);
             if (File.Exists(capture)) throw new InvalidOperationException("Refusing to overwrite " + capture);
             int frame = Time.frameCount;
             ScreenCapture.CaptureScreenshot(capture);
             yield return (Func<bool>)(() => Time.frameCount > frame + 2 && File.Exists(capture) && new FileInfo(capture).Length > 0);
-            Check(true, prefix + "captured " + Screen.width + "×" + Screen.height + " in " + ThemeManager.CurrentTheme);
         }
 
         private static SpriteRenderer FindRenderer(Sprite sprite) =>
@@ -81,10 +85,7 @@ namespace ArrowSwarm.Modes.Editor
             var hud = UnityEngine.Object.FindFirstObjectByType<GameHUD>();
             Check(terrain != null && portal != null, prefix + "uses the catalog terrain and portal in live renderers");
             CheckBackdropCoverage(terrain, theme, prefix);
-            var grid = GridManager.Instance.GetComponent<MapContainerVisualizer>().transform
-                .Find("Layer3_InnerGridCard").GetComponent<SpriteRenderer>().bounds;
-            Check(portal.transform.childCount == 0 && !portal.bounds.Intersects(grid),
-                prefix + "keeps the empty portal clear of the grid");
+            CheckPortalClearance(prefix);
             var top = hud.TopPanelRect.Find("Bg")?.GetComponent<Image>();
             var bottom = hud.BottomPanelRect.Find("Bg")?.GetComponent<Image>();
             var state = new SerializedObject(hud);
@@ -128,21 +129,17 @@ namespace ArrowSwarm.Modes.Editor
         {
             var root = GridManager.Instance.GetComponent<MapContainerVisualizer>().transform;
             var inner = root.Find("Layer3_InnerGridCard")?.GetComponent<SpriteRenderer>();
-            var road = root.Find("DefenseTrack/Road")?.GetComponent<LineRenderer>();
-            var highlight = root.Find("DefenseTrack/RoadHighlight")?.GetComponent<LineRenderer>();
-            var edge = root.Find("DefenseTrack/RoadEdge")?.GetComponent<LineRenderer>();
+            var road = root.Find("DefenseRoad")?.GetComponent<SpriteRenderer>();
+            var highlight = root.Find("DefenseRoadHighlight")?.GetComponent<SpriteRenderer>();
+            var edge = root.Find("DefenseRoadEdge")?.GetComponent<SpriteRenderer>();
             var waypoints = PathManager.Instance.Waypoints;
             Check(inner != null && inner.enabled && inner.sprite != null && inner.sprite.texture.name == "Defense Grid " + theme.Id &&
-                road != null && road.enabled && road.gameObject.activeInHierarchy && road.loop &&
-                road.positionCount == waypoints.Count - 1 && road.startWidth > 0f && SameColor(road.startColor, theme.Road) &&
-                highlight != null && SameColor(highlight.startColor, theme.RoadHighlight) &&
-                edge != null && SameColor(edge.startColor, theme.RoadEdge),
+                road != null && road.enabled && road.gameObject.activeInHierarchy && SameColor(road.color, theme.Road) &&
+                highlight != null && SameColor(highlight.color, theme.RoadHighlight) &&
+                edge != null && SameColor(edge.color, theme.RoadEdge),
                 prefix + "uses distinct themed road layers and board art over the native layout");
-            for (int i = 0; i < road.positionCount; i++)
-            {
-                if (Vector2.Distance(road.GetPosition(i), waypoints[i]) > 0.0001f)
-                    throw new InvalidOperationException(prefix + "road art drifted from waypoint " + i);
-            }
+            Check(waypoints.All(point => IsInsideRoad(point, edge.bounds, SlicedRadius(edge)) && !inner.bounds.Contains(point)),
+                prefix + "shows the whole authored route in the road around the grid");
         }
 
         private static void CheckScreenLayout(GameHUD hud)

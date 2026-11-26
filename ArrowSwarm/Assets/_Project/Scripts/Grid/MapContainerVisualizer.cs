@@ -57,7 +57,6 @@ namespace ArrowSwarm.Grid
         private void OnDestroy()
         {
             ReleaseDefenseGridSprite();
-            if (_roadMaterial != null) Destroy(_roadMaterial);
         }
 
         private void HandleGridInitialized(int width, int height)

@@ -8,10 +8,59 @@ namespace ArrowSwarm.Modes.Editor
     using System.Linq;
     using ArrowSwarm.Core;
     using ArrowSwarm.Mob;
+    using UnityEditor;
     using UnityEngine;
 
     public static partial class DefenseThemesVerification
     {
+        private static IEnumerator CaptureBoundaryAndSpawn()
+        {
+            foreach (int level in new[] { 5, 6, 160, 161 })
+            {
+                Status = "Checking palette boundary and portal on level " + level;
+                ArrowSwarm.Core.LevelManager.Instance.LoadLevel(level);
+                yield return NextFrames(2);
+                CheckScreenLayout(CheckBoard(level));
+                if (level <= 6) yield return CheckSpawnPop(level);
+                yield return CaptureFrame($"boundary-{level:D3}.png");
+                if (level == 5) yield return CheckClassicCorners(level);
+            }
+        }
+
+        private static IEnumerator CheckSpawnPop(int level)
+        {
+            yield return (Func<bool>)(() => MobSpawner.Instance.ActiveMobs.Count > 0);
+            var mob = MobSpawner.Instance.ActiveMobs[0];
+            var root = new SerializedObject(mob).FindProperty("_spawnVisualRoot").objectReferenceValue as Transform;
+            Check(root != null, "Spawn animation uses the prefab visual root");
+            float initial = root.localScale.x;
+            var collider = mob.GetComponent<CircleCollider2D>();
+            var actualScale = mob.transform.localScale;
+            float colliderRadius = collider.radius;
+            Check(initial >= .499f && initial <= .62f, $"Level {level} samples first spawn near half size ({initial:F3})");
+            yield return CaptureFrame($"spawn-{level:D3}-start.png");
+            bool middle = false;
+            float previous = initial;
+            float start = Time.time;
+            while (root.localScale.x < 1f && Time.time - start < 1f)
+            {
+                float current = root.localScale.x;
+                if (current < previous || current > 1f || mob.transform.localScale != actualScale || collider.radius != colliderRadius)
+                    throw new InvalidOperationException("Spawn growth overshot, regressed or affected collision.");
+                previous = current;
+                CheckPortalClearance("During live spawn: ");
+                if (!middle && current >= .72f)
+                {
+                    middle = true;
+                    yield return CaptureFrame($"spawn-{level:D3}-middle.png");
+                }
+                yield return NextFrames(1);
+            }
+            Check(middle && Mathf.Approximately(root.localScale.x, 1f) && Time.time - start <= .65f &&
+                mob.Movement.CurrentPathDistance > 0f,
+                $"Level {level} grows monotonically to full size while leaving the portal, with stable physics");
+        }
+
         private static bool MobReady(SpriteRenderer portal)
         {
             if (!MobSpawner.HasInstance || MobSpawner.Instance.ActiveMobs.Count == 0) return false;

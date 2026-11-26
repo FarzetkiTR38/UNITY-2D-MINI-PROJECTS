@@ -44,6 +44,7 @@ namespace ArrowSwarm.Core
         [SerializeField, Min(1f)] private float _portalSize = 84f;
         [SerializeField, Min(1f)] private float _enemySize = 45f;
         [SerializeField, Min(1f)] private float _walkScale = 1f;
+        [SerializeField, Min(0f)] private float _walkVisibleRadius;
         [SerializeField] private Color _ground;
         [SerializeField] private Color _road;
         [SerializeField] private Color _roadEdge;
@@ -74,6 +75,8 @@ namespace ArrowSwarm.Core
         public float EnemyWorldSize => _enemySize * ReferenceUnitsPerPixel;
         /// <summary>Walk frame envelope size relative to the tight portrait.</summary>
         public float WalkScale => _walkScale;
+        /// <summary>Maximum visible walking radius as a fraction of the authored frame width.</summary>
+        public float WalkVisibleRadius => _walkVisibleRadius;
         /// <summary>Camera fallback color.</summary>
         public Color Ground => _ground;
         /// <summary>Track base color.</summary>
