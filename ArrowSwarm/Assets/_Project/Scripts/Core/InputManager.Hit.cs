@@ -8,9 +8,6 @@ namespace ArrowSwarm.Core
     /// <summary>Resolves a tap to an arrow: exact cell first, then the nearest path within finger tolerance.</summary>
     public partial class InputManager
     {
-        private const float FallbackTouchToleranceMm = 2.5f;
-        private const float FallbackTouchMaxCells = 0.72f;
-
         private void ProcessClick(Vector2 screenPosition)
         {
             if (MainCamera == null) return;
@@ -51,12 +48,9 @@ namespace ArrowSwarm.Core
 
         private Arrow FindNearestArrow(Vector2 worldPos, GridManager grid, ArrowSpawner spawner)
         {
-            var config = GameManager.Instance != null ? GameManager.Instance.Config : null;
             float spacing = grid.PointSpacing;
             float worldPerPixel = MainCamera.orthographicSize * 2f / Mathf.Max(1f, Screen.height);
-            float fingerWorld = TapGesture.MillimetersToPixels(config != null ? config.ArrowTouchToleranceMm : FallbackTouchToleranceMm) * worldPerPixel;
-            float maxCells = config != null ? config.ArrowTouchMaxCells : FallbackTouchMaxCells;
-            float radius = Mathf.Min(spacing * 0.5f + fingerWorld, spacing * maxCells);
+            float radius = TapGesture.ArrowTargetRadius(spacing, TapGesture.ArrowTouchTolerance(worldPerPixel));
             float bestSqr = radius * radius;
             Arrow best = null;
             var arrows = spawner.ActiveArrows;

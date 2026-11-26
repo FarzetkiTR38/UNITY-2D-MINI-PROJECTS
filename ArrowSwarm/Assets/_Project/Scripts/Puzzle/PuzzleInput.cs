@@ -16,27 +16,46 @@ namespace ArrowSwarm.Puzzle
         private Vector2 _down;
         private float _downTime;
         private bool _valid;
+        private bool _blockedTouch;
         private double _scanFloor, _lastScan, _handledStart = -1;
         private void Update()
         {
             _scanFloor = _lastScan; _lastScan = UnityEngine.InputSystem.LowLevel.InputState.currentTime;
-            if (!_session.Ready) { _valid = false; return; }
+            if (!_session.Ready)
+            {
+                _valid = false;
+                if (Touchscreen.current != null) _handledStart = Touchscreen.current.primaryTouch.startTime.ReadValue();
+                return;
+            }
             var touch = Touchscreen.current;
             if (touch != null)
             {
                 int count = 0;
                 foreach (var item in touch.touches) if (item.press.isPressed) count++;
-                if (count > 1) { _valid = false; return; }
+                if (count > 1) _blockedTouch = true;
                 var primary = touch.primaryTouch;
-                if(primary.phase.ReadValue()==UnityEngine.InputSystem.TouchPhase.Canceled){_valid=false;return;}
+                var phase = primary.phase.ReadValue();
                 double start = primary.startTime.ReadValue();
-                bool unseenTap = !primary.press.isPressed && !primary.press.wasReleasedThisFrame && start > _scanFloor &&
-                    start != _handledStart && primary.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Ended;
-                if (primary.press.wasPressedThisFrame || unseenTap) { Down(primary.startPosition.ReadValue()); _handledStart = start; }
-                else if (primary.press.isPressed) Move(primary.position.ReadValue());
-                // A press that began and ended between frames never reads as "released this frame".
-                if (primary.press.wasReleasedThisFrame || unseenTap) Up(primary.position.ReadValue());
-                if (count > 0 || primary.press.wasReleasedThisFrame || unseenTap) return;
+                if (_blockedTouch || phase == UnityEngine.InputSystem.TouchPhase.Canceled)
+                {
+                    _valid = false;
+                    _handledStart = start;
+                    if (count == 0) _blockedTouch = false;
+                    if (count > 0 || primary.press.wasReleasedThisFrame) return;
+                }
+                else
+                {
+                    bool ended = phase == UnityEngine.InputSystem.TouchPhase.Ended;
+                    bool unseenTap = ended && start > _scanFloor && start != _handledStart;
+                    if (start != _handledStart && (primary.press.isPressed || unseenTap))
+                    {
+                        Down(primary.startPosition.ReadValue(), (float)System.Math.Max(0.0, _lastScan - start));
+                        _handledStart = start;
+                    }
+                    if (primary.press.isPressed) Move(primary.position.ReadValue());
+                    if (primary.press.wasReleasedThisFrame || unseenTap) Up(primary.position.ReadValue());
+                    if (count > 0 || primary.press.wasReleasedThisFrame || unseenTap) return;
+                }
             }
             var mouse = Mouse.current;
             if (mouse == null) return;
@@ -44,7 +63,12 @@ namespace ArrowSwarm.Puzzle
             else if (mouse.leftButton.isPressed) Move(mouse.position.ReadValue());
             if (mouse.leftButton.wasReleasedThisFrame) Up(mouse.position.ReadValue());
         }
-        private void Down(Vector2 p) { _down = p; _downTime = Time.unscaledTime; _valid = !OverUI(p); }
+        private void Down(Vector2 p, float heldSeconds = 0f)
+        {
+            _down = p;
+            _downTime = Time.unscaledTime - heldSeconds;
+            _valid = !OverUI(p);
+        }
         private void Move(Vector2 p) { if (_valid && IsPan(p)) _valid = false; }
         private bool IsPan(Vector2 p) => TapGesture.IsPanIntent(Vector2.Distance(_down, p), Time.unscaledTime - _downTime);
         private void Up(Vector2 p)
@@ -53,10 +77,9 @@ namespace ArrowSwarm.Puzzle
             bool valid = _valid && !IsPan(p); _valid = false;
             if (!valid || OverUI(_down)) return;
             if (ArrowSwarm.Camera.CameraController.Instance.IsDragging) return;
-            var config = GameManager.Instance != null ? GameManager.Instance.Config : null;
             float worldPerPixel = _camera.orthographicSize * 2f / Mathf.Max(1f, Screen.height);
-            float finger = config != null ? TapGesture.MillimetersToPixels(config.ArrowTouchToleranceMm) * worldPerPixel : 0f;
-            _session.Tap(_camera.ScreenToWorldPoint(new Vector3(_down.x,_down.y,-_camera.transform.position.z)), finger);
+            float finger = TapGesture.ArrowTouchTolerance(worldPerPixel);
+            _session.Tap(_camera.ScreenToWorldPoint(new Vector3(_down.x, _down.y, -_camera.transform.position.z)), finger);
         }
         private bool OverUI(Vector2 p)
         {

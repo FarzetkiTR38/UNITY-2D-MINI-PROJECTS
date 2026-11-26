@@ -2,6 +2,9 @@ namespace ArrowSwarm.Modes.Editor
 {
     using System;
     using System.Collections;
+    using System.Collections.Generic;
+    using System.Reflection;
+    using ArrowSwarm.Core;
     using ArrowSwarm.Puzzle;
     using ArrowSwarm.UI;
     using UnityEngine;
@@ -64,9 +67,79 @@ namespace ArrowSwarm.Modes.Editor
                 Verify(session.Turns == turns && session.Orientation == orientation,
                     "Pre-pause UI gesture release cannot spend a turn after resume (before=" + turns + ", after=" + session.Turns + ")");
                 yield return FreshTapAndSwipe(session, devices, bar, "after pause/resume with a held finger", 80);
+                yield return ArrowTouchChecks(session, devices);
             }
             Check(UnityEditor.EditorJsonUtility.ToJson(session.Config) == config, "Authored Color Shift configuration remained unchanged");
             Check(true, "Original camera, input settings and current devices restored after native UI gestures");
+        }
+
+        private static IEnumerator ArrowTouchChecks(PuzzleSession session, Devices devices)
+        {
+            Status = "Checking production Color Shift arrow hit targets with native touches";
+            yield return FreshAttempt(session);
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var owners = (Dictionary<Vector2Int, int>)typeof(PuzzleSession).GetField("_cellOwners", fields).GetValue(session);
+            var views = (PuzzleArrowView[])typeof(PuzzleSession).GetField("_views", fields).GetValue(session);
+            var origin = (Vector2)typeof(PuzzleSession).GetField("_boardOrigin", fields).GetValue(session);
+            var camera = UnityEngine.Camera.main;
+            float tolerance = TapGesture.ArrowTouchTolerance(camera.orthographicSize * 2f / Screen.height);
+            float radius = TapGesture.ArrowTargetRadius(1f, tolerance);
+            bool sawOwnerEdge = false, sawNearMiss = false;
+            Vector2 ownerPoint = default, nearPoint = default;
+            int ownerIndex = -1, nearIndex = -1;
+            foreach (var item in owners)
+            {
+                Vector2 world = origin + item.Key;
+                Vector2 diagonal = world + new Vector2(.48f, .48f);
+                if (!sawOwnerEdge && views[item.Value].DistanceTo(diagonal) > .51f)
+                { ownerPoint = diagonal; ownerIndex = item.Value; sawOwnerEdge = true; }
+                foreach (var direction in new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down })
+                {
+                    if (sawNearMiss || owners.ContainsKey(item.Key + direction)) continue;
+                    Vector2 candidate = world + (Vector2)direction * .52f;
+                    float nearest = radius;
+                    int best = -1;
+                    for (int i = 0; i < views.Length; i++)
+                    {
+                        float distance = views[i].DistanceTo(candidate);
+                        if (distance < nearest) { nearest = distance; best = i; }
+                    }
+                    if (best < 0 || nearest <= .5f) continue;
+                    nearPoint = candidate; nearIndex = best; sawNearMiss = true;
+                }
+                if (sawOwnerEdge && sawNearMiss) break;
+            }
+            Verify(sawOwnerEdge && sawNearMiss, "Color Shift board offers an occupied edge and an empty-cell near miss");
+            if (!sawOwnerEdge || !sawNearMiss) yield break;
+
+            Vector2 point = camera.WorldToScreenPoint(ownerPoint);
+            devices.Send(101, TouchPhase.Began, point); yield return devices.WaitForEvents();
+            devices.Send(101, TouchPhase.Ended, point); yield return devices.WaitForEvents();
+            Verify(ShotObserved(session, ownerIndex), "Tap at the edge of an occupied cell fires its owner");
+
+            yield return FreshAttempt(session);
+            point = camera.WorldToScreenPoint(nearPoint);
+            devices.Send(102, TouchPhase.Began, point); yield return devices.WaitForEvents();
+            devices.Send(102, TouchPhase.Ended, point + Vector2.right * TapGesture.MillimetersToPixels(7f));
+            yield return devices.WaitForEvents();
+            Verify(ShotObserved(session, nearIndex), "A short slide selects the nearest path to the original empty-cell press");
+
+            yield return FreshAttempt(session);
+            point = camera.WorldToScreenPoint(ownerPoint);
+            devices.Send(103, TouchPhase.Began, point); yield return devices.WaitForEvents();
+            devices.Send(104, TouchPhase.Began, point + Vector2.right * 70f); yield return devices.WaitForEvents();
+            devices.Send(104, TouchPhase.Ended, point + Vector2.right * 70f); yield return devices.WaitForEvents();
+            devices.Send(103, TouchPhase.Ended, point); yield return devices.WaitForEvents();
+            Verify(!session.HasActiveShots && session.Remaining == session.Level.Arrows.Count,
+                "Releasing a two-finger gesture does not fire either shot");
+        }
+
+        private static bool ShotObserved(PuzzleSession session, int index)
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var inFlight = (bool[])typeof(PuzzleSession).GetField("_inFlight", fields).GetValue(session);
+            var removed = (bool[])typeof(PuzzleSession).GetField("_removed", fields).GetValue(session);
+            return inFlight[index] || removed[index];
         }
 
         private static IEnumerator FreshTapAndSwipe(PuzzleSession session, Devices devices, Button bar, string label, int id)

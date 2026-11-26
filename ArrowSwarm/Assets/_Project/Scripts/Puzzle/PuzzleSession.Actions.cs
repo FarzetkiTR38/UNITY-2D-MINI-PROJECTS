@@ -3,26 +3,41 @@ namespace ArrowSwarm.Puzzle
     using System.Collections;
     using ArrowSwarm.Ads;
     using ArrowSwarm.Audio;
+    using ArrowSwarm.Core;
     using ArrowSwarm.Data;
     using ArrowSwarm.Modes;
+    using ArrowSwarm.Utils;
     using UnityEngine;
 
     /// <summary>Per-arrow shots, exclusive frame rotation and scene-safe reward callbacks.</summary>
     public sealed partial class PuzzleSession
     {
-        /// <summary>Finds the nearest stationary path within the configured radius plus finger tolerance.</summary>
+        /// <summary>Color Shift prioritizes the cell owner before considering nearby stationary paths.</summary>
         public void Tap(Vector2 world, float fingerTolerance = 0f)
         {
             if (!Ready) return;
+            int best = FindTouchTarget(world, fingerTolerance);
+            if (best < 0) return;
+            if (RocketArmed) FireRocket(best);
+            else Fire(best);
+        }
+
+        private int FindTouchTarget(Vector2 world, float fingerTolerance)
+        {
+            bool useCellOwner = _mode == GameModeId.ColorShift;
+            if (useCellOwner && _cellOwners.TryGetValue(world.WorldToPoint(1f, _boardOrigin), out int owner) &&
+                !_removed[owner] && !_inFlight[owner]) return owner;
+
             int best = -1;
-            float distance = Mathf.Max(_config.HitRadius, Mathf.Min(_config.HitRadius + fingerTolerance, _config.MaxTouchRadius));
+            float distance = useCellOwner ? TapGesture.ArrowTargetRadius(1f, fingerTolerance) :
+                Mathf.Max(_config.HitRadius, Mathf.Min(_config.HitRadius + fingerTolerance, _config.MaxTouchRadius));
             for (int i = 0; i < _views.Length; i++)
             {
                 if (_removed[i] || _inFlight[i]) continue;
                 float d = _views[i].DistanceTo(world);
                 if (d < distance) { distance = d; best = i; }
             }
-            if (best >= 0) { if (RocketArmed) FireRocket(best); else Fire(best); }
+            return best;
         }
 
         /// <summary>Starts a stationary arrow; Shapes accepts other shots while this one is moving.</summary>

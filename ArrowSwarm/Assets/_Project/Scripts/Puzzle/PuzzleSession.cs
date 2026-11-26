@@ -1,6 +1,7 @@
 namespace ArrowSwarm.Puzzle
 {
     using System;
+    using System.Collections.Generic;
     using ArrowSwarm.Core;
     using ArrowSwarm.Data;
     using ArrowSwarm.Modes;
@@ -19,6 +20,8 @@ namespace ArrowSwarm.Puzzle
         [SerializeField] private ArrowSwarm.Camera.CameraController _cameraController;
         private ObjectPool<PuzzleArrowView> _pool;
         private PuzzleArrowView[] _views;
+        private readonly Dictionary<Vector2Int, int> _cellOwners = new Dictionary<Vector2Int, int>();
+        private Vector2 _boardOrigin;
         private bool[] _removed, _inFlight;
         private bool _busy, _awarded, _continued;
         private int _version, _activeShots;
@@ -83,8 +86,16 @@ namespace ArrowSwarm.Puzzle
             HintPromptOpen = false;
             ResetRocket();
             _removed = new bool[Remaining]; _inFlight = new bool[Remaining]; _views = new PuzzleArrowView[Remaining];
-            var origin = new Vector3(-(Level.Width - 1) * .5f, -(Level.Height - 1) * .5f, 0);
-            for (int i = 0; i < _views.Length; i++) { _views[i] = _pool.Get(); _views[i].Bind(Level.Arrows[i], i, origin, _config); }
+            _boardOrigin = new Vector2(-(Level.Width - 1) * .5f, -(Level.Height - 1) * .5f);
+            _cellOwners.Clear();
+            for (int i = 0; i < _views.Length; i++)
+            {
+                var arrow = Level.Arrows[i];
+                _views[i] = _pool.Get();
+                _views[i].Bind(arrow, i, _boardOrigin, _config);
+                if (_mode == GameModeId.ColorShift)
+                    foreach (var cell in arrow.Points) _cellOwners[cell] = i;
+            }
             _frame.Setup(Level, _config);
             _cameraController.FitToPuzzle(Level.Width,Level.Height);
             GameManager.Instance.SetState(GameState.Playing);

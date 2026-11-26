@@ -16,6 +16,8 @@ namespace ArrowSwarm.Core
         private const float DefaultTapSlopMm = 4.5f;
         private const float DefaultFlickSlopMm = 12f;
         private const float DefaultFlickMaxSeconds = 0.28f;
+        private const float DefaultArrowToleranceMm = 2.5f;
+        private const float DefaultArrowMaxCells = 0.72f;
 
         private static GameConfig Config => GameManager.Instance != null ? GameManager.Instance.Config : null;
 
@@ -34,6 +36,14 @@ namespace ArrowSwarm.Core
 
         /// <summary>Longest press that is still treated as a flick.</summary>
         public static float FlickMaxSeconds => Config != null ? Config.FlickMaxSeconds : DefaultFlickMaxSeconds;
+
+        /// <summary>World distance a finger may miss an arrow by at the current zoom.</summary>
+        public static float ArrowTouchTolerance(float worldPerPixel) =>
+            MillimetersToPixels(Config != null ? Config.ArrowTouchToleranceMm : DefaultArrowToleranceMm) * worldPerPixel;
+
+        /// <summary>Empty cells can select a nearby path, within a capped fraction of one cell.</summary>
+        public static float ArrowTargetRadius(float spacing, float fingerTolerance) =>
+            Mathf.Min(spacing * 0.5f + fingerTolerance, spacing * (Config != null ? Config.ArrowTouchMaxCells : DefaultArrowMaxCells));
 
         /// <summary>
         /// True once a press should become a camera pan: it left the tap slop after being
