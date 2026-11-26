@@ -4,43 +4,36 @@ namespace ArrowSwarm.Mob
     using ArrowSwarm.Core;
     using UnityEngine;
 
-    /// <summary>Portal entrance: the mob appears small and springs to full size (GameConfig &gt; Mob Spawn Pop).</summary>
+    /// <summary>Grows the rendered mob as it emerges while its gameplay collider stays full size.</summary>
     public partial class Mob
     {
+        [SerializeField] private Transform _spawnVisualRoot;
         private Coroutine _spawnPop;
 
-        private void StartSpawnPop(float fullScale)
+        private void StartSpawnPop()
         {
             StopSpawnPop();
             var config = GameManager.HasInstance ? GameManager.Instance.Config : null;
-            if (config == null || config.MobSpawnGrowDuration <= 0f || !isActiveAndEnabled) return;
-            _spawnPop = StartCoroutine(SpawnPop(fullScale, config.MobSpawnStartScale, config.MobSpawnGrowDuration, config.MobSpawnOvershoot));
+            if (_spawnVisualRoot == null || config == null || config.MobSpawnGrowDuration <= 0f || !isActiveAndEnabled) return;
+            _spawnPop = StartCoroutine(SpawnPop(config.MobSpawnStartScale, config.MobSpawnGrowDuration));
         }
 
         private void StopSpawnPop()
         {
             if (_spawnPop != null) StopCoroutine(_spawnPop);
             _spawnPop = null;
+            if (_spawnVisualRoot != null) _spawnVisualRoot.localScale = Vector3.one;
         }
 
-        private IEnumerator SpawnPop(float fullScale, float startScale, float duration, float overshoot)
+        private IEnumerator SpawnPop(float startScale, float duration)
         {
-            transform.localScale = Vector3.one * (fullScale * startScale);
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
             {
-                float k = EaseOutBack(elapsed / duration, overshoot);
-                transform.localScale = Vector3.one * (fullScale * Mathf.LerpUnclamped(startScale, 1f, k));
+                _spawnVisualRoot.localScale = Vector3.one * Mathf.SmoothStep(startScale, 1f, elapsed / duration);
                 yield return null;
             }
-            transform.localScale = Vector3.one * fullScale;
+            _spawnVisualRoot.localScale = Vector3.one;
             _spawnPop = null;
-        }
-
-        /// <summary>Ease-out-back: overshoots past 1 and settles; overshoot 0 is a plain cubic ease-out.</summary>
-        private static float EaseOutBack(float t, float overshoot)
-        {
-            t = Mathf.Clamp01(t) - 1f;
-            return 1f + (overshoot + 1f) * t * t * t + overshoot * t * t;
         }
     }
 }

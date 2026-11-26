@@ -62,11 +62,11 @@ namespace ArrowSwarm.Mob
             EnsureComponents();
 
             transform.localScale = Vector3.one * scaleFactor;
-            StartSpawnPop(scaleFactor);
 
             _health?.Initialize(hp);
             _visuals?.Initialize(hp, scaleFactor);
             _movement?.StartMoving(speed);
+            StartSpawnPop();
 
             // Subscribe to events
             if (_health != null) _health.OnDeath += HandleDeath;
