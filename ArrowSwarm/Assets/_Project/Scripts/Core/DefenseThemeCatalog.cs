@@ -9,6 +9,7 @@ namespace ArrowSwarm.Core
     public sealed class DefenseThemeCatalog : ScriptableObject
     {
         [SerializeField, Min(1)] private int _levelsPerTheme = 5;
+        [SerializeField, Min(0)] private int _classicLevels = 5;
         [SerializeField] private DefenseTheme[] _themes = Array.Empty<DefenseTheme>();
 
         /// <summary>Number of authored themes in rotation order.</summary>
@@ -20,8 +21,8 @@ namespace ArrowSwarm.Core
         /// <summary>Returns the appearance for a one-based level, wrapping after the last batch.</summary>
         public DefenseTheme Resolve(int level)
         {
-            if (_themes.Length == 0) return null;
-            int batch = (Mathf.Max(level, 1) - 1) / Mathf.Max(1, _levelsPerTheme);
+            if (_themes.Length == 0 || level <= _classicLevels) return null;
+            int batch = (level - _classicLevels - 1) / Mathf.Max(1, _levelsPerTheme);
             return _themes[batch % _themes.Length];
         }
     }
@@ -42,7 +43,6 @@ namespace ArrowSwarm.Core
         [SerializeField, Min(0.01f)] private float _walkPeriod = 0.48f;
         [SerializeField, Min(1f)] private float _portalSize = 84f;
         [SerializeField, Min(1f)] private float _enemySize = 45f;
-        [SerializeField, Range(0.05f, 1f)] private float _portalPortraitRatio = 0.46f;
         [SerializeField, Min(1f)] private float _walkScale = 1f;
         [SerializeField] private Color _ground;
         [SerializeField] private Color _road;
@@ -72,8 +72,6 @@ namespace ArrowSwarm.Core
         public float PortalWorldSize => _portalSize * ReferenceUnitsPerPixel;
         /// <summary>Base character size before existing mob and map scaling.</summary>
         public float EnemyWorldSize => _enemySize * ReferenceUnitsPerPixel;
-        /// <summary>Ratio of the centered portrait to its portal.</summary>
-        public float PortalPortraitRatio => _portalPortraitRatio;
         /// <summary>Walk frame envelope size relative to the tight portrait.</summary>
         public float WalkScale => _walkScale;
         /// <summary>Camera fallback color.</summary>

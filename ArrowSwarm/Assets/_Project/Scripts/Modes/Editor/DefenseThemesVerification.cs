@@ -17,10 +17,10 @@ namespace ArrowSwarm.Modes.Editor
         private const int LevelsPerTheme = 5;
         private static readonly string[] ExpectedIds =
         {
-            "ice", "toy", "cherry", "grove", "orchard", "sunflower", "bamboo", "maple", "mist",
-            "orchid", "cactus", "lotus", "lagoon", "glacier", "paper", "porcelain", "stained",
-            "clock", "music", "paint", "cocoa", "lemon", "tea", "waffle", "aurora", "jade",
-            "marble", "circuit", "magnet", "rocket", "quilt"
+            "ice", "grove", "cherry", "sunflower", "orchard", "bamboo", "lemon", "lotus", "mist",
+            "maple", "cactus", "lagoon", "glacier", "orchid", "toy", "tea", "cocoa", "waffle",
+            "porcelain", "paper", "jade", "marble", "paint", "quilt", "music", "stained",
+            "clock", "aurora", "circuit", "magnet", "rocket"
         };
 
         private static readonly List<string> Checks = new List<string>();
@@ -34,8 +34,8 @@ namespace ArrowSwarm.Modes.Editor
         /// <summary>Reports the current level or final outcome without exposing player data.</summary>
         public static string Status { get; private set; } = "Idle";
 
-        /// <summary>Loads 1–156 in GameScene and checks repeat selection through two full cycles.</summary>
-        public static void BeginSweep(string folder) => Begin(folder, ThemeMode.Light, Sweep());
+        /// <summary>Loads 1–161 with the saved dark preference and checks repeat selection.</summary>
+        public static void BeginSweep(string folder) => Begin(folder, ThemeMode.Dark, Sweep());
 
         /// <summary>Captures the first live level for each selected one-based theme index.</summary>
         public static void BeginCaptures(string folder, bool dark, int firstTheme = 1, int lastTheme = 31, int stride = 1)

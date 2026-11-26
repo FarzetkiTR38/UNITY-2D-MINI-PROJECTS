@@ -65,7 +65,7 @@ namespace ArrowSwarm.Mob
             StartSpawnPop(scaleFactor);
 
             _health?.Initialize(hp);
-            _visuals?.Initialize(hp);
+            _visuals?.Initialize(hp, scaleFactor);
             _movement?.StartMoving(speed);
 
             // Subscribe to events

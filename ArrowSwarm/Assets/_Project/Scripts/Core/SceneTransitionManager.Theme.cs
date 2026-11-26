@@ -25,7 +25,7 @@ namespace ArrowSwarm.Core
         private void OnEnable()
         {
             ThemeManager.OnThemeChanged+=ThemeChanged;
-            ThemeChanged(ThemeManager.CurrentTheme);
+            ThemeChanged(ThemeManager.VisualTheme);
         }
         private void OnDisable(){ThemeManager.OnThemeChanged-=ThemeChanged;}
         private void ThemeChanged(ThemeMode theme)
@@ -36,7 +36,7 @@ namespace ArrowSwarm.Core
         }
         private void ApplyThemePalette(Material material)
         {
-            bool dark=ThemeManager.CurrentTheme==ThemeMode.Dark;
+            bool dark=ThemeManager.IsDark;
             if(dark)
             {
                 SetColor(material,PropColor,_darkBackgroundColor);SetColor(material,PropBorderColor,_darkBorderColor);

@@ -28,6 +28,8 @@ namespace ArrowSwarm.Modes.Editor
             var body = mob.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(renderer =>
                 renderer.enabled && theme.WalkFrames.Contains(renderer.sprite));
             Check(body != null && mob.IsAlive, prefix + "renders the theme's walking art on a real active pooled mob");
+            Check(((Vector2)body.bounds.extents).magnitude <= PathManager.Instance.LaneHalfWidth,
+                prefix + "keeps the walking silhouette inside the lane through bends");
             var hp = mob.GetComponentInChildren<TextMeshPro>();
             var collider = mob.GetComponent<CircleCollider2D>();
             float radius = collider != null ? collider.radius : 0f;
@@ -79,9 +81,10 @@ namespace ArrowSwarm.Modes.Editor
             var hud = UnityEngine.Object.FindFirstObjectByType<GameHUD>();
             Check(terrain != null && portal != null, prefix + "uses the catalog terrain and portal in live renderers");
             CheckBackdropCoverage(terrain, theme, prefix);
-            Check(portal.GetComponentsInChildren<SpriteRenderer>().Any(renderer => renderer.enabled && renderer.sprite == theme.Idle &&
-                renderer.transform.localPosition.sqrMagnitude < 0.000001f && renderer.sortingOrder > portal.sortingOrder),
-                prefix + "uses the matching front-facing portrait in the portal");
+            var grid = GridManager.Instance.GetComponent<MapContainerVisualizer>().transform
+                .Find("Layer3_InnerGridCard").GetComponent<SpriteRenderer>().bounds;
+            Check(portal.transform.childCount == 0 && !portal.bounds.Intersects(grid),
+                prefix + "keeps the empty portal clear of the grid");
             var top = hud.TopPanelRect.Find("Bg")?.GetComponent<Image>();
             var bottom = hud.BottomPanelRect.Find("Bg")?.GetComponent<Image>();
             var state = new SerializedObject(hud);
@@ -91,7 +94,7 @@ namespace ArrowSwarm.Modes.Editor
                 prefix + "applies the theme rim to the original top, bottom, and pause graphics");
             var level = state.FindProperty("_levelText").objectReferenceValue as TMP_Text;
             var count = state.FindProperty("_arrowCountText").objectReferenceValue as TMP_Text;
-            Color expectedInk = ThemeManager.IsDark ? Color.Lerp(Color.white, theme.Rim, 0.28f) : theme.Ink;
+            Color expectedInk = theme.Ink;
             Check(level != null && count != null && SameColor(level.color, expectedInk) && SameColor(count.color, expectedInk),
                 prefix + "applies the theme ink to both original TMP labels");
         }
@@ -103,7 +106,7 @@ namespace ArrowSwarm.Modes.Editor
             var material = image.material;
             Color.RGBToHSV(theme.Rim, out float hue, out float saturation, out _);
             var palette = material.GetVector("_RimPalette");
-            return Mathf.Approximately(material.GetFloat("_DarkFill"), ThemeManager.IsDark ? 1f : 0f) &&
+            return Mathf.Approximately(material.GetFloat("_DarkFill"), 0f) &&
                 Mathf.Approximately(material.GetFloat("_PauseArtwork"), pause ? 1f : 0f) &&
                 Mathf.Approximately(palette.x, hue) && Mathf.Approximately(palette.y, saturation);
         }

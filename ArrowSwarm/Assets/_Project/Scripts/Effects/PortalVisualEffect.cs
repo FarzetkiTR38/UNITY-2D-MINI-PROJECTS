@@ -30,7 +30,7 @@ namespace ArrowSwarm.Effects
         /// <summary>
         /// Initializes the portal effect configuration.
         /// </summary>
-        public void Initialize(bool isSpawn, bool isFinish)
+        public void Initialize(bool isSpawn, bool isFinish, float maxRadius = float.PositiveInfinity)
         {
             _isSpawnPortal = isSpawn;
             _isFinishPortal = isFinish;
@@ -39,6 +39,14 @@ namespace ArrowSwarm.Effects
             if (_spriteRenderer != null)
             {
                 _originalColor = _spriteRenderer.color;
+                if (_spriteRenderer.sprite != null)
+                {
+                    float spriteRadius = ((Vector2)_spriteRenderer.sprite.bounds.extents).magnitude;
+                    float peak = Mathf.Max(1f + Mathf.Abs(_pulseAmplitude), _burstScaleMultiplier);
+                    if (spriteRadius > 0f)
+                        _baseScale = Vector3.one * Mathf.Min(_baseScale.x, maxRadius * 0.98f / (spriteRadius * peak));
+                    transform.localScale = _baseScale;
+                }
             }
 
             // Reverse rotation direction if exclusively finish portal

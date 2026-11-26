@@ -44,7 +44,7 @@ namespace ArrowSwarm.Mob
         }
 
         /// <summary>Sets up the authored animation or legacy sprite variant and initial HP.</summary>
-        public void Initialize(int hp)
+        public void Initialize(int hp, float mobScale = 1f)
         {
             StopDamageFlash();
             ResetHpText();
@@ -59,6 +59,14 @@ namespace ArrowSwarm.Mob
                     var frame = walking ? _theme.WalkFrames[0] : _theme.Idle;
                     float size = _theme.EnemyWorldSize * (walking ? _theme.WalkScale : 1f);
                     _currentLocalScale *= DefenseTheme.Fit(frame, size);
+                    var path = Path.PathManager.Instance;
+                    if (path != null)
+                    {
+                        Vector2 extents = frame.bounds.extents;
+                        Vector2 envelope = Vector2.Scale(extents, _currentLocalScale) * mobScale;
+                        // Keep the complete posed silhouette inside the lane even during hit squash.
+                        _currentLocalScale *= Mathf.Min(1f, path.LaneHalfWidth / (envelope.magnitude * 1.22f));
+                    }
                     _spriteRenderer.sprite = frame;
                 }
                 else if ((_animation == null || !_animation.IsConfigured) &&
@@ -67,7 +75,7 @@ namespace ArrowSwarm.Mob
                     _spriteRenderer.sprite = _mobVariants[Random.Range(0, _mobVariants.Length)];
                 }
                 _spriteRenderer.sortingOrder = 20;
-                _spriteRenderer.transform.localPosition = _originalLocalPosition;
+                _spriteRenderer.transform.localPosition = _theme != null ? Vector3.zero : _originalLocalPosition;
                 _spriteRenderer.transform.localScale = _currentLocalScale;
                 _spriteRenderer.flipX = _theme == null && _originalFlipX;
             }

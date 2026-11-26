@@ -78,6 +78,11 @@ namespace ArrowSwarm.Core
             ThemeManager.OnThemeChanged -= OnGlobalThemeChanged;
             if (_active != this) return;
             _active = null;
+            ClearTheme();
+        }
+
+        private void ClearTheme()
+        {
             if (_theme == null) return;
             _theme = null;
             if (_backdrop != null)
@@ -103,7 +108,11 @@ namespace ArrowSwarm.Core
 
         private void ApplyLevel(int level)
         {
-            _theme = ResolveTheme(level);
+            var nextTheme = ResolveTheme(level);
+            bool paletteChanged = (_theme == null) != (nextTheme == null);
+            if (nextTheme == null) ClearTheme();
+            else _theme = nextTheme;
+            if (paletteChanged && ThemeManager.HasInstance) ThemeManager.Instance.ApplyCurrentTheme();
             if (_theme == null) return;
             if (_camera != null) _camera.backgroundColor = _theme.Ground;
             if (_backdrop != null)
@@ -128,7 +137,7 @@ namespace ArrowSwarm.Core
             ScaleBackdrop();
             if (!_hudDirty) return;
             _hudDirty = false;
-            ApplyHud(ThemeManager.IsDark);
+            ApplyHud();
         }
 
         private void ScaleBackdrop()
@@ -143,20 +152,20 @@ namespace ArrowSwarm.Core
             _backdrop.transform.localScale = target;
         }
 
-        private void ApplyHud(bool dark)
+        private void ApplyHud()
         {
             if (_hudPaletteShader != null)
             {
                 if (_frameMaterial == null) _frameMaterial = MakeMaterial("Defense HUD Frame", false);
                 if (_pauseMaterial == null) _pauseMaterial = MakeMaterial("Defense Pause Artwork", true);
-                ApplyPalette(_frameMaterial, dark);
-                ApplyPalette(_pauseMaterial, dark);
+                ApplyPalette(_frameMaterial);
+                ApplyPalette(_pauseMaterial);
                 foreach (Image frame in _hudFrames)
                     if (frame != null) frame.material = _frameMaterial;
                 if (_pauseFace != null) _pauseFace.material = _pauseMaterial;
             }
 
-            Color ink = dark ? Color.Lerp(Color.white, _theme.Rim, 0.28f) : _theme.Ink;
+            Color ink = _theme.Ink;
             foreach (TMP_Text label in _hudLabels)
             {
                 if (label == null) continue;
@@ -172,13 +181,13 @@ namespace ArrowSwarm.Core
             return material;
         }
 
-        private void ApplyPalette(Material material, bool dark)
+        private void ApplyPalette(Material material)
         {
             Color.RGBToHSV(_theme.Rim, out float rimHue, out float rimSat, out _);
             Color.RGBToHSV(_theme.Ink, out float inkHue, out float inkSat, out _);
             material.SetVector(RimPalette, new Vector4(rimHue, rimSat, 0f, 0f));
             material.SetVector(InkPalette, new Vector4(inkHue, inkSat, 0f, 0f));
-            material.SetFloat(DarkFill, dark ? 1f : 0f);
+            material.SetFloat(DarkFill, 0f);
         }
 
         private static void RestoreFrame(Image frame, Material material)

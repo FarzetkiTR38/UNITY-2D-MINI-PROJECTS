@@ -114,7 +114,6 @@ namespace ArrowSwarm.Modes.Editor
             Number(theme, "_walkPeriod", source["period"]);
             Number(theme, "_portalSize", source["portalSize"]);
             Number(theme, "_enemySize", source["enemySize"]);
-            Number(theme, "_portalPortraitRatio", source["portraitRatio"]);
             Number(theme, "_walkScale", source["walkScale"]);
             Palette(theme, "_ground", source["ground"][1]);
             Palette(theme, "_road", source["road"][0]);

@@ -25,10 +25,10 @@ namespace ArrowSwarm.Modes.Editor
             Check(catalog.Count == ExpectedIds.Length, "The authored rotation contains exactly 31 themes");
             for (int level = 1; level <= cycleSize * 2; level++) CheckSelection(catalog, level);
             CheckSelection(catalog, int.MaxValue);
-            for (int level = 1; level <= cycleSize; level += LevelsPerTheme)
+            for (int level = 6; level <= cycleSize + 5; level += LevelsPerTheme)
                 CheckSpriteImports(catalog.Resolve(level));
 
-            for (int level = 1; level <= cycleSize + 1; level++)
+            for (int level = 1; level <= cycleSize + 6; level++)
             {
                 Status = "Checking actual Defense level " + level;
                 LevelManager.Instance.LoadLevel(level);
@@ -36,10 +36,10 @@ namespace ArrowSwarm.Modes.Editor
                 CheckBoard(level);
             }
             // Loading the same level again must keep the theme and use an ordinary new attempt.
-            LevelManager.Instance.LoadLevel(cycleSize + 1);
+            LevelManager.Instance.LoadLevel(cycleSize + 6);
             yield return NextFrames(1);
-            CheckBoard(cycleSize + 1);
-            Check(ThemeMatches(DefenseThemePresentation.Current, ExpectedIds[0]), "Retry at 156 retains Kutup Gölü");
+            CheckBoard(cycleSize + 6);
+            Check(ThemeMatches(DefenseThemePresentation.Current, ExpectedIds[0]), "Retry at 161 retains Kutup Gölü");
             yield return CheckFirstLaunch();
         }
 
@@ -47,7 +47,7 @@ namespace ArrowSwarm.Modes.Editor
         {
             for (int themeIndex = first; themeIndex <= last; themeIndex += stride)
             {
-                int level = (themeIndex - 1) * LevelsPerTheme + 1;
+                int level = themeIndex * LevelsPerTheme + 1;
                 Status = "Capturing Defense " + level + " / " + ExpectedIds[themeIndex - 1];
                 LevelManager.Instance.LoadLevel(level);
                 yield return NextFrames(2);
@@ -76,12 +76,17 @@ namespace ArrowSwarm.Modes.Editor
         private static void CheckSelection(DefenseThemeCatalog catalog, int level)
         {
             var theme = catalog.Resolve(level);
-            string expected = ExpectedIds[((level - 1) / LevelsPerTheme) % ExpectedIds.Length];
+            if (level <= 5)
+            {
+                Check(theme == null, "Classic level " + level + " does not resolve to gallery art");
+                return;
+            }
+            string expected = ExpectedIds[((level - 6) / LevelsPerTheme) % ExpectedIds.Length];
             Check(ThemeMatches(theme, expected), "Catalog level " + level + " selects " + expected);
             Check(theme.Terrain != null && theme.Portal != null && theme.Idle != null &&
                 theme.WalkFrames != null && theme.WalkFrames.Count >= 2 && theme.WalkFrames.All(frame => frame != null) &&
                 theme.WalkFrames.Distinct().Count() >= 2 && theme.WalkPeriod > 0f,
-                "Catalog level " + level + " has the terrain, portal, portrait, and multiple authored walking poses");
+                "Catalog level " + level + " has terrain, portal, and multiple authored walking poses");
         }
 
         private static bool ThemeMatches(DefenseTheme theme, string expected) =>
@@ -105,9 +110,12 @@ namespace ArrowSwarm.Modes.Editor
         private static GameHUD CheckBoard(int level)
         {
             string prefix = "Level " + level + " ";
-            string expected = ExpectedIds[((level - 1) / LevelsPerTheme) % ExpectedIds.Length];
+            string expected = level <= 5 ? null : ExpectedIds[((level - 6) / LevelsPerTheme) % ExpectedIds.Length];
             var theme = DefenseThemePresentation.Current;
-            Check(ThemeMatches(theme, expected), prefix + "GameScene selects " + expected);
+            Check(expected == null ? theme == null : ThemeMatches(theme, expected),
+                prefix + "GameScene selects " + (expected ?? "classic"));
+            Check(ThemeManager.IsDark == (theme == null && ThemeManager.CurrentTheme == ThemeMode.Dark),
+                prefix + "shows the saved palette only on a classic board");
             var manager = LevelManager.Instance;
             var data = manager.CurrentLevelData;
             var config = GameManager.Instance.Config;
@@ -121,7 +129,7 @@ namespace ArrowSwarm.Modes.Editor
                 Mathf.Approximately(grid.PointSpacing, data.Map.PointSpacing),
                 prefix + "retains the original grid dimensions and spacing");
             CheckRoute(grid, path, prefix);
-            CheckTrackAndGrid(theme, prefix);
+            if (theme != null) CheckTrackAndGrid(theme, prefix);
 
             var hud = UnityEngine.Object.FindFirstObjectByType<GameHUD>();
             Check(hud != null && hud.TopPanelRect != null && hud.BottomPanelRect != null &&
@@ -142,11 +150,16 @@ namespace ArrowSwarm.Modes.Editor
             Vector2 min = grid.Origin - Vector2.one * ((0.5f + 0.6f * mapScale) * grid.PointSpacing);
             Vector2 max = -min;
             var expected = new[] { new Vector2(min.x, max.y), max, new Vector2(max.x, min.y), min, new Vector2(min.x, max.y) };
-            Check(path != null && path.Waypoints.Count == expected.Length &&
-                Mathf.Abs(path.TotalPathLength - (4f * (max.x + max.y))) < tolerance &&
+            bool themed = DefenseThemePresentation.Current != null;
+            float sharpLength = 4f * (max.x + max.y);
+            Check(path != null && (themed
+                    ? path.Waypoints.Count > expected.Length && path.TotalPathLength < sharpLength
+                        && path.TotalPathLength > sharpLength * .96f
+                    : path.Waypoints.Count == expected.Length && Mathf.Abs(path.TotalPathLength - sharpLength) < tolerance) &&
                 Vector2.Distance(path.SpawnPoint, expected[0]) < tolerance &&
                 Vector2.Distance(path.FinishPoint, expected[0]) < tolerance,
-                prefix + "preserves the original loop, length, spawn and finish points");
+                prefix + "uses the correct loop geometry and preserves spawn and finish points");
+            if (themed) return;
             for (int i = 0; i < expected.Length; i++)
             {
                 if (Vector2.Distance(path.Waypoints[i], expected[i]) >= tolerance)
@@ -172,8 +185,8 @@ namespace ArrowSwarm.Modes.Editor
                 yield return NextFrames(2);
                 var tutorial = TutorialManager.Instance;
                 Check(tutorial != null && tutorial.IsTutorialActive &&
-                    ThemeMatches(DefenseThemePresentation.Current, ExpectedIds[0]),
-                    "Fresh player starts the original Level 1 tutorial in Kutup Gölü");
+                    DefenseThemePresentation.Current == null,
+                    "Fresh player starts the original Level 1 tutorial on the classic board");
                 var point = GridManager.Instance.GetPoint(tutorial.CurrentTargetGridPos);
                 var target = point?.OccupyingArrow;
                 Check(target != null && GridManager.Instance.IsPathClear(target.HeadPoint, target.HeadDirection),

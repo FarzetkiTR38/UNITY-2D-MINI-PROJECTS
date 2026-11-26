@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DefenseThemeCatalog
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.Core.DefenseThemeCatalog
   _levelsPerTheme: 5
+  _classicLevels: 5
   _themes:
   - _id: ice
     _displayName: "Kutup G\xF6l\xFC"
@@ -35,7 +36,6 @@ MonoBehaviour:
     _walkPeriod: 0.68
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.51
     _walkScale: 1.47778
     _ground: {r: 0.63529414, g: 0.7764706, b: 0.84313726, a: 1}
     _road: {r: 0.6392157, g: 0.77254903, b: 0.8509804, a: 1}
@@ -46,70 +46,6 @@ MonoBehaviour:
     _rim: {r: 0.27058825, g: 0.68235296, b: 0.83137256, a: 1}
     _ink: {r: 0.08235294, g: 0.3254902, b: 0.43137255, a: 1}
     _hpColor: {r: 0.14509805, g: 0.3137255, b: 0.34901962, a: 1}
-  - _id: toy
-    _displayName: "Oyuncak At\xF6lyesi"
-    _terrain: {fileID: 21300000, guid: de17992529660654680a10e399ab594c, type: 3}
-    _portal: {fileID: 610041670, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    _idle: {fileID: 1753219133, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    _walkFrames:
-    - {fileID: 630054718, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: 1373636039, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: 1177134810, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: -1851134295, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: -1199253717, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: 1028298875, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: 551452529, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: 571608084, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: 354465665, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: -886493238, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: -1105375104, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    - {fileID: -107440765, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.51
-    _walkScale: 1.47778
-    _ground: {r: 0.77254903, g: 0.7764706, b: 0.7137255, a: 1}
-    _road: {r: 0.7882353, g: 0.6392157, b: 0.4862745, a: 1}
-    _roadEdge: {r: 0.6509804, g: 0.48235294, b: 0.34901962, a: 1}
-    _roadHighlight: {r: 0.9019608, g: 0.7529412, b: 0.59607846, a: 1}
-    _gridTop: {r: 0.4392157, g: 0.4117647, b: 0.37254903, a: 1}
-    _gridBottom: {r: 0.44313726, g: 0.4117647, b: 0.37254903, a: 1}
-    _rim: {r: 0.8666667, g: 0.5803922, b: 0.27058825, a: 1}
-    _ink: {r: 0.40784314, g: 0.25882354, b: 0.09803922, a: 1}
-    _hpColor: {r: 0.31764707, g: 0.20784314, b: 0.05490196, a: 1}
-  - _id: cherry
-    _displayName: "Kiraz Bah\xE7esi"
-    _terrain: {fileID: 21300000, guid: 3bbca843513d0f241a97cc7e34861d72, type: 3}
-    _portal: {fileID: 1265303823, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    _idle: {fileID: -2021098195, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    _walkFrames:
-    - {fileID: -1167983406, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: -1769616519, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: 384863079, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: 436065788, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: -2048335872, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: -1818664149, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: -302551740, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: 470596864, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: 984622806, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: -2087126800, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: -306288297, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    - {fileID: 1777881554, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
-    _walkPeriod: 0.68
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.51
-    _walkScale: 1.47778
-    _ground: {r: 0.89411765, g: 0.6666667, b: 0.64705884, a: 1}
-    _road: {r: 0.88235295, g: 0.70980394, b: 0.64705884, a: 1}
-    _roadEdge: {r: 0.72156864, g: 0.52156866, b: 0.50980395, a: 1}
-    _roadHighlight: {r: 0.9647059, g: 0.81960785, b: 0.7137255, a: 1}
-    _gridTop: {r: 0.5254902, g: 0.36078432, b: 0.40392157, a: 1}
-    _gridBottom: {r: 0.5294118, g: 0.3647059, b: 0.40392157, a: 1}
-    _rim: {r: 0.8666667, g: 0.4627451, b: 0.63529414, a: 1}
-    _ink: {r: 0.50980395, g: 0.17254902, b: 0.32941177, a: 1}
-    _hpColor: {r: 0.34117648, g: 0.1764706, b: 0.25882354, a: 1}
   - _id: grove
     _displayName: Mantar Korusu
     _terrain: {fileID: 21300000, guid: 0cf4024b642b8d442bd9910cd243e1ad, type: 3}
@@ -131,7 +67,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.51
     _walkScale: 1.47778
     _ground: {r: 0.5058824, g: 0.58431375, b: 0.40392157, a: 1}
     _road: {r: 0.7411765, g: 0.6392157, b: 0.49411765, a: 1}
@@ -142,38 +77,37 @@ MonoBehaviour:
     _rim: {r: 0.46666667, g: 0.60784316, b: 0.30588236, a: 1}
     _ink: {r: 0.22745098, g: 0.34117648, b: 0.14509805, a: 1}
     _hpColor: {r: 0.19607843, g: 0.24313726, b: 0.07450981, a: 1}
-  - _id: orchard
-    _displayName: "Elma Teraslar\u0131"
-    _terrain: {fileID: 21300000, guid: 23c917c14091a624fa1bcbb7d3578295, type: 3}
-    _portal: {fileID: -1448956793, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    _idle: {fileID: -2129032518, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+  - _id: cherry
+    _displayName: "Kiraz Bah\xE7esi"
+    _terrain: {fileID: 21300000, guid: 3bbca843513d0f241a97cc7e34861d72, type: 3}
+    _portal: {fileID: 1265303823, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    _idle: {fileID: -2021098195, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
     _walkFrames:
-    - {fileID: -368169521, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: 1908285795, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: 983681978, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: -2045512487, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: -1376665259, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: 1554674139, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: 863369078, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: -1929119803, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: 725867088, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: -793567574, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: 1878154126, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    - {fileID: -2059436218, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
-    _walkPeriod: 0.48
+    - {fileID: -1167983406, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: -1769616519, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: 384863079, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: 436065788, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: -2048335872, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: -1818664149, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: -302551740, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: 470596864, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: 984622806, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: -2087126800, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: -306288297, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    - {fileID: 1777881554, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    _walkPeriod: 0.68
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
-    _ground: {r: 0.5058824, g: 0.59607846, b: 0.3647059, a: 1}
-    _road: {r: 0.8392157, g: 0.7019608, b: 0.5019608, a: 1}
-    _roadEdge: {r: 0.654902, g: 0.5803922, b: 0.4117647, a: 1}
-    _roadHighlight: {r: 0.9019608, g: 0.7921569, b: 0.63529414, a: 1}
-    _gridTop: {r: 0.35686275, g: 0.4, b: 0.27058825, a: 1}
-    _gridBottom: {r: 0.35686275, g: 0.4, b: 0.27058825, a: 1}
-    _rim: {r: 0.67058825, g: 0.28627452, b: 0.23529412, a: 1}
-    _ink: {r: 0.34117648, g: 0.20392157, b: 0.22745098, a: 1}
-    _hpColor: {r: 0.34117648, g: 0.20392157, b: 0.22745098, a: 1}
+    _ground: {r: 0.89411765, g: 0.6666667, b: 0.64705884, a: 1}
+    _road: {r: 0.88235295, g: 0.70980394, b: 0.64705884, a: 1}
+    _roadEdge: {r: 0.72156864, g: 0.52156866, b: 0.50980395, a: 1}
+    _roadHighlight: {r: 0.9647059, g: 0.81960785, b: 0.7137255, a: 1}
+    _gridTop: {r: 0.5254902, g: 0.36078432, b: 0.40392157, a: 1}
+    _gridBottom: {r: 0.5294118, g: 0.3647059, b: 0.40392157, a: 1}
+    _rim: {r: 0.8666667, g: 0.4627451, b: 0.63529414, a: 1}
+    _ink: {r: 0.50980395, g: 0.17254902, b: 0.32941177, a: 1}
+    _hpColor: {r: 0.34117648, g: 0.1764706, b: 0.25882354, a: 1}
   - _id: sunflower
     _displayName: "Ay\xE7i\xE7e\u011Fi Tarlas\u0131"
     _terrain: {fileID: 21300000, guid: 9b3f27d46ae5f84488fc7b87c471c266, type: 3}
@@ -195,7 +129,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.7019608, g: 0.6509804, b: 0.3254902, a: 1}
     _road: {r: 0.8745098, g: 0.78431374, b: 0.5529412, a: 1}
@@ -206,6 +139,37 @@ MonoBehaviour:
     _rim: {r: 0.7019608, g: 0.47843137, b: 0.11372549, a: 1}
     _ink: {r: 0.35686275, g: 0.28627452, b: 0.17254902, a: 1}
     _hpColor: {r: 0.35686275, g: 0.28627452, b: 0.17254902, a: 1}
+  - _id: orchard
+    _displayName: "Elma Teraslar\u0131"
+    _terrain: {fileID: 21300000, guid: 23c917c14091a624fa1bcbb7d3578295, type: 3}
+    _portal: {fileID: -1448956793, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    _idle: {fileID: -2129032518, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    _walkFrames:
+    - {fileID: -368169521, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: 1908285795, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: 983681978, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: -2045512487, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: -1376665259, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: 1554674139, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: 863369078, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: -1929119803, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: 725867088, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: -793567574, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: 1878154126, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    - {fileID: -2059436218, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.5058824, g: 0.59607846, b: 0.3647059, a: 1}
+    _road: {r: 0.8392157, g: 0.7019608, b: 0.5019608, a: 1}
+    _roadEdge: {r: 0.654902, g: 0.5803922, b: 0.4117647, a: 1}
+    _roadHighlight: {r: 0.9019608, g: 0.7921569, b: 0.63529414, a: 1}
+    _gridTop: {r: 0.35686275, g: 0.4, b: 0.27058825, a: 1}
+    _gridBottom: {r: 0.35686275, g: 0.4, b: 0.27058825, a: 1}
+    _rim: {r: 0.67058825, g: 0.28627452, b: 0.23529412, a: 1}
+    _ink: {r: 0.34117648, g: 0.20392157, b: 0.22745098, a: 1}
+    _hpColor: {r: 0.34117648, g: 0.20392157, b: 0.22745098, a: 1}
   - _id: bamboo
     _displayName: Bambu Vadisi
     _terrain: {fileID: 21300000, guid: 25dc1c4052a9e4548b3a887d183df680, type: 3}
@@ -227,7 +191,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.38039216, g: 0.57254905, b: 0.49019608, a: 1}
     _road: {r: 0.7019608, g: 0.7764706, b: 0.5803922, a: 1}
@@ -238,134 +201,37 @@ MonoBehaviour:
     _rim: {r: 0.22352941, g: 0.45490196, b: 0.40392157, a: 1}
     _ink: {r: 0.14901961, g: 0.27450982, b: 0.29803923, a: 1}
     _hpColor: {r: 0.14901961, g: 0.27450982, b: 0.29803923, a: 1}
-  - _id: maple
-    _displayName: "Ak\xE7aa\u011Fa\xE7 Patikas\u0131"
-    _terrain: {fileID: 21300000, guid: 98f2cedc1b655e3449f8ba5bf5e1bbc0, type: 3}
-    _portal: {fileID: -1725455049, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    _idle: {fileID: 583082002, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+  - _id: lemon
+    _displayName: "Limon Bah\xE7esi"
+    _terrain: {fileID: 21300000, guid: 10d63c3a8f4a4bc4087865f8816504d8, type: 3}
+    _portal: {fileID: 738995712, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    _idle: {fileID: 422548730, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
     _walkFrames:
-    - {fileID: 705817819, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 754830173, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 1862071299, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 859649053, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: -539894171, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: -1583532290, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 325010140, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 122285975, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 1466939470, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 967781634, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 1615295520, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
-    - {fileID: 549014036, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: -2010949691, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: -1247750080, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: -1180064553, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: -99369108, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: 561506081, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: 746246040, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: -449042772, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: -1465053020, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: -1795342074, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: 477423716, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: -565116083, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
+    - {fileID: 1808852527, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
-    _ground: {r: 0.69411767, g: 0.47843137, b: 0.37254903, a: 1}
-    _road: {r: 0.8, g: 0.6313726, b: 0.45882353, a: 1}
-    _roadEdge: {r: 0.6666667, g: 0.5058824, b: 0.38039216, a: 1}
-    _roadHighlight: {r: 0.8784314, g: 0.7490196, b: 0.6117647, a: 1}
-    _gridTop: {r: 0.4745098, g: 0.3137255, b: 0.2627451, a: 1}
-    _gridBottom: {r: 0.4745098, g: 0.3137255, b: 0.2627451, a: 1}
-    _rim: {r: 0.68235296, g: 0.33333334, b: 0.17254902, a: 1}
-    _ink: {r: 0.34901962, g: 0.22352941, b: 0.2, a: 1}
-    _hpColor: {r: 0.34901962, g: 0.22352941, b: 0.2, a: 1}
-  - _id: mist
-    _displayName: "Sisli \xC7ay\u0131r"
-    _terrain: {fileID: 21300000, guid: 7c6e505223964a849a1072f4e0d3cce9, type: 3}
-    _portal: {fileID: 614662152, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    _idle: {fileID: -1976250724, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    _walkFrames:
-    - {fileID: 469965472, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: -1902108521, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: -1586528507, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: 1962448689, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: -1532102164, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: 843751304, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: -348115778, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: 702747710, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: 412326230, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: -600157895, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: 810862484, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    - {fileID: -789546620, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.4745098, g: 0.5764706, b: 0.5568628, a: 1}
-    _road: {r: 0.7294118, g: 0.77254903, b: 0.6784314, a: 1}
-    _roadEdge: {r: 0.57254905, g: 0.63529414, b: 0.5686275, a: 1}
-    _roadHighlight: {r: 0.8352941, g: 0.8352941, b: 0.74509805, a: 1}
-    _gridTop: {r: 0.3254902, g: 0.42352942, b: 0.40392157, a: 1}
-    _gridBottom: {r: 0.3254902, g: 0.42352942, b: 0.40392157, a: 1}
-    _rim: {r: 0.2784314, g: 0.4745098, b: 0.42352942, a: 1}
-    _ink: {r: 0.17254902, g: 0.28627452, b: 0.30588236, a: 1}
-    _hpColor: {r: 0.17254902, g: 0.28627452, b: 0.30588236, a: 1}
-  - _id: orchid
-    _displayName: "Orkide Seras\u0131"
-    _terrain: {fileID: 21300000, guid: 2429d9a9c9627b3498624283b6db3716, type: 3}
-    _portal: {fileID: 1899502453, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    _idle: {fileID: 547809507, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    _walkFrames:
-    - {fileID: -1264959135, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: 441731334, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: 1141385792, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: 1975620819, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: -544791256, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: -2023206271, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: -617645592, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: 971122941, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: -1700705083, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: 1060605755, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: -2121685953, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    - {fileID: -666312326, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.64705884, g: 0.49411765, b: 0.68235296, a: 1}
-    _road: {r: 0.78039217, g: 0.7176471, b: 0.7372549, a: 1}
-    _roadEdge: {r: 0.6431373, g: 0.56078434, b: 0.6156863, a: 1}
-    _roadHighlight: {r: 0.8666667, g: 0.8, b: 0.78039217, a: 1}
-    _gridTop: {r: 0.44313726, g: 0.31764707, b: 0.44705883, a: 1}
-    _gridBottom: {r: 0.44313726, g: 0.31764707, b: 0.44705883, a: 1}
-    _rim: {r: 0.5921569, g: 0.34901962, b: 0.6627451, a: 1}
-    _ink: {r: 0.30980393, g: 0.23137255, b: 0.4117647, a: 1}
-    _hpColor: {r: 0.30980393, g: 0.23137255, b: 0.4117647, a: 1}
-  - _id: cactus
-    _displayName: "Kakt\xFCs D\xFCzl\xFC\u011F\xFC"
-    _terrain: {fileID: 21300000, guid: 539c7084b2cb66849b374d451f21a77d, type: 3}
-    _portal: {fileID: -820556801, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    _idle: {fileID: -355066139, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    _walkFrames:
-    - {fileID: 1609498309, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: 195535565, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: 933078777, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: -1645573908, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: -241487736, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: 895168481, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: -261256614, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: 206698836, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: 1483033815, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: 715229595, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: -94653487, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    - {fileID: -851348679, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.6509804, g: 0.5921569, b: 0.40392157, a: 1}
-    _road: {r: 0.84313726, g: 0.68235296, b: 0.48235294, a: 1}
-    _roadEdge: {r: 0.6745098, g: 0.5764706, b: 0.40784314, a: 1}
-    _roadHighlight: {r: 0.90588236, g: 0.78039217, b: 0.62352943, a: 1}
-    _gridTop: {r: 0.41960785, g: 0.41960785, b: 0.29411766, a: 1}
-    _gridBottom: {r: 0.41960785, g: 0.41960785, b: 0.29411766, a: 1}
-    _rim: {r: 0.40392157, g: 0.54901963, b: 0.27450982, a: 1}
-    _ink: {r: 0.22745098, g: 0.31764707, b: 0.24313726, a: 1}
-    _hpColor: {r: 0.22745098, g: 0.31764707, b: 0.24313726, a: 1}
+    _ground: {r: 0.6431373, g: 0.6509804, b: 0.35686275, a: 1}
+    _road: {r: 0.8352941, g: 0.7764706, b: 0.54901963, a: 1}
+    _roadEdge: {r: 0.6784314, g: 0.6313726, b: 0.4392157, a: 1}
+    _roadHighlight: {r: 0.8980392, g: 0.8352941, b: 0.6666667, a: 1}
+    _gridTop: {r: 0.43529412, g: 0.41568628, b: 0.25882354, a: 1}
+    _gridBottom: {r: 0.43529412, g: 0.41568628, b: 0.25882354, a: 1}
+    _rim: {r: 0.6784314, g: 0.54901963, b: 0.14901961, a: 1}
+    _ink: {r: 0.34509805, g: 0.31764707, b: 0.1882353, a: 1}
+    _hpColor: {r: 0.34509805, g: 0.31764707, b: 0.1882353, a: 1}
   - _id: lotus
     _displayName: "Nil\xFCfer G\xF6leti"
     _terrain: {fileID: 21300000, guid: c941adf29426c9345884b1eb66d99392, type: 3}
@@ -387,7 +253,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.36078432, g: 0.5764706, b: 0.57254905, a: 1}
     _road: {r: 0.7019608, g: 0.78039217, b: 0.64705884, a: 1}
@@ -398,6 +263,99 @@ MonoBehaviour:
     _rim: {r: 0.27450982, g: 0.47843137, b: 0.41960785, a: 1}
     _ink: {r: 0.17254902, g: 0.28627452, b: 0.30588236, a: 1}
     _hpColor: {r: 0.17254902, g: 0.28627452, b: 0.30588236, a: 1}
+  - _id: mist
+    _displayName: "Sisli \xC7ay\u0131r"
+    _terrain: {fileID: 21300000, guid: 7c6e505223964a849a1072f4e0d3cce9, type: 3}
+    _portal: {fileID: 614662152, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    _idle: {fileID: -1976250724, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    _walkFrames:
+    - {fileID: 469965472, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: -1902108521, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: -1586528507, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: 1962448689, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: -1532102164, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: 843751304, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: -348115778, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: 702747710, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: 412326230, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: -600157895, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: 810862484, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    - {fileID: -789546620, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.4745098, g: 0.5764706, b: 0.5568628, a: 1}
+    _road: {r: 0.7294118, g: 0.77254903, b: 0.6784314, a: 1}
+    _roadEdge: {r: 0.57254905, g: 0.63529414, b: 0.5686275, a: 1}
+    _roadHighlight: {r: 0.8352941, g: 0.8352941, b: 0.74509805, a: 1}
+    _gridTop: {r: 0.3254902, g: 0.42352942, b: 0.40392157, a: 1}
+    _gridBottom: {r: 0.3254902, g: 0.42352942, b: 0.40392157, a: 1}
+    _rim: {r: 0.2784314, g: 0.4745098, b: 0.42352942, a: 1}
+    _ink: {r: 0.17254902, g: 0.28627452, b: 0.30588236, a: 1}
+    _hpColor: {r: 0.17254902, g: 0.28627452, b: 0.30588236, a: 1}
+  - _id: maple
+    _displayName: "Ak\xE7aa\u011Fa\xE7 Patikas\u0131"
+    _terrain: {fileID: 21300000, guid: 98f2cedc1b655e3449f8ba5bf5e1bbc0, type: 3}
+    _portal: {fileID: -1725455049, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    _idle: {fileID: 583082002, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    _walkFrames:
+    - {fileID: 705817819, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 754830173, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 1862071299, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 859649053, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: -539894171, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: -1583532290, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 325010140, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 122285975, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 1466939470, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 967781634, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 1615295520, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    - {fileID: 549014036, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.69411767, g: 0.47843137, b: 0.37254903, a: 1}
+    _road: {r: 0.8, g: 0.6313726, b: 0.45882353, a: 1}
+    _roadEdge: {r: 0.6666667, g: 0.5058824, b: 0.38039216, a: 1}
+    _roadHighlight: {r: 0.8784314, g: 0.7490196, b: 0.6117647, a: 1}
+    _gridTop: {r: 0.4745098, g: 0.3137255, b: 0.2627451, a: 1}
+    _gridBottom: {r: 0.4745098, g: 0.3137255, b: 0.2627451, a: 1}
+    _rim: {r: 0.68235296, g: 0.33333334, b: 0.17254902, a: 1}
+    _ink: {r: 0.34901962, g: 0.22352941, b: 0.2, a: 1}
+    _hpColor: {r: 0.34901962, g: 0.22352941, b: 0.2, a: 1}
+  - _id: cactus
+    _displayName: "Kakt\xFCs D\xFCzl\xFC\u011F\xFC"
+    _terrain: {fileID: 21300000, guid: 539c7084b2cb66849b374d451f21a77d, type: 3}
+    _portal: {fileID: -820556801, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    _idle: {fileID: -355066139, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    _walkFrames:
+    - {fileID: 1609498309, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: 195535565, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: 933078777, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: -1645573908, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: -241487736, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: 895168481, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: -261256614, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: 206698836, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: 1483033815, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: 715229595, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: -94653487, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    - {fileID: -851348679, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.6509804, g: 0.5921569, b: 0.40392157, a: 1}
+    _road: {r: 0.84313726, g: 0.68235296, b: 0.48235294, a: 1}
+    _roadEdge: {r: 0.6745098, g: 0.5764706, b: 0.40784314, a: 1}
+    _roadHighlight: {r: 0.90588236, g: 0.78039217, b: 0.62352943, a: 1}
+    _gridTop: {r: 0.41960785, g: 0.41960785, b: 0.29411766, a: 1}
+    _gridBottom: {r: 0.41960785, g: 0.41960785, b: 0.29411766, a: 1}
+    _rim: {r: 0.40392157, g: 0.54901963, b: 0.27450982, a: 1}
+    _ink: {r: 0.22745098, g: 0.31764707, b: 0.24313726, a: 1}
+    _hpColor: {r: 0.22745098, g: 0.31764707, b: 0.24313726, a: 1}
   - _id: lagoon
     _displayName: "Turkuaz Lag\xFCn"
     _terrain: {fileID: 21300000, guid: 47e1f73c80e68ae4ba934e34b0c47a26, type: 3}
@@ -419,7 +377,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.39607844, g: 0.6627451, b: 0.7137255, a: 1}
     _road: {r: 0.69411767, g: 0.78039217, b: 0.7647059, a: 1}
@@ -451,7 +408,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.49019608, g: 0.6039216, b: 0.7294118, a: 1}
     _road: {r: 0.75686276, g: 0.8392157, b: 0.8745098, a: 1}
@@ -462,262 +418,68 @@ MonoBehaviour:
     _rim: {r: 0.36862746, g: 0.49803922, b: 0.64705884, a: 1}
     _ink: {r: 0.21176471, g: 0.29411766, b: 0.40392157, a: 1}
     _hpColor: {r: 0.21176471, g: 0.29411766, b: 0.40392157, a: 1}
-  - _id: paper
-    _displayName: "K\xE2\u011F\u0131t Fener Soka\u011F\u0131"
-    _terrain: {fileID: 21300000, guid: 6c15cd80f81f1eb4b891ab682c5adbb2, type: 3}
-    _portal: {fileID: 2008642856, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    _idle: {fileID: -616549312, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+  - _id: orchid
+    _displayName: "Orkide Seras\u0131"
+    _terrain: {fileID: 21300000, guid: 2429d9a9c9627b3498624283b6db3716, type: 3}
+    _portal: {fileID: 1899502453, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    _idle: {fileID: 547809507, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
     _walkFrames:
-    - {fileID: 2056382478, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: -1824096685, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: 1584436449, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: 1840206180, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: 1628774801, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: 1574317937, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: -74641043, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: -639638562, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: 98162136, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: 1001377850, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: -1718864140, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
-    - {fileID: -1451294355, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: -1264959135, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: 441731334, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: 1141385792, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: 1975620819, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: -544791256, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: -2023206271, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: -617645592, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: 971122941, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: -1700705083, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: 1060605755, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: -2121685953, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
+    - {fileID: -666312326, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
-    _ground: {r: 0.63529414, g: 0.41960785, b: 0.34901962, a: 1}
-    _road: {r: 0.8, g: 0.6784314, b: 0.5372549, a: 1}
-    _roadEdge: {r: 0.654902, g: 0.5294118, b: 0.42352942, a: 1}
-    _roadHighlight: {r: 0.8784314, g: 0.7764706, b: 0.65882355, a: 1}
-    _gridTop: {r: 0.43137255, g: 0.2901961, b: 0.24313726, a: 1}
-    _gridBottom: {r: 0.43137255, g: 0.2901961, b: 0.24313726, a: 1}
-    _rim: {r: 0.6627451, g: 0.27450982, b: 0.2, a: 1}
-    _ink: {r: 0.3372549, g: 0.2, b: 0.21176471, a: 1}
-    _hpColor: {r: 0.3372549, g: 0.2, b: 0.21176471, a: 1}
-  - _id: porcelain
-    _displayName: Porselen Avlu
-    _terrain: {fileID: 21300000, guid: 4589e1a141c2e7a4a9d79ca982e521a7, type: 3}
-    _portal: {fileID: 1505284587, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    _idle: {fileID: -1487224857, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    _ground: {r: 0.64705884, g: 0.49411765, b: 0.68235296, a: 1}
+    _road: {r: 0.78039217, g: 0.7176471, b: 0.7372549, a: 1}
+    _roadEdge: {r: 0.6431373, g: 0.56078434, b: 0.6156863, a: 1}
+    _roadHighlight: {r: 0.8666667, g: 0.8, b: 0.78039217, a: 1}
+    _gridTop: {r: 0.44313726, g: 0.31764707, b: 0.44705883, a: 1}
+    _gridBottom: {r: 0.44313726, g: 0.31764707, b: 0.44705883, a: 1}
+    _rim: {r: 0.5921569, g: 0.34901962, b: 0.6627451, a: 1}
+    _ink: {r: 0.30980393, g: 0.23137255, b: 0.4117647, a: 1}
+    _hpColor: {r: 0.30980393, g: 0.23137255, b: 0.4117647, a: 1}
+  - _id: toy
+    _displayName: "Oyuncak At\xF6lyesi"
+    _terrain: {fileID: 21300000, guid: de17992529660654680a10e399ab594c, type: 3}
+    _portal: {fileID: 610041670, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    _idle: {fileID: 1753219133, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
     _walkFrames:
-    - {fileID: 911575263, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: 1979654833, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: -755522368, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: 2114091783, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: 1609212071, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: 754372785, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: -51279993, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: -512691114, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: -1974473033, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: 868476146, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: 416588609, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
-    - {fileID: 1987450041, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 630054718, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: 1373636039, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: 1177134810, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: -1851134295, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: -1199253717, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: 1028298875, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: 551452529, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: 571608084, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: 354465665, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: -886493238, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: -1105375104, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
+    - {fileID: -107440765, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
-    _ground: {r: 0.4745098, g: 0.56078434, b: 0.6784314, a: 1}
-    _road: {r: 0.7372549, g: 0.78431374, b: 0.85882354, a: 1}
-    _roadEdge: {r: 0.5803922, g: 0.6313726, b: 0.72156864, a: 1}
-    _roadHighlight: {r: 0.8392157, g: 0.8392157, b: 0.85490197, a: 1}
-    _gridTop: {r: 0.3254902, g: 0.3882353, b: 0.5137255, a: 1}
-    _gridBottom: {r: 0.32941177, g: 0.39215687, b: 0.5137255, a: 1}
-    _rim: {r: 0.29803923, g: 0.42352942, b: 0.6862745, a: 1}
-    _ink: {r: 0.18039216, g: 0.2627451, b: 0.41960785, a: 1}
-    _hpColor: {r: 0.18039216, g: 0.2627451, b: 0.41960785, a: 1}
-  - _id: stained
-    _displayName: Vitray Galerisi
-    _terrain: {fileID: 21300000, guid: 598d4ba1b0a340a49ab7843727978558, type: 3}
-    _portal: {fileID: -1792485113, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    _idle: {fileID: 1846927918, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    _walkFrames:
-    - {fileID: 858997317, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: -1020931124, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: 574732828, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: 1460879949, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: 361867853, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: -744201849, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: -1264365531, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: -1193049518, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: 895157222, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: 327885613, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: 935046372, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    - {fileID: 1176373873, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.4117647, g: 0.35686275, b: 0.54901963, a: 1}
-    _road: {r: 0.61960787, g: 0.57254905, b: 0.73333335, a: 1}
-    _roadEdge: {r: 0.5137255, g: 0.4627451, b: 0.6117647, a: 1}
-    _roadHighlight: {r: 0.76862746, g: 0.70980394, b: 0.7764706, a: 1}
-    _gridTop: {r: 0.3372549, g: 0.2784314, b: 0.41960785, a: 1}
-    _gridBottom: {r: 0.3372549, g: 0.2784314, b: 0.41960785, a: 1}
-    _rim: {r: 0.45882353, g: 0.34509805, b: 0.70980394, a: 1}
-    _ink: {r: 0.2509804, g: 0.22745098, b: 0.43137255, a: 1}
-    _hpColor: {r: 0.2509804, g: 0.22745098, b: 0.43137255, a: 1}
-  - _id: clock
-    _displayName: "Saat\xE7i D\xFCkk\xE2n\u0131"
-    _terrain: {fileID: 21300000, guid: cd6a716d8ec98494e92fca31511a8c0d, type: 3}
-    _portal: {fileID: 1114985146, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    _idle: {fileID: -1412060732, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    _walkFrames:
-    - {fileID: 207951246, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: 1786274611, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: -722721759, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: 204739375, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: 75060285, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: 1305032432, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: -1873623304, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: 442295480, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: 62251457, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: -1987059610, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: -651207391, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    - {fileID: -2034880413, guid: ab8852450f6cff24ca8966344567b479, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.54509807, g: 0.5137255, b: 0.3529412, a: 1}
-    _road: {r: 0.7529412, g: 0.6745098, b: 0.54901963, a: 1}
-    _roadEdge: {r: 0.6156863, g: 0.5411765, b: 0.43137255, a: 1}
-    _roadHighlight: {r: 0.8509804, g: 0.77254903, b: 0.6666667, a: 1}
-    _gridTop: {r: 0.40392157, g: 0.34117648, b: 0.24313726, a: 1}
-    _gridBottom: {r: 0.40392157, g: 0.34117648, b: 0.24313726, a: 1}
-    _rim: {r: 0.59607846, g: 0.42352942, b: 0.13725491, a: 1}
-    _ink: {r: 0.30980393, g: 0.2627451, b: 0.18431373, a: 1}
-    _hpColor: {r: 0.30980393, g: 0.2627451, b: 0.18431373, a: 1}
-  - _id: music
-    _displayName: "M\xFCzik Kutusu"
-    _terrain: {fileID: 21300000, guid: 3c40e2a4b95e65a46b8df32c16f7735b, type: 3}
-    _portal: {fileID: 1725786696, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    _idle: {fileID: 552167041, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    _walkFrames:
-    - {fileID: -1797170410, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: 2093430946, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: -875778345, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: -524002819, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: -1619282482, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: -1816601925, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: -351273091, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: -965972371, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: -1285976830, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: 489433082, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: 2141247395, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    - {fileID: 622550144, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.6117647, g: 0.47058824, b: 0.6039216, a: 1}
-    _road: {r: 0.7647059, g: 0.6431373, b: 0.6627451, a: 1}
-    _roadEdge: {r: 0.627451, g: 0.5137255, b: 0.5568628, a: 1}
-    _roadHighlight: {r: 0.85490197, g: 0.7529412, b: 0.73333335, a: 1}
-    _gridTop: {r: 0.41960785, g: 0.30980393, b: 0.4117647, a: 1}
-    _gridBottom: {r: 0.41960785, g: 0.30980393, b: 0.4117647, a: 1}
-    _rim: {r: 0.6, g: 0.35686275, b: 0.54901963, a: 1}
-    _ink: {r: 0.30980393, g: 0.23529412, b: 0.36078432, a: 1}
-    _hpColor: {r: 0.30980393, g: 0.23529412, b: 0.36078432, a: 1}
-  - _id: paint
-    _displayName: "Suluboya At\xF6lyesi"
-    _terrain: {fileID: 21300000, guid: f08c510fbfd5dd744998c80cf9463fa2, type: 3}
-    _portal: {fileID: 816442442, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    _idle: {fileID: -923455105, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    _walkFrames:
-    - {fileID: -1433484891, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: 22647832, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: -551849998, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: 1796663309, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: -1176744336, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: 1765493941, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: 1378601310, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: -1190310113, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: 1158655874, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: 1693636413, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: -383377052, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    - {fileID: 1613134780, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.5529412, g: 0.62352943, b: 0.69411767, a: 1}
-    _road: {r: 0.7607843, g: 0.6901961, b: 0.7411765, a: 1}
-    _roadEdge: {r: 0.6039216, g: 0.5803922, b: 0.6392157, a: 1}
-    _roadHighlight: {r: 0.85490197, g: 0.78431374, b: 0.78431374, a: 1}
-    _gridTop: {r: 0.36078432, g: 0.42352942, b: 0.49803922, a: 1}
-    _gridBottom: {r: 0.36078432, g: 0.42352942, b: 0.49803922, a: 1}
-    _rim: {r: 0.46666667, g: 0.42745098, b: 0.6156863, a: 1}
-    _ink: {r: 0.25490198, g: 0.2627451, b: 0.3882353, a: 1}
-    _hpColor: {r: 0.25490198, g: 0.2627451, b: 0.3882353, a: 1}
-  - _id: cocoa
-    _displayName: "Kakao \u0130stasyonu"
-    _terrain: {fileID: 21300000, guid: 73eb19fd6c9d6de459de5fbea758cfd9, type: 3}
-    _portal: {fileID: 1403817398, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    _idle: {fileID: -1130862493, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    _walkFrames:
-    - {fileID: 2018246658, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: 1322711690, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: -673020183, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: 404426849, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: 2014503536, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: -159136033, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: -1445570957, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: 37441748, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: -738019046, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: 17334158, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: -1026202696, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    - {fileID: 371664973, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.62352943, g: 0.47058824, b: 0.3764706, a: 1}
-    _road: {r: 0.78039217, g: 0.654902, b: 0.53333336, a: 1}
-    _roadEdge: {r: 0.6431373, g: 0.5176471, b: 0.42745098, a: 1}
-    _roadHighlight: {r: 0.8666667, g: 0.7607843, b: 0.654902, a: 1}
-    _gridTop: {r: 0.43137255, g: 0.30980393, b: 0.25882354, a: 1}
-    _gridBottom: {r: 0.43529412, g: 0.30980393, b: 0.25882354, a: 1}
-    _rim: {r: 0.61960787, g: 0.39607844, b: 0.25490198, a: 1}
-    _ink: {r: 0.32156864, g: 0.2509804, b: 0.23529412, a: 1}
-    _hpColor: {r: 0.32156864, g: 0.2509804, b: 0.23529412, a: 1}
-  - _id: lemon
-    _displayName: "Limon Bah\xE7esi"
-    _terrain: {fileID: 21300000, guid: 10d63c3a8f4a4bc4087865f8816504d8, type: 3}
-    _portal: {fileID: 738995712, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    _idle: {fileID: 422548730, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    _walkFrames:
-    - {fileID: -2010949691, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: -1247750080, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: -1180064553, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: -99369108, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: 561506081, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: 746246040, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: -449042772, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: -1465053020, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: -1795342074, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: 477423716, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: -565116083, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    - {fileID: 1808852527, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.6431373, g: 0.6509804, b: 0.35686275, a: 1}
-    _road: {r: 0.8352941, g: 0.7764706, b: 0.54901963, a: 1}
-    _roadEdge: {r: 0.6784314, g: 0.6313726, b: 0.4392157, a: 1}
-    _roadHighlight: {r: 0.8980392, g: 0.8352941, b: 0.6666667, a: 1}
-    _gridTop: {r: 0.43529412, g: 0.41568628, b: 0.25882354, a: 1}
-    _gridBottom: {r: 0.43529412, g: 0.41568628, b: 0.25882354, a: 1}
-    _rim: {r: 0.6784314, g: 0.54901963, b: 0.14901961, a: 1}
-    _ink: {r: 0.34509805, g: 0.31764707, b: 0.1882353, a: 1}
-    _hpColor: {r: 0.34509805, g: 0.31764707, b: 0.1882353, a: 1}
+    _ground: {r: 0.77254903, g: 0.7764706, b: 0.7137255, a: 1}
+    _road: {r: 0.7882353, g: 0.6392157, b: 0.4862745, a: 1}
+    _roadEdge: {r: 0.6509804, g: 0.48235294, b: 0.34901962, a: 1}
+    _roadHighlight: {r: 0.9019608, g: 0.7529412, b: 0.59607846, a: 1}
+    _gridTop: {r: 0.4392157, g: 0.4117647, b: 0.37254903, a: 1}
+    _gridBottom: {r: 0.44313726, g: 0.4117647, b: 0.37254903, a: 1}
+    _rim: {r: 0.8666667, g: 0.5803922, b: 0.27058825, a: 1}
+    _ink: {r: 0.40784314, g: 0.25882354, b: 0.09803922, a: 1}
+    _hpColor: {r: 0.31764707, g: 0.20784314, b: 0.05490196, a: 1}
   - _id: tea
     _displayName: "Matcha Teras\u0131"
     _terrain: {fileID: 21300000, guid: 85781b54b20c03d4e9e744fa3fca604b, type: 3}
@@ -739,7 +501,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.4509804, g: 0.59607846, b: 0.41960785, a: 1}
     _road: {r: 0.7372549, g: 0.77254903, b: 0.60784316, a: 1}
@@ -750,6 +511,37 @@ MonoBehaviour:
     _rim: {r: 0.38431373, g: 0.5176471, b: 0.28627452, a: 1}
     _ink: {r: 0.21960784, g: 0.3019608, b: 0.24705882, a: 1}
     _hpColor: {r: 0.21960784, g: 0.3019608, b: 0.24705882, a: 1}
+  - _id: cocoa
+    _displayName: "Kakao \u0130stasyonu"
+    _terrain: {fileID: 21300000, guid: 73eb19fd6c9d6de459de5fbea758cfd9, type: 3}
+    _portal: {fileID: 1403817398, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    _idle: {fileID: -1130862493, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    _walkFrames:
+    - {fileID: 2018246658, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: 1322711690, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: -673020183, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: 404426849, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: 2014503536, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: -159136033, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: -1445570957, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: 37441748, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: -738019046, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: 17334158, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: -1026202696, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    - {fileID: 371664973, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.62352943, g: 0.47058824, b: 0.3764706, a: 1}
+    _road: {r: 0.78039217, g: 0.654902, b: 0.53333336, a: 1}
+    _roadEdge: {r: 0.6431373, g: 0.5176471, b: 0.42745098, a: 1}
+    _roadHighlight: {r: 0.8666667, g: 0.7607843, b: 0.654902, a: 1}
+    _gridTop: {r: 0.43137255, g: 0.30980393, b: 0.25882354, a: 1}
+    _gridBottom: {r: 0.43529412, g: 0.30980393, b: 0.25882354, a: 1}
+    _rim: {r: 0.61960787, g: 0.39607844, b: 0.25490198, a: 1}
+    _ink: {r: 0.32156864, g: 0.2509804, b: 0.23529412, a: 1}
+    _hpColor: {r: 0.32156864, g: 0.2509804, b: 0.23529412, a: 1}
   - _id: waffle
     _displayName: "Karamel F\u0131r\u0131n\u0131"
     _terrain: {fileID: 21300000, guid: d542ee2497149784e9f220e7dbd24630, type: 3}
@@ -771,7 +563,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.69411767, g: 0.5529412, b: 0.40784314, a: 1}
     _road: {r: 0.85882354, g: 0.74509805, b: 0.5882353, a: 1}
@@ -782,38 +573,68 @@ MonoBehaviour:
     _rim: {r: 0.6666667, g: 0.47058824, b: 0.2627451, a: 1}
     _ink: {r: 0.34117648, g: 0.28235295, b: 0.23921569, a: 1}
     _hpColor: {r: 0.34117648, g: 0.28235295, b: 0.23921569, a: 1}
-  - _id: aurora
-    _displayName: "Kuzey I\u015F\u0131\u011F\u0131 Zirvesi"
-    _terrain: {fileID: 21300000, guid: 097cb9dab851c684098660b3587258e4, type: 3}
-    _portal: {fileID: -2072519234, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    _idle: {fileID: -988846526, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+  - _id: porcelain
+    _displayName: Porselen Avlu
+    _terrain: {fileID: 21300000, guid: 4589e1a141c2e7a4a9d79ca982e521a7, type: 3}
+    _portal: {fileID: 1505284587, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    _idle: {fileID: -1487224857, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
     _walkFrames:
-    - {fileID: -233619985, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: 1654688664, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -1441230158, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -235743513, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: 1272622637, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -1314445961, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -1636718617, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -510196706, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -283080408, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -2141771076, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -1481942922, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
-    - {fileID: -2063404526, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: 911575263, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 1979654833, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: -755522368, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 2114091783, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 1609212071, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 754372785, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: -51279993, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: -512691114, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: -1974473033, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 868476146, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 416588609, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
+    - {fileID: 1987450041, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
-    _ground: {r: 0.34509805, g: 0.46666667, b: 0.54901963, a: 1}
-    _road: {r: 0.6431373, g: 0.6666667, b: 0.7411765, a: 1}
-    _roadEdge: {r: 0.5019608, g: 0.54509807, b: 0.6313726, a: 1}
-    _roadHighlight: {r: 0.78039217, g: 0.76862746, b: 0.78431374, a: 1}
-    _gridTop: {r: 0.26666668, g: 0.3529412, b: 0.45490196, a: 1}
-    _gridBottom: {r: 0.26666668, g: 0.3529412, b: 0.45490196, a: 1}
-    _rim: {r: 0.28235295, g: 0.4745098, b: 0.53333336, a: 1}
-    _ink: {r: 0.1764706, g: 0.28627452, b: 0.3529412, a: 1}
-    _hpColor: {r: 0.1764706, g: 0.28627452, b: 0.3529412, a: 1}
+    _ground: {r: 0.4745098, g: 0.56078434, b: 0.6784314, a: 1}
+    _road: {r: 0.7372549, g: 0.78431374, b: 0.85882354, a: 1}
+    _roadEdge: {r: 0.5803922, g: 0.6313726, b: 0.72156864, a: 1}
+    _roadHighlight: {r: 0.8392157, g: 0.8392157, b: 0.85490197, a: 1}
+    _gridTop: {r: 0.3254902, g: 0.3882353, b: 0.5137255, a: 1}
+    _gridBottom: {r: 0.32941177, g: 0.39215687, b: 0.5137255, a: 1}
+    _rim: {r: 0.29803923, g: 0.42352942, b: 0.6862745, a: 1}
+    _ink: {r: 0.18039216, g: 0.2627451, b: 0.41960785, a: 1}
+    _hpColor: {r: 0.18039216, g: 0.2627451, b: 0.41960785, a: 1}
+  - _id: paper
+    _displayName: "K\xE2\u011F\u0131t Fener Soka\u011F\u0131"
+    _terrain: {fileID: 21300000, guid: 6c15cd80f81f1eb4b891ab682c5adbb2, type: 3}
+    _portal: {fileID: 2008642856, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    _idle: {fileID: -616549312, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    _walkFrames:
+    - {fileID: 2056382478, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: -1824096685, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: 1584436449, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: 1840206180, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: 1628774801, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: 1574317937, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: -74641043, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: -639638562, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: 98162136, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: 1001377850, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: -1718864140, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    - {fileID: -1451294355, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.63529414, g: 0.41960785, b: 0.34901962, a: 1}
+    _road: {r: 0.8, g: 0.6784314, b: 0.5372549, a: 1}
+    _roadEdge: {r: 0.654902, g: 0.5294118, b: 0.42352942, a: 1}
+    _roadHighlight: {r: 0.8784314, g: 0.7764706, b: 0.65882355, a: 1}
+    _gridTop: {r: 0.43137255, g: 0.2901961, b: 0.24313726, a: 1}
+    _gridBottom: {r: 0.43137255, g: 0.2901961, b: 0.24313726, a: 1}
+    _rim: {r: 0.6627451, g: 0.27450982, b: 0.2, a: 1}
+    _ink: {r: 0.3372549, g: 0.2, b: 0.21176471, a: 1}
+    _hpColor: {r: 0.3372549, g: 0.2, b: 0.21176471, a: 1}
   - _id: jade
     _displayName: "Ye\u015Fim Tap\u0131na\u011F\u0131"
     _terrain: {fileID: 21300000, guid: 379af7895e59b554d8f907c103dbb3dc, type: 3}
@@ -835,7 +656,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.43529412, g: 0.5686275, b: 0.5058824, a: 1}
     _road: {r: 0.6745098, g: 0.7254902, b: 0.60784316, a: 1}
@@ -867,7 +687,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.60784316, g: 0.6156863, b: 0.7294118, a: 1}
     _road: {r: 0.78039217, g: 0.78039217, b: 0.8352941, a: 1}
@@ -878,6 +697,192 @@ MonoBehaviour:
     _rim: {r: 0.49411765, g: 0.49803922, b: 0.6313726, a: 1}
     _ink: {r: 0.26666668, g: 0.29411766, b: 0.39607844, a: 1}
     _hpColor: {r: 0.26666668, g: 0.29411766, b: 0.39607844, a: 1}
+  - _id: paint
+    _displayName: "Suluboya At\xF6lyesi"
+    _terrain: {fileID: 21300000, guid: f08c510fbfd5dd744998c80cf9463fa2, type: 3}
+    _portal: {fileID: 816442442, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    _idle: {fileID: -923455105, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    _walkFrames:
+    - {fileID: -1433484891, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: 22647832, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: -551849998, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: 1796663309, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: -1176744336, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: 1765493941, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: 1378601310, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: -1190310113, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: 1158655874, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: 1693636413, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: -383377052, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    - {fileID: 1613134780, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.5529412, g: 0.62352943, b: 0.69411767, a: 1}
+    _road: {r: 0.7607843, g: 0.6901961, b: 0.7411765, a: 1}
+    _roadEdge: {r: 0.6039216, g: 0.5803922, b: 0.6392157, a: 1}
+    _roadHighlight: {r: 0.85490197, g: 0.78431374, b: 0.78431374, a: 1}
+    _gridTop: {r: 0.36078432, g: 0.42352942, b: 0.49803922, a: 1}
+    _gridBottom: {r: 0.36078432, g: 0.42352942, b: 0.49803922, a: 1}
+    _rim: {r: 0.46666667, g: 0.42745098, b: 0.6156863, a: 1}
+    _ink: {r: 0.25490198, g: 0.2627451, b: 0.3882353, a: 1}
+    _hpColor: {r: 0.25490198, g: 0.2627451, b: 0.3882353, a: 1}
+  - _id: quilt
+    _displayName: "Yama D\xFCnyas\u0131"
+    _terrain: {fileID: 21300000, guid: f23521bc034166048a7d1abdd6c045f9, type: 3}
+    _portal: {fileID: -73384330, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    _idle: {fileID: -671230357, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    _walkFrames:
+    - {fileID: -351218691, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -1395986751, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -744903929, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -1890788832, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -523036332, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -2091014277, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -1333638059, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -309948774, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -230659154, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: 793732481, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -1597456040, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    - {fileID: -1617693789, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.6313726, g: 0.5411765, b: 0.6509804, a: 1}
+    _road: {r: 0.7882353, g: 0.72156864, b: 0.7921569, a: 1}
+    _roadEdge: {r: 0.6431373, g: 0.57254905, b: 0.65882355, a: 1}
+    _roadHighlight: {r: 0.87058824, g: 0.8039216, b: 0.8117647, a: 1}
+    _gridTop: {r: 0.42352942, g: 0.34901962, b: 0.45882353, a: 1}
+    _gridBottom: {r: 0.42352942, g: 0.34901962, b: 0.45882353, a: 1}
+    _rim: {r: 0.6, g: 0.45490196, b: 0.627451, a: 1}
+    _ink: {r: 0.30980393, g: 0.27450982, b: 0.39607844, a: 1}
+    _hpColor: {r: 0.30980393, g: 0.27450982, b: 0.39607844, a: 1}
+  - _id: music
+    _displayName: "M\xFCzik Kutusu"
+    _terrain: {fileID: 21300000, guid: 3c40e2a4b95e65a46b8df32c16f7735b, type: 3}
+    _portal: {fileID: 1725786696, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    _idle: {fileID: 552167041, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    _walkFrames:
+    - {fileID: -1797170410, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: 2093430946, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: -875778345, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: -524002819, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: -1619282482, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: -1816601925, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: -351273091, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: -965972371, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: -1285976830, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: 489433082, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: 2141247395, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    - {fileID: 622550144, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.6117647, g: 0.47058824, b: 0.6039216, a: 1}
+    _road: {r: 0.7647059, g: 0.6431373, b: 0.6627451, a: 1}
+    _roadEdge: {r: 0.627451, g: 0.5137255, b: 0.5568628, a: 1}
+    _roadHighlight: {r: 0.85490197, g: 0.7529412, b: 0.73333335, a: 1}
+    _gridTop: {r: 0.41960785, g: 0.30980393, b: 0.4117647, a: 1}
+    _gridBottom: {r: 0.41960785, g: 0.30980393, b: 0.4117647, a: 1}
+    _rim: {r: 0.6, g: 0.35686275, b: 0.54901963, a: 1}
+    _ink: {r: 0.30980393, g: 0.23529412, b: 0.36078432, a: 1}
+    _hpColor: {r: 0.30980393, g: 0.23529412, b: 0.36078432, a: 1}
+  - _id: stained
+    _displayName: Vitray Galerisi
+    _terrain: {fileID: 21300000, guid: 598d4ba1b0a340a49ab7843727978558, type: 3}
+    _portal: {fileID: -1792485113, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    _idle: {fileID: 1846927918, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    _walkFrames:
+    - {fileID: 858997317, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: -1020931124, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: 574732828, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: 1460879949, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: 361867853, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: -744201849, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: -1264365531, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: -1193049518, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: 895157222, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: 327885613, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: 935046372, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    - {fileID: 1176373873, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.4117647, g: 0.35686275, b: 0.54901963, a: 1}
+    _road: {r: 0.61960787, g: 0.57254905, b: 0.73333335, a: 1}
+    _roadEdge: {r: 0.5137255, g: 0.4627451, b: 0.6117647, a: 1}
+    _roadHighlight: {r: 0.76862746, g: 0.70980394, b: 0.7764706, a: 1}
+    _gridTop: {r: 0.3372549, g: 0.2784314, b: 0.41960785, a: 1}
+    _gridBottom: {r: 0.3372549, g: 0.2784314, b: 0.41960785, a: 1}
+    _rim: {r: 0.45882353, g: 0.34509805, b: 0.70980394, a: 1}
+    _ink: {r: 0.2509804, g: 0.22745098, b: 0.43137255, a: 1}
+    _hpColor: {r: 0.2509804, g: 0.22745098, b: 0.43137255, a: 1}
+  - _id: clock
+    _displayName: "Saat\xE7i D\xFCkk\xE2n\u0131"
+    _terrain: {fileID: 21300000, guid: cd6a716d8ec98494e92fca31511a8c0d, type: 3}
+    _portal: {fileID: 1114985146, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    _idle: {fileID: -1412060732, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    _walkFrames:
+    - {fileID: 207951246, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: 1786274611, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: -722721759, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: 204739375, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: 75060285, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: 1305032432, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: -1873623304, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: 442295480, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: 62251457, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: -1987059610, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: -651207391, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    - {fileID: -2034880413, guid: ab8852450f6cff24ca8966344567b479, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.54509807, g: 0.5137255, b: 0.3529412, a: 1}
+    _road: {r: 0.7529412, g: 0.6745098, b: 0.54901963, a: 1}
+    _roadEdge: {r: 0.6156863, g: 0.5411765, b: 0.43137255, a: 1}
+    _roadHighlight: {r: 0.8509804, g: 0.77254903, b: 0.6666667, a: 1}
+    _gridTop: {r: 0.40392157, g: 0.34117648, b: 0.24313726, a: 1}
+    _gridBottom: {r: 0.40392157, g: 0.34117648, b: 0.24313726, a: 1}
+    _rim: {r: 0.59607846, g: 0.42352942, b: 0.13725491, a: 1}
+    _ink: {r: 0.30980393, g: 0.2627451, b: 0.18431373, a: 1}
+    _hpColor: {r: 0.30980393, g: 0.2627451, b: 0.18431373, a: 1}
+  - _id: aurora
+    _displayName: "Kuzey I\u015F\u0131\u011F\u0131 Zirvesi"
+    _terrain: {fileID: 21300000, guid: 097cb9dab851c684098660b3587258e4, type: 3}
+    _portal: {fileID: -2072519234, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    _idle: {fileID: -988846526, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    _walkFrames:
+    - {fileID: -233619985, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: 1654688664, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -1441230158, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -235743513, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: 1272622637, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -1314445961, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -1636718617, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -510196706, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -283080408, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -2141771076, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -1481942922, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    - {fileID: -2063404526, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
+    _walkPeriod: 0.48
+    _portalSize: 84
+    _enemySize: 45
+    _walkScale: 1.47778
+    _ground: {r: 0.34509805, g: 0.46666667, b: 0.54901963, a: 1}
+    _road: {r: 0.6431373, g: 0.6666667, b: 0.7411765, a: 1}
+    _roadEdge: {r: 0.5019608, g: 0.54509807, b: 0.6313726, a: 1}
+    _roadHighlight: {r: 0.78039217, g: 0.76862746, b: 0.78431374, a: 1}
+    _gridTop: {r: 0.26666668, g: 0.3529412, b: 0.45490196, a: 1}
+    _gridBottom: {r: 0.26666668, g: 0.3529412, b: 0.45490196, a: 1}
+    _rim: {r: 0.28235295, g: 0.4745098, b: 0.53333336, a: 1}
+    _ink: {r: 0.1764706, g: 0.28627452, b: 0.3529412, a: 1}
+    _hpColor: {r: 0.1764706, g: 0.28627452, b: 0.3529412, a: 1}
   - _id: circuit
     _displayName: "Devre Laboratuvar\u0131"
     _terrain: {fileID: 21300000, guid: badf5b28233a06f4e9dbe74c2827f1ec, type: 3}
@@ -899,7 +904,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.32941177, g: 0.4862745, b: 0.44705883, a: 1}
     _road: {r: 0.54901963, g: 0.69803923, b: 0.63529414, a: 1}
@@ -931,7 +935,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.39215687, g: 0.49019608, b: 0.60784316, a: 1}
     _road: {r: 0.6313726, g: 0.68235296, b: 0.7529412, a: 1}
@@ -963,7 +966,6 @@ MonoBehaviour:
     _walkPeriod: 0.48
     _portalSize: 84
     _enemySize: 45
-    _portalPortraitRatio: 0.46
     _walkScale: 1.47778
     _ground: {r: 0.47058824, g: 0.5137255, b: 0.5803922, a: 1}
     _road: {r: 0.69803923, g: 0.7176471, b: 0.7411765, a: 1}
@@ -974,35 +976,3 @@ MonoBehaviour:
     _rim: {r: 0.6313726, g: 0.42745098, b: 0.32941177, a: 1}
     _ink: {r: 0.3254902, g: 0.2627451, b: 0.26666668, a: 1}
     _hpColor: {r: 0.3254902, g: 0.2627451, b: 0.26666668, a: 1}
-  - _id: quilt
-    _displayName: "Yama D\xFCnyas\u0131"
-    _terrain: {fileID: 21300000, guid: f23521bc034166048a7d1abdd6c045f9, type: 3}
-    _portal: {fileID: -73384330, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    _idle: {fileID: -671230357, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    _walkFrames:
-    - {fileID: -351218691, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -1395986751, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -744903929, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -1890788832, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -523036332, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -2091014277, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -1333638059, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -309948774, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -230659154, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: 793732481, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -1597456040, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    - {fileID: -1617693789, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
-    _walkPeriod: 0.48
-    _portalSize: 84
-    _enemySize: 45
-    _portalPortraitRatio: 0.46
-    _walkScale: 1.47778
-    _ground: {r: 0.6313726, g: 0.5411765, b: 0.6509804, a: 1}
-    _road: {r: 0.7882353, g: 0.72156864, b: 0.7921569, a: 1}
-    _roadEdge: {r: 0.6431373, g: 0.57254905, b: 0.65882355, a: 1}
-    _roadHighlight: {r: 0.87058824, g: 0.8039216, b: 0.8117647, a: 1}
-    _gridTop: {r: 0.42352942, g: 0.34901962, b: 0.45882353, a: 1}
-    _gridBottom: {r: 0.42352942, g: 0.34901962, b: 0.45882353, a: 1}
-    _rim: {r: 0.6, g: 0.45490196, b: 0.627451, a: 1}
-    _ink: {r: 0.30980393, g: 0.27450982, b: 0.39607844, a: 1}
-    _hpColor: {r: 0.30980393, g: 0.27450982, b: 0.39607844, a: 1}

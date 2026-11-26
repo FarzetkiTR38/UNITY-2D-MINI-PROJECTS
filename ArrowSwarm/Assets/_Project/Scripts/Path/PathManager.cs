@@ -38,6 +38,9 @@ namespace ArrowSwarm.Path
         /// <summary>Multiplier defining how far the path wraps outside the grid points.</summary>
         public float PathOffsetMultiplier => _pathOffsetMultiplier;
 
+        /// <summary>Distance from the path center to the straight edge of the grid card.</summary>
+        public float LaneHalfWidth => (_pathOffsetMultiplier - 0.5f) * GridManager.Instance.PointSpacing;
+
         /// <summary>
         /// Initializes the path as a rectangle wrapping around the grid with clean spacing offset.
         /// </summary>
@@ -64,9 +67,10 @@ namespace ArrowSwarm.Path
             _finishPoint = _spawnPoint;
             
             _waypoints.Add(_spawnPoint);
-            _waypoints.Add(tr); // Go Right
-            _waypoints.Add(br); // Go Down
-            _waypoints.Add(bl); // Go Left
+            float bend = DefenseThemePresentation.Current != null ? LaneHalfWidth * 0.35f : 0f;
+            AddCorner(tr, Vector2.left, Vector2.down, bend);
+            AddCorner(br, Vector2.up, Vector2.left, bend);
+            AddCorner(bl, Vector2.right, Vector2.up, bend);
             _waypoints.Add(_finishPoint); // Go Up to finish
 
             CalculateTotalLength();
@@ -84,7 +88,18 @@ namespace ArrowSwarm.Path
                 pathVis.DrawPath();
             }
 
-            LogDebug($"Path initialized as Rectangle: {_waypoints.Count} waypoints, Length={_totalPathLength:F1}");
+            LogDebug($"Path initialized: {_waypoints.Count} waypoints, Length={_totalPathLength:F1}");
+        }
+
+        private void AddCorner(Vector2 corner, Vector2 incoming, Vector2 outgoing, float bend)
+        {
+            if (bend <= 0f) { _waypoints.Add(corner); return; }
+            const int segments = 5;
+            for (int i = 0; i <= segments; i++)
+            {
+                float t = i / (float)segments;
+                _waypoints.Add(corner + bend * ((1f - t) * (1f - t) * incoming + t * t * outgoing));
+            }
         }
 
         /// <summary>
