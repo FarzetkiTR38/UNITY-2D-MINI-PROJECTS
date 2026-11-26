@@ -52,47 +52,6 @@ namespace ArrowSwarm.Modes.Editor
             return best;
         }
 
-        /// <summary>Per-level targets for the revision 5 difficulty curve.</summary>
-        public struct Tuning
-        {
-            public int MinArrows, MaxArrows, TargetArrows, LayerCap;
-            public int[] MaxLengths;
-            public float DesiredLegalRatio;
-            public string Title;
-        }
-
-        /// <summary>Revision 5: same raster and layout, scored toward a per-level arrow count and opening difficulty.</summary>
-        public static PuzzleLevel CreateTuned(int shapeIndex, Tuning tuning, int longSide, out string report)
-        {
-            var cells = ShapesRevision4Raster.Build(shapeIndex, longSide);
-            int w = cells.GetLength(0), h = cells.GetLength(1);
-            int filled = 0; foreach (var c in cells) if (c.a > .5f) filled++;
-            PuzzleLevel best = null; float bestScore = float.NegativeInfinity; report = "no candidate";
-            foreach (int maxLength in tuning.MaxLengths)
-                for (int attempt = 0; attempt < 6; attempt++)
-                {
-                    var pieces = ShapesRevision4Pieces.Build(cells, maxLength, out int dropped);
-                    if (pieces.Count < tuning.MinArrows || pieces.Count > tuning.MaxArrows) continue;
-                    var rng = new System.Random(7919 * (shapeIndex + 1) + 104729 * attempt + maxLength * 31 + longSide);
-                    var arrows = Orient(pieces, w, h, rng);
-                    if (arrows == null) continue;
-                    var level = ScriptableObject.CreateInstance<PuzzleLevel>();
-                    level.Author(GameModeId.Shapes, tuning.Title, w, h, arrows);
-                    if (!PuzzleSolver.Solve(level).Solvable) { UnityEngine.Object.DestroyImmediate(level); continue; }
-                    var metrics = ShapesDifficultyMetrics.Analyze(arrows, w, h);
-                    float score = -Mathf.Abs(arrows.Count - tuning.TargetArrows) * 2f - dropped * 5f
-                        + Mathf.Min(metrics.DependencyLayers, tuning.LayerCap) * 1.5f
-                        - Mathf.Abs(metrics.InitialLegalRatio - tuning.DesiredLegalRatio) * 30f
-                        + (tuning.TargetArrows >= 14 && metrics.DirectionCount == 4 ? 3f : 0f);
-                    if (score <= bestScore) { UnityEngine.Object.DestroyImmediate(level); continue; }
-                    if (best != null) UnityEngine.Object.DestroyImmediate(best);
-                    best = level; bestScore = score;
-                    report = $"{w}x{h} cells {filled} arrows {arrows.Count} (target {tuning.TargetArrows}) maxLen {maxLength} dropped {dropped} layers {metrics.DependencyLayers} legal {metrics.InitialLegalRatio:F2} dirs {metrics.DirectionCount}";
-                }
-            if (best == null) throw new InvalidOperationException(tuning.Title + ": no solvable layout at " + longSide);
-            return best;
-        }
-
         /// <summary>Assigns heads: split per line, then flip stuck runs until every run can leave the board.</summary>
         private static List<PuzzleArrowData> Orient(List<Piece> pieces, int w, int h, System.Random rng)
         {

@@ -17,15 +17,11 @@ namespace ArrowSwarm.Puzzle
         [SerializeField] private Transform _arrowRoot;
         [SerializeField] private PuzzleFrame _frame;
         [SerializeField] private ArrowSwarm.Camera.CameraController _cameraController;
-        [Tooltip("Optional Shapes mosaic: ghost under arrows, flash on clear, reveal on win.")]
-        [SerializeField] private ShapeSilhouette _silhouette;
-        /// <summary>True while the solved picture is being revealed; result popups wait for it.</summary>
-        public bool RevealPlaying { get; private set; }
         private ObjectPool<PuzzleArrowView> _pool;
         private PuzzleArrowView[] _views;
         private bool[] _removed, _inFlight;
         private bool _busy, _awarded, _continued;
-        private int _version, _activeShots, _streak;
+        private int _version, _activeShots;
         public static PuzzleSession Active { get; private set; }
         public static event Action OnChanged;
         public PuzzleLevel Level { get; private set; }
@@ -67,20 +63,19 @@ namespace ArrowSwarm.Puzzle
         public void LoadLevel(int number)
         {
             ResetHintSuggestion();
-            StopAllCoroutines(); _activeShots = 0; _streak = 0; _version++; Time.timeScale = 1f;
+            StopAllCoroutines(); _activeShots = 0; _version++; Time.timeScale = 1f;
             if (_views != null) foreach (var view in _views) if (view != null && view.gameObject.activeSelf) _pool.Release(view);
             LevelNumber = number; Level = _catalog.Get(number);
             var solution = PuzzleSolver.Solve(Level);
             if (!solution.Solvable) { Level = null; SetMessage("", solution.Error); Debug.LogError("[ArrowSwarm] Invalid puzzle: " + Message); Notify(); return; }
             Lives = _config.Lives; Turns = Level.TurnBudget; Orientation = Level.InitialOrientation;
-            Remaining = Level.Arrows.Count; Won = Lost = Paused = _busy = _awarded = _continued = RevealPlaying = false;
+            Remaining = Level.Arrows.Count; Won = Lost = Paused = _busy = _awarded = _continued = false;
             HintPromptOpen = false;
             ResetRocket();
             _removed = new bool[Remaining]; _inFlight = new bool[Remaining]; _views = new PuzzleArrowView[Remaining];
             var origin = new Vector3(-(Level.Width - 1) * .5f, -(Level.Height - 1) * .5f, 0);
             for (int i = 0; i < _views.Length; i++) { _views[i] = _pool.Get(); _views[i].Bind(Level.Arrows[i], i, origin, _config); }
             _frame.Setup(Level, _config);
-            if (_silhouette != null) _silhouette.Setup(Level, _config);
             _cameraController.FitToPuzzle(Level.Width,Level.Height);
             GameManager.Instance.SetState(GameState.Playing);
             SetMessage(number == 1 ? (_mode == GameModeId.Shapes ? "puzzle_shapes_help" : "puzzle_color_help") : "", "");
