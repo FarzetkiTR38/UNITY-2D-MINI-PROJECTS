@@ -47,7 +47,7 @@ namespace ArrowSwarm.Mob
                 {
                     ApplyTint(Color.Lerp(Color.red, RestingTint, progress));
                     float squash = Mathf.Sin(progress * Mathf.PI);
-                    _spriteRenderer.transform.localScale = Vector3.Scale(_originalLocalScale,
+                    _spriteRenderer.transform.localScale = Vector3.Scale(_currentLocalScale,
                         new Vector3(1f + squash * 0.22f, 1f - squash * 0.18f, 1f));
                 }
                 elapsed += Time.deltaTime;
@@ -55,7 +55,7 @@ namespace ArrowSwarm.Mob
             }
             if (_spriteRenderer != null)
             {
-                _spriteRenderer.transform.localScale = _originalLocalScale;
+                _spriteRenderer.transform.localScale = _currentLocalScale;
             }
             ApplyTint(RestingTint);
             _isShaking = false;

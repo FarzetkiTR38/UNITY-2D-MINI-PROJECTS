@@ -27,7 +27,13 @@ namespace ArrowSwarm.Mob
         /// <summary>Tints the HP number by remaining health ratio (0 = red, 1 = yellow).</summary>
         private void ApplyHpColor(int currentHP)
         {
-            if (_hpText == null || _hpColorByRatio == null) return;
+            if (_hpText == null) return;
+            if (_theme != null)
+            {
+                _hpText.color = _theme.HpColor;
+                return;
+            }
+            if (_hpColorByRatio == null) return;
             int max = _health != null && _health.MaxHP > 0 ? _health.MaxHP : Mathf.Max(1, currentHP);
             _hpText.color = _hpColorByRatio.Evaluate(Mathf.Clamp01((float)currentHP / max));
         }

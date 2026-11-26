@@ -43,6 +43,7 @@ namespace ArrowSwarm.Grid
             GridManager.OnGridInitialized += HandleGridInitialized;
             Path.PathManager.OnPathInitialized += HandlePathInitialized;
             ThemeManager.OnThemeChanged += HandleThemeChanged;
+            DefenseThemePresentation.OnThemeCleared += ClearDefenseLayers;
         }
 
         private void OnDisable()
@@ -50,6 +51,13 @@ namespace ArrowSwarm.Grid
             GridManager.OnGridInitialized -= HandleGridInitialized;
             Path.PathManager.OnPathInitialized -= HandlePathInitialized;
             ThemeManager.OnThemeChanged -= HandleThemeChanged;
+            DefenseThemePresentation.OnThemeCleared -= ClearDefenseLayers;
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseDefenseGridSprite();
+            if (_roadMaterial != null) Destroy(_roadMaterial);
         }
 
         private void HandleGridInitialized(int width, int height)
@@ -80,6 +88,7 @@ namespace ArrowSwarm.Grid
         /// </summary>
         public void ApplyThemeColors(bool isDark)
         {
+            if (DefenseThemePresentation.Current != null) return;
             UnityEngine.Camera mainCam = UnityEngine.Camera.main;
             if (mainCam != null)
             {
@@ -123,6 +132,15 @@ namespace ArrowSwarm.Grid
 
             // Scaled track channel half-width: thick enough to fit scaled enemies
             float halfTrackWidth = 0.60f * scaleFactor * spacing;
+            float innerW = totalGridWidth + 2f * cardMargin;
+            float innerH = totalGridHeight + 2f * cardMargin;
+            var innerSize = new Vector2(innerW, innerH);
+            var defenseTheme = DefenseThemePresentation.Current;
+            if (defenseTheme != null)
+            {
+                BuildDefenseLayers(defenseTheme, center, innerSize, halfTrackWidth * 2f);
+                return;
+            }
 
             bool isDark = ThemeManager.IsDark;
             Color camColor = isDark ? _darkCameraBackgroundColor : _cameraBackgroundColor;
@@ -143,12 +161,11 @@ namespace ArrowSwarm.Grid
                 new Vector2(outerW, outerH), outerColor, _layer2SortingOrder, 40f);
 
             // Layer 3: Inner Card — wraps tightly right around the grid arrows
-            float innerW = totalGridWidth + 2f * cardMargin;
-            float innerH = totalGridHeight + 2f * cardMargin;
             EnsureCardLayer(ref _innerGridRenderer, "Layer3_InnerGridCard", center,
-                new Vector2(innerW, innerH), innerColor, _layer3SortingOrder, 28f);
+                innerSize, innerColor, _layer3SortingOrder, 28f);
 
-            BuildDecor(center, new Vector2(innerW, innerH), spacing, isDark);
+            if (_trailRoot != null) _trailRoot.gameObject.SetActive(true);
+            BuildDecor(center, innerSize, spacing, isDark);
         }
 
         /// <summary>
@@ -178,6 +195,7 @@ namespace ArrowSwarm.Grid
             }
 
             // Procedural 9-sliced rounded rectangle, generated once per corner radius instead of every level.
+            renderer.enabled = true;
             renderer.sprite = GetCardSprite(cornerRadius);
             renderer.drawMode = SpriteDrawMode.Sliced;
             renderer.size = size;

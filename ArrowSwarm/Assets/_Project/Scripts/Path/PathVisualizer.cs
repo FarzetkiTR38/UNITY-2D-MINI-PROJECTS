@@ -24,11 +24,13 @@ namespace ArrowSwarm.Path
         private void OnEnable()
         {
             PathManager.OnPathInitialized += HandlePathInitialized;
+            DefenseThemePresentation.OnThemeCleared += ClearPortals;
         }
 
         private void OnDisable()
         {
             PathManager.OnPathInitialized -= HandlePathInitialized;
+            DefenseThemePresentation.OnThemeCleared -= ClearPortals;
             ClearPath();
         }
 
@@ -122,11 +124,17 @@ namespace ArrowSwarm.Path
                     ArrowSwarm.Grid.GridManager.Instance.Width,
                     ArrowSwarm.Grid.GridManager.Instance.Height);
             }
-            portal.transform.localScale = Vector3.one * (_portalScale * scaleFactor);
-
             var sr = portal.AddComponent<SpriteRenderer>();
             sr.sortingOrder = _portalSortingOrder;
 
+            var theme = DefenseThemePresentation.Current;
+            if (theme != null && theme.Portal != null)
+            {
+                BuildThemedPortal(portal.transform, sr, theme, scaleFactor);
+                return;
+            }
+
+            portal.transform.localScale = Vector3.one * (_portalScale * scaleFactor);
             if (portalSprite != null)
             {
                 sr.sprite = portalSprite;
@@ -141,6 +149,22 @@ namespace ArrowSwarm.Path
             // Attach dynamic portal micro-animations (idle swirl, breathing pulse, spawn/finish burst)
             var effect = portal.AddComponent<PortalVisualEffect>();
             effect.Initialize(isSpawn, isFinish);
+        }
+
+        private void BuildThemedPortal(Transform root, SpriteRenderer frame, DefenseTheme theme, float mapScale)
+        {
+            frame.sprite = theme.Portal;
+            root.localScale = Vector3.one * DefenseTheme.Fit(frame.sprite, theme.PortalWorldSize * mapScale);
+            if (theme.Idle == null) return;
+
+            var child = new GameObject("Portrait");
+            child.transform.SetParent(root, false);
+            Vector3 portalSize = frame.sprite.bounds.size;
+            float size = Mathf.Max(portalSize.x, portalSize.y) * theme.PortalPortraitRatio;
+            child.transform.localScale = Vector3.one * DefenseTheme.Fit(theme.Idle, size);
+            var portrait = child.AddComponent<SpriteRenderer>();
+            portrait.sprite = theme.Idle;
+            portrait.sortingOrder = frame.sortingOrder + 1;
         }
 
         private static Sprite CreateCircleSprite()

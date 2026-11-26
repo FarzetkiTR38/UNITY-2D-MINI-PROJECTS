@@ -1,0 +1,102 @@
+namespace ArrowSwarm.Core
+{
+    using System;
+    using System.Collections.Generic;
+    using UnityEngine;
+
+    /// <summary>Selects the Defense appearance independently of gameplay maps and progression.</summary>
+    [CreateAssetMenu(fileName = "DefenseThemeCatalog", menuName = "ArrowSwarm/Defense Theme Catalog")]
+    public sealed class DefenseThemeCatalog : ScriptableObject
+    {
+        [SerializeField, Min(1)] private int _levelsPerTheme = 5;
+        [SerializeField] private DefenseTheme[] _themes = Array.Empty<DefenseTheme>();
+
+        /// <summary>Number of authored themes in rotation order.</summary>
+        public int Count => _themes.Length;
+
+        /// <summary>Returns the appearance for a one-based level, wrapping after the last batch.</summary>
+        public DefenseTheme Resolve(int level)
+        {
+            if (_themes.Length == 0) return null;
+            int batch = (Mathf.Max(level, 1) - 1) / Mathf.Max(1, _levelsPerTheme);
+            return _themes[batch % _themes.Length];
+        }
+    }
+
+    /// <summary>Authoring data for one background, track, HUD palette and actor set.</summary>
+    [Serializable]
+    public sealed class DefenseTheme
+    {
+        // The approved preview measures actors in the 473px level-11 reference frame.
+        private const float ReferenceUnitsPerPixel = 0.018f;
+
+        [SerializeField] private string _id;
+        [SerializeField] private string _displayName;
+        [SerializeField] private Sprite _terrain;
+        [SerializeField] private Sprite _portal;
+        [SerializeField] private Sprite _idle;
+        [SerializeField] private Sprite[] _walkFrames = Array.Empty<Sprite>();
+        [SerializeField, Min(0.01f)] private float _walkPeriod = 0.48f;
+        [SerializeField, Min(1f)] private float _portalSize = 84f;
+        [SerializeField, Min(1f)] private float _enemySize = 45f;
+        [SerializeField, Range(0.05f, 1f)] private float _portalPortraitRatio = 0.46f;
+        [SerializeField, Min(1f)] private float _walkScale = 1f;
+        [SerializeField] private Color _ground;
+        [SerializeField] private Color _road;
+        [SerializeField] private Color _roadEdge;
+        [SerializeField] private Color _roadHighlight;
+        [SerializeField] private Color _gridTop;
+        [SerializeField] private Color _gridBottom;
+        [SerializeField] private Color _rim;
+        [SerializeField] private Color _ink;
+        [SerializeField] private Color _hpColor;
+
+        /// <summary>Stable source-gallery identifier.</summary>
+        public string Id => _id;
+        /// <summary>Source-gallery name kept for asset authoring.</summary>
+        public string DisplayName => _displayName;
+        /// <summary>Screen-cover landscape sprite.</summary>
+        public Sprite Terrain => _terrain;
+        /// <summary>Static portal frame.</summary>
+        public Sprite Portal => _portal;
+        /// <summary>Front-facing character portrait and static fallback.</summary>
+        public Sprite Idle => _idle;
+        /// <summary>Walk cycle in authored frame order.</summary>
+        public IReadOnlyList<Sprite> WalkFrames => _walkFrames;
+        /// <summary>Seconds per walk cycle.</summary>
+        public float WalkPeriod => _walkPeriod;
+        /// <summary>Base portal size before existing map scaling.</summary>
+        public float PortalWorldSize => _portalSize * ReferenceUnitsPerPixel;
+        /// <summary>Base character size before existing mob and map scaling.</summary>
+        public float EnemyWorldSize => _enemySize * ReferenceUnitsPerPixel;
+        /// <summary>Ratio of the centered portrait to its portal.</summary>
+        public float PortalPortraitRatio => _portalPortraitRatio;
+        /// <summary>Walk frame envelope size relative to the tight portrait.</summary>
+        public float WalkScale => _walkScale;
+        /// <summary>Camera fallback color.</summary>
+        public Color Ground => _ground;
+        /// <summary>Track base color.</summary>
+        public Color Road => _road;
+        /// <summary>Track outer border color.</summary>
+        public Color RoadEdge => _roadEdge;
+        /// <summary>Track inside border color.</summary>
+        public Color RoadHighlight => _roadHighlight;
+        /// <summary>Top of the board gradient.</summary>
+        public Color GridTop => _gridTop;
+        /// <summary>Bottom of the board gradient.</summary>
+        public Color GridBottom => _gridBottom;
+        /// <summary>Accent for the existing HUD chrome.</summary>
+        public Color Rim => _rim;
+        /// <summary>Foreground for the live HUD captions.</summary>
+        public Color Ink => _ink;
+        /// <summary>Constant color for the live enemy health indicator.</summary>
+        public Color HpColor => _hpColor;
+
+        /// <summary>Converts a logical art box size to a uniform SpriteRenderer scale.</summary>
+        public static float Fit(Sprite sprite, float worldSize)
+        {
+            Vector3 size = sprite.bounds.size;
+            return worldSize / Mathf.Max(size.x, size.y);
+        }
+    }
+}
