@@ -177,7 +177,9 @@ namespace ArrowSwarm.UI
                 AutoWire();
             }
 
-            int level = DataManager.Instance?.PlayerData?.currentLevel ?? 1;
+            int level = MapSceneController.ActiveTest != null && LevelManager.HasInstance
+                ? LevelManager.Instance.CurrentParams.Level
+                : (DataManager.Instance?.PlayerData?.currentLevel ?? 1);
 
             if (_titleText != null && string.IsNullOrEmpty(_titleText.text))
             {

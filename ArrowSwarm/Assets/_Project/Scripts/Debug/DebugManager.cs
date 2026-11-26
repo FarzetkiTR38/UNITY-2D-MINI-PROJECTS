@@ -84,6 +84,12 @@ namespace ArrowSwarm.Debug
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
         public void JumpToLevel(int level)
         {
+            var test = MapSceneController.ActiveTest;
+            if (test != null)
+            {
+                test.LoadLevel(level);
+                return;
+            }
             DataManager.Instance?.SetCurrentLevel(level);
             GameManager.Instance?.RestartLevel();
             LogDebug($"Jumped to level {level}");

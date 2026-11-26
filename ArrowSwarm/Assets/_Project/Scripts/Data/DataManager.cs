@@ -1,6 +1,7 @@
 namespace ArrowSwarm.Data
 {
     using System;
+    using ArrowSwarm.Core;
     using ArrowSwarm.Utils;
     using UnityEngine;
 
@@ -37,6 +38,11 @@ namespace ArrowSwarm.Data
 
         protected override void OnSingletonAwake()
         {
+            if (MapSceneController.IsTestSession)
+            {
+                BeginMapTest();
+                return;
+            }
             Load();
             CheckDailyLogin();
         }
@@ -46,7 +52,7 @@ namespace ArrowSwarm.Data
         /// </summary>
         public void Save()
         {
-            if (_playerData == null) return;
+            if (_mapTestSession || _playerData == null) return;
 
             string json = JsonUtility.ToJson(_playerData);
 
@@ -71,6 +77,7 @@ namespace ArrowSwarm.Data
         /// </summary>
         public void Load()
         {
+            if (_mapTestSession) return;
             _playerData = TryLoadKey(SAVE_KEY);
 
             if (_playerData == null)
@@ -455,8 +462,11 @@ namespace ArrowSwarm.Data
         /// </summary>
         public void DeleteAllData()
         {
-            PlayerPrefs.DeleteKey(SAVE_KEY);
-            PlayerPrefs.DeleteKey(BACKUP_KEY);
+            if (!_mapTestSession)
+            {
+                PlayerPrefs.DeleteKey(SAVE_KEY);
+                PlayerPrefs.DeleteKey(BACKUP_KEY);
+            }
             _playerData = PlayerData.CreateDefault();
             Save();
             OnPlayerDataChanged?.Invoke(_playerData);
@@ -485,7 +495,7 @@ namespace ArrowSwarm.Data
         private void NotifyAndSave(bool synchronizeLeaderboard)
         {
             OnPlayerDataChanged?.Invoke(_playerData);
-            if (_autoSaveOnChange)
+            if (!_mapTestSession && _autoSaveOnChange)
             {
                 // Persist unsent progress even before the first intentional leaderboard opening.
                 if (synchronizeLeaderboard) PlayerPrefs.SetInt("ArrowSwarm_PendingCloudSync", 1);

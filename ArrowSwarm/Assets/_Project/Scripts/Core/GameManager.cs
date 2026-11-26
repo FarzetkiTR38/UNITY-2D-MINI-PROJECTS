@@ -91,10 +91,13 @@ namespace ArrowSwarm.Core
             // Initialize global managers
             var inputMgr = InputManager.Instance;
             var hapticMgr = HapticManager.Instance;
-            var analytics = GameAnalytics.Instance;
-            var review = ReviewPrompter.Instance;
-            var achievements = AchievementManager.Instance;
-            var store = StoreManager.Instance;
+            if (!MapSceneController.IsTestSession)
+            {
+                _ = GameAnalytics.Instance;
+                _ = ReviewPrompter.Instance;
+                _ = AchievementManager.Instance;
+                _ = StoreManager.Instance;
+            }
             var touchEffectMgr = ArrowSwarm.Effects.TouchEffectManager.Instance;
             var audioMgr = ArrowSwarm.Audio.AudioManager.Instance;
             var locMgr = ArrowSwarm.Localization.LocalizationManager.Instance;
@@ -203,6 +206,7 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void StartGame()
         {
+            if (TryRestartMapTest()) return;
             if (SceneTransitionManager.Instance != null)
             {
                 SceneTransitionManager.Instance.LoadScene("GameScene");
@@ -218,6 +222,7 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void GoToMainMenu()
         {
+            if (TryRestartMapTest()) return;
             Time.timeScale = 1f;
             SetState(GameState.Menu);
             if (SceneTransitionManager.Instance != null)
@@ -235,6 +240,7 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void RestartLevel()
         {
+            if (TryRestartMapTest()) return;
             Time.timeScale = 1f;
             SetState(GameState.Loading);
             if (SceneTransitionManager.Instance != null)
@@ -245,6 +251,14 @@ namespace ArrowSwarm.Core
             {
                 SceneManager.LoadScene("GameScene");
             }
+        }
+
+        private static bool TryRestartMapTest()
+        {
+            var test = MapSceneController.ActiveTest;
+            if (test == null) return false;
+            test.RestartCurrentLevel();
+            return true;
         }
 
         /// <summary>

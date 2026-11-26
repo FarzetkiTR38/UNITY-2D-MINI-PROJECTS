@@ -86,10 +86,13 @@ namespace ArrowSwarm.Tutorial
 
         private void OnContinueClicked()
         {
-            Debug.Log("[ArrowSwarm] TutorialOverlayUI: Continue Button Clicked! Returning to MainMenuScene...");
             if (TutorialManager.Instance != null)
             {
                 TutorialManager.Instance.CompleteAndReturnToMenu();
+            }
+            else if (MapSceneController.ActiveTest is MapSceneController test)
+            {
+                test.RestartCurrentLevel();
             }
             else if (SceneTransitionManager.Instance != null)
             {

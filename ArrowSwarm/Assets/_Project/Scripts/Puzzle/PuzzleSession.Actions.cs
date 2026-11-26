@@ -127,11 +127,11 @@ namespace ArrowSwarm.Puzzle
             }
             var solution = PuzzleSolver.Solve(Level, _removed, Orientation, Turns);
             if (!solution.Solvable || solution.Steps.Count == 0) { SetMessage("puzzle_restart_hint"); Notify(); return; }
-            if (!Preview && DataManager.Instance.PlayerData.tipCount <= 0)
+            if (CanUseRewards && DataManager.Instance.PlayerData.tipCount <= 0)
             { HintPromptOpen = true; Notify(); return; }
             int action = solution.Steps[0];
             RememberHintSuggestion(action);
-            if (!Preview) DataManager.Instance.ModifyTipCount(-1);
+            if (CanUseRewards) DataManager.Instance.ModifyTipCount(-1);
             SetMessage(action < 0 ? "puzzle_hint_rotate" : "puzzle_hint_arrow");
             if (action >= 0) _views[action].Highlight(true);
             AudioManager.Instance?.PlaySkillTips(); Notify();

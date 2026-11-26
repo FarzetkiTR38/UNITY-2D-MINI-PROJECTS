@@ -26,6 +26,7 @@ namespace ArrowSwarm.Core
 
         protected override void OnSingletonAwake()
         {
+            if (MapSceneController.IsTestSession) return;
             AdConsent.OnCanCollect += StartCollection;
             if (AdConsent.CanCollect) StartCollection();
             SubscribeDefense();
@@ -42,7 +43,7 @@ namespace ArrowSwarm.Core
 
         private async void StartCollection()
         {
-            if (_collecting || _starting) return;
+            if (_collecting || _starting || MapSceneController.IsTestSession) return;
             _starting = true;
             try
             {

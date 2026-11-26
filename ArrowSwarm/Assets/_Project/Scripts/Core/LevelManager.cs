@@ -68,7 +68,8 @@ namespace ArrowSwarm.Core
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (IsPlayableGameScene(scene.name))
+            if (IsPlayableGameScene(scene.name) &&
+                (mode == LoadSceneMode.Single || !MapSceneController.IsTestSession))
             {
                 TriggerDeferredLoad();
             }
@@ -102,10 +103,15 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void LoadLevel()
         {
+            if (MapSceneController.ActiveTest is MapSceneController test)
+            {
+                test.RestartCurrentLevel();
+                return;
+            }
+
             var mapCtrl = UnityEngine.Object.FindFirstObjectByType<MapSceneController>();
             if (mapCtrl != null)
             {
-                if (mapCtrl.PreviewMode != ArrowSwarm.Modes.GameModeId.Defense) { mapCtrl.StartPuzzlePreview(); return; }
                 LoadLevel(mapCtrl.DefaultLevel);
                 return;
             }
@@ -127,6 +133,7 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void LoadLevel(int level)
         {
+            if (MapSceneController.ActiveTest != null) Time.timeScale = 1f;
             _isLevelLoaded = true;
             CleanupLevel();
             
@@ -169,17 +176,12 @@ namespace ArrowSwarm.Core
             var tutorial = UnityEngine.Object.FindFirstObjectByType<Tutorial.TutorialManager>(FindObjectsInactive.Include);
             if (tutorial != null)
             {
-                var mapCtrl = UnityEngine.Object.FindFirstObjectByType<MapSceneController>();
-                bool isMapTestTutorial = mapCtrl != null && mapCtrl.EnableTutorialTest;
-                bool isTutorial = isMapTestTutorial || (level <= 1 && (DataManager.Instance == null || !DataManager.Instance.IsTutorialCompleted));
-
-                if (isTutorial)
+                if (Tutorial.TutorialManager.ShouldRunForLevel(level))
                 {
                     if (!tutorial.gameObject.activeSelf)
                     {
                         tutorial.gameObject.SetActive(true);
                     }
-                    tutorial.StartTutorial();
                 }
                 else
                 {
@@ -201,6 +203,12 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void NextLevel()
         {
+            var test = MapSceneController.ActiveTest;
+            if (test != null)
+            {
+                test.NextMapLevel();
+                return;
+            }
             CleanupLevel();
 
             int nextLevel = DataManager.Instance?.PlayerData?.highestLevel ?? 1;
@@ -214,7 +222,7 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void RetryLevel()
         {
-            CleanupLevel();
+            if (MapSceneController.ActiveTest == null) CleanupLevel();
             GameManager.Instance.RestartLevel();
         }
 

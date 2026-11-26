@@ -20,6 +20,7 @@ namespace ArrowSwarm.Camera
 
         private void OnEnable()
         {
+            if (!RegisterActiveCamera()) return;
             // Lives are usually set up before this camera subscribes; start from the current value.
             _lastShakeLives = GameManager.HasInstance ? GameManager.Instance.CurrentLives : -1;
             GameManager.OnLivesChanged += HandleShakeLivesChanged;
@@ -31,6 +32,7 @@ namespace ArrowSwarm.Camera
             GameManager.OnLivesChanged -= HandleShakeLivesChanged;
             ArrowSwarm.Arrow.Arrow.OnArrowFiredEvent -= HandleShakeArrowFired;
             ClearShake();
+            UnregisterActiveCamera();
         }
 
         /// <summary>Starts (or strengthens) a shake with the given peak offset and length.</summary>

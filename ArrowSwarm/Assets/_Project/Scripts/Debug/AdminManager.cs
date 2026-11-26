@@ -128,6 +128,12 @@ namespace ArrowSwarm.Debug
         {
             ApplyAllEdits();
 
+            if (MapSceneController.ActiveTest is MapSceneController test)
+            {
+                test.LoadLevel(_targetLevel);
+                return;
+            }
+
             if (Application.isPlaying)
             {
                 if (LevelManager.Instance != null) LevelManager.Instance.LoadLevel(_targetLevel);
@@ -148,6 +154,12 @@ namespace ArrowSwarm.Debug
         public void SaveAndStartMainMenu()
         {
             ApplyAllEdits();
+
+            if (MapSceneController.ActiveTest is MapSceneController test)
+            {
+                test.RestartCurrentLevel();
+                return;
+            }
 
             if (Application.isPlaying)
             {

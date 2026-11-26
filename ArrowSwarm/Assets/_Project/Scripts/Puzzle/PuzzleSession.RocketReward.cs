@@ -15,7 +15,7 @@ namespace ArrowSwarm.Puzzle
 
         private void OpenRocketPrompt()
         {
-            if (!Idle || Preview || RocketCharges > 0) return;
+            if (!Idle || !CanUseRewards || RocketCharges > 0) return;
             RocketArmed = false; RocketPromptOpen = true; Notify();
         }
 
@@ -35,7 +35,7 @@ namespace ArrowSwarm.Puzzle
         /// <summary>Requests one charge only after explicit Watch Ad input; failure remains retryable.</summary>
         public void WatchRocketAd()
         {
-            if (!RocketPromptOpen || RocketAdPending || Preview || Active != this || Won || Lost) return;
+            if (!RocketPromptOpen || RocketAdPending || !CanUseRewards || Active != this || Won || Lost) return;
             int version = _version, request = ++_rocketRewardRequest;
             RocketAdPending = true; Notify();
             AdManager.Instance.ShowRewardedAd(success => CompleteRocketReward(version, request, success));
@@ -44,7 +44,7 @@ namespace ArrowSwarm.Puzzle
         private void CompleteRocketReward(int version, int request, bool success)
         {
             if (this == null || Active != this || version != _version || request != _rocketRewardRequest ||
-                !RocketAdPending || !RocketPromptOpen || Won || Lost || Preview) return;
+                !RocketAdPending || !RocketPromptOpen || Won || Lost || !CanUseRewards) return;
             RocketAdPending = false; _rocketRewardRequest++;
             if (success)
             {

@@ -201,7 +201,7 @@ namespace ArrowSwarm.UI
 
             UpdateSkillBadges();
 
-            bool isTutorial = (levelParams.Level <= 1 && (DataManager.Instance == null || !DataManager.Instance.IsTutorialCompleted))
+            bool isTutorial = ArrowSwarm.Tutorial.TutorialManager.ShouldRunForLevel(levelParams.Level)
                            || (ArrowSwarm.Tutorial.TutorialManager.Instance != null && ArrowSwarm.Tutorial.TutorialManager.Instance.IsTutorialActive);
 
             // In tutorial mode, hide both top and bottom bars for cinematic immersion
@@ -352,7 +352,7 @@ namespace ArrowSwarm.UI
 
         private void HandleStateChanged(GameState state)
         {
-            bool isTutorial = (LevelManager.Instance != null && LevelManager.Instance.CurrentParams.Level <= 1 && (DataManager.Instance == null || !DataManager.Instance.IsTutorialCompleted))
+            bool isTutorial = (LevelManager.Instance != null && ArrowSwarm.Tutorial.TutorialManager.ShouldRunForLevel(LevelManager.Instance.CurrentParams.Level))
                            || (ArrowSwarm.Tutorial.TutorialManager.Instance != null && ArrowSwarm.Tutorial.TutorialManager.Instance.IsTutorialActive);
 
             if (isTutorial)

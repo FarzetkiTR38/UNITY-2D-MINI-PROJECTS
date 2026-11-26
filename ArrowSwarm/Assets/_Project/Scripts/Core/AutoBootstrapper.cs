@@ -11,6 +11,9 @@ namespace ArrowSwarm.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EnsureCoreManagers()
         {
+            // MapTest has its own managers. The editor records this before the scene is active.
+            if (MapSceneController.IsTestSession) return;
+
             // Try to find if GameManager already exists (meaning CoreManagers is loaded)
             if (Object.FindFirstObjectByType<GameManager>() != null)
             {

@@ -45,6 +45,7 @@ namespace ArrowSwarm.Ads
 
         private void Start()
         {
+            if (ArrowSwarm.Core.MapSceneController.IsTestSession) return;
             AdUnityThread.Initialize();
             // EEA/UK consent first (UMP); the SDK starts only once requesting ads is allowed.
             AdConsent.Gather(this, InitializeSdk);

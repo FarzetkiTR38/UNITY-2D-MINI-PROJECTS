@@ -2,6 +2,7 @@ namespace ArrowSwarm.Localization
 {
     using System;
     using System.Collections.Generic;
+    using ArrowSwarm.Core;
     using ArrowSwarm.Utils;
     using UnityEngine;
 
@@ -66,20 +67,21 @@ namespace ArrowSwarm.Localization
 
             _currentLanguage = langCode;
 
-            if (saveToPrefs)
+            bool persist = saveToPrefs && MapSceneController.ActiveTest == null;
+            if (persist)
             {
                 PlayerPrefs.SetString(PrefsLanguageKey, _currentLanguage);
                 PlayerPrefs.Save();
+            }
 
-                if (ArrowSwarm.Data.DataManager.HasInstance)
-                {
-                    ArrowSwarm.Data.DataManager.Instance.SetLanguage(_currentLanguage);
-                }
+            if (saveToPrefs && ArrowSwarm.Data.DataManager.HasInstance)
+            {
+                ArrowSwarm.Data.DataManager.Instance.SetLanguage(_currentLanguage);
             }
 
             ParseJsonStrings(asset != null ? asset.text : string.Empty);
             OnLanguageChanged?.Invoke();
-            Debug.Log($"[ArrowSwarm] Language set to: {_currentLanguage} (Saved: {saveToPrefs}, {_localizedStrings.Count} keys loaded)");
+            Debug.Log($"[ArrowSwarm] Language set to: {_currentLanguage} (Saved: {persist}, {_localizedStrings.Count} keys loaded)");
         }
 
         /// <summary>Cycles to the next available language.</summary>

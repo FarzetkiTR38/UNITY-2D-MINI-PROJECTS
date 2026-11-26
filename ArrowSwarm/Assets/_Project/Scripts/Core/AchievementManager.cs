@@ -50,11 +50,15 @@ namespace ArrowSwarm.Core
 
         private static GameConfig Config => GameManager.HasInstance ? GameManager.Instance.Config : null;
 
-        private void HandleCombo(Vector3 position, int count) => Evaluate(AchievementType.ComboKills, count);
+        private void HandleCombo(Vector3 position, int count)
+        {
+            if (MapSceneController.ActiveTest == null) Evaluate(AchievementType.ComboKills, count);
+        }
         private void HandleLevelLoading(int level) => _defenseLevel = level;
 
         private void HandleDefenseWon()
         {
+            if (MapSceneController.ActiveTest != null) return;
             Evaluate(AchievementType.DefenseLevel, _defenseLevel);
             if (GameManager.HasInstance && Mathf.Clamp(GameManager.Instance.CurrentLives, 0, 3) >= 3)
             {

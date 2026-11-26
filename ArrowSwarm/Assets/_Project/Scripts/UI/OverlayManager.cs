@@ -124,6 +124,14 @@ namespace ArrowSwarm.UI
             {
                 ShowPausePanel();
             }
+            else if (state == GameState.Loading && MapSceneController.ActiveTest != null)
+            {
+                _winPanel?.Hide(instant: true);
+                _losePanel?.Hide(instant: true);
+                _pausePanel?.Hide(instant: true);
+                _tipPopup?.Hide(instant: true);
+                _freezePopup?.Hide(instant: true);
+            }
         }
 
         private void HandleNoTipsAvailable()

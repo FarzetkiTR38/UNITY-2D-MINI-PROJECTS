@@ -1,6 +1,7 @@
 namespace ArrowSwarm.Ads
 {
     using System;
+    using ArrowSwarm.Core;
     using ArrowSwarm.Utils;
     using UnityEngine;
 
@@ -25,6 +26,7 @@ namespace ArrowSwarm.Ads
         {
             get
             {
+                if (MapSceneController.ActiveTest != null) return false;
                 var config = ArrowSwarm.Core.GameManager.HasInstance ? ArrowSwarm.Core.GameManager.Instance.Config : null;
                 return config == null || config.AdsEnabled;
             }
@@ -37,7 +39,7 @@ namespace ArrowSwarm.Ads
 
         private void ResolveService()
         {
-            if (_adService != null) return;
+            if (_adService != null || MapSceneController.IsTestSession) return;
 
             if (_adServiceProvider is IAdService provider)
             {

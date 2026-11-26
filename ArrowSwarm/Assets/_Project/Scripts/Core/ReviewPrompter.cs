@@ -38,7 +38,7 @@ namespace ArrowSwarm.Core
 
         private void HandleLevelWon()
         {
-            if (AlreadyPrompted || _level < MinimumLevel || !GameManager.HasInstance) return;
+            if (MapSceneController.ActiveTest != null || AlreadyPrompted || _level < MinimumLevel || !GameManager.HasInstance) return;
             var game = GameManager.Instance;
             // Same rule as the result panel: stars = remaining lives, capped at three.
             if (Mathf.Clamp(game.CurrentLives, 0, 3) < 3) return;

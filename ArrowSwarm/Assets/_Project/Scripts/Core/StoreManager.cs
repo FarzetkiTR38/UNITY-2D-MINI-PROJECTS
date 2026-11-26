@@ -32,7 +32,7 @@ namespace ArrowSwarm.Core
         /// <summary>Connects to the default store and fetches both products (safe to call again after a failure).</summary>
         public async void Connect()
         {
-            if (_connecting || Ready || Config == null) return;
+            if (_connecting || Ready || MapSceneController.IsTestSession || Config == null) return;
             _connecting = true;
             try
             {

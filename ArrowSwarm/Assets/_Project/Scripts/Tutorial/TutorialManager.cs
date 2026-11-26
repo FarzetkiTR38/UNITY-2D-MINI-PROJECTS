@@ -57,10 +57,7 @@ namespace ArrowSwarm.Tutorial
 
         private void HandleLevelReady(LevelParams levelParams)
         {
-            var mapCtrl = UnityEngine.Object.FindFirstObjectByType<ArrowSwarm.Core.MapSceneController>();
-            bool isMapTestTutorial = mapCtrl != null && mapCtrl.EnableTutorialTest;
-
-            if (isMapTestTutorial || (levelParams.Level <= 1 && (DataManager.Instance == null || !DataManager.Instance.IsTutorialCompleted)))
+            if (ShouldRunForLevel(levelParams.Level))
             {
                 if (!gameObject.activeSelf) gameObject.SetActive(true);
                 StartTutorial();
@@ -71,11 +68,23 @@ namespace ArrowSwarm.Tutorial
             }
         }
 
+        internal static bool ShouldRunForLevel(int level)
+        {
+            var test = MapSceneController.ActiveTest;
+            if (test != null) return test.EnableTutorialTest;
+            return level <= 1 && (DataManager.Instance == null || !DataManager.Instance.IsTutorialCompleted);
+        }
+
         /// <summary>
         /// Starts the interactive tutorial sequence on Level 1.
         /// </summary>
         public void StartTutorial()
         {
+            if (_stepTransitionRoutine != null)
+            {
+                StopCoroutine(_stepTransitionRoutine);
+                _stepTransitionRoutine = null;
+            }
             _isTutorialActive = true;
             _currentStep = 0;
 
@@ -266,12 +275,15 @@ namespace ArrowSwarm.Tutorial
                 "Tüm temel kuralları öğrendin!\nŞimdi büyük maceraya başla.",
                 "You mastered all the basics!\nNow start your grand adventure."
             );
-            string buttonText = GetLocalizedText("ANA MENÜ", "MAIN MENU");
+            bool isMapTest = MapSceneController.ActiveTest != null;
+            string buttonText = isMapTest
+                ? ArrowSwarm.Localization.LocalizationManager.Instance.GetText("pause_retry", "RETRY")
+                : GetLocalizedText("ANA MENÜ", "MAIN MENU");
 
             _overlayUI?.ShowCompletionCard(title, subtitle, buttonText);
 
             // Persist tutorial completion and advance to Level 2
-            if (DataManager.Instance != null)
+            if (!isMapTest && DataManager.Instance != null)
             {
                 DataManager.Instance.SetTutorialCompleted(true);
                 DataManager.Instance.SetLevelStars(1, 3);
@@ -285,6 +297,14 @@ namespace ArrowSwarm.Tutorial
         /// </summary>
         public void SkipTutorial()
         {
+            var test = MapSceneController.ActiveTest;
+            if (test != null)
+            {
+                test.StopTutorialTest();
+                test.RestartCurrentLevel();
+                return;
+            }
+
             if (DataManager.Instance != null)
             {
                 DataManager.Instance.SetTutorialCompleted(true);
@@ -300,6 +320,13 @@ namespace ArrowSwarm.Tutorial
         /// </summary>
         public void CompleteAndReturnToMenu()
         {
+            var test = MapSceneController.ActiveTest;
+            if (test != null)
+            {
+                test.RestartCurrentLevel();
+                return;
+            }
+
             _isTutorialActive = false;
             _handUI?.HideImmediately();
             _overlayUI?.Hide();
@@ -327,6 +354,11 @@ namespace ArrowSwarm.Tutorial
         /// </summary>
         public void EndTutorialSilently()
         {
+            if (_stepTransitionRoutine != null)
+            {
+                StopCoroutine(_stepTransitionRoutine);
+                _stepTransitionRoutine = null;
+            }
             _isTutorialActive = false;
             _handUI?.HideImmediately();
             _overlayUI?.Hide();

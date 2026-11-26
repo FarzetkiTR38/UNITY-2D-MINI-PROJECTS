@@ -25,12 +25,24 @@ namespace ArrowSwarm.Core
             GameManager.OnLevelRevived -= HandleDefenseRevived;
         }
 
-        private void HandleDefenseLoading(int level) => BeginLevel("defense", level);
-        private void HandleDefenseWon() => EndLevel("level_complete", GameManager.HasInstance ? GameManager.Instance.CurrentLives : 0);
-        private void HandleDefenseLost() => EndLevel("level_fail", 0);
+        private void HandleDefenseLoading(int level)
+        {
+            if (MapSceneController.ActiveTest == null) BeginLevel("defense", level);
+        }
+
+        private void HandleDefenseWon()
+        {
+            if (MapSceneController.ActiveTest == null) EndLevel("level_complete", GameManager.HasInstance ? GameManager.Instance.CurrentLives : 0);
+        }
+
+        private void HandleDefenseLost()
+        {
+            if (MapSceneController.ActiveTest == null) EndLevel("level_fail", 0);
+        }
 
         private void HandleDefenseRevived()
         {
+            if (MapSceneController.ActiveTest != null) return;
             // A revive continues the same attempt after a fail event.
             Send("revive_used", null);
             _open = true;

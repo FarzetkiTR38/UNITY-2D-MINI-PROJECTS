@@ -21,7 +21,7 @@ namespace ArrowSwarm.Camera
             {
                 if (_instance == null)
                 {
-                    _instance = FindFirstObjectByType<CameraController>(FindObjectsInactive.Include);
+                    _instance = FindFirstObjectByType<CameraController>();
                 }
                 return _instance;
             }
@@ -87,20 +87,21 @@ namespace ArrowSwarm.Camera
         /// <summary>Fired when zoom level changes (normalized 0-1).</summary>
         public static event Action<float> OnZoomChanged;
 
-        private void Awake()
+        private bool RegisterActiveCamera()
         {
             if (_instance != null && _instance != this)
             {
                 Destroy(gameObject);
-                return;
+                return false;
             }
 
             _instance = this;
             _camera = GetComponent<UnityEngine.Camera>() ?? UnityEngine.Camera.main;
             AutoFindHudPanels();
+            return true;
         }
 
-        private void OnDestroy()
+        private void UnregisterActiveCamera()
         {
             if (_instance == this)
             {

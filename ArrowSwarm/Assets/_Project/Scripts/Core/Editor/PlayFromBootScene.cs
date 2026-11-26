@@ -35,15 +35,19 @@ namespace ArrowSwarm.Core.Editor
 
         private static void HandlePlayModeChanged(PlayModeStateChange change)
         {
+            if (change == PlayModeStateChange.EnteredEditMode) MapSceneController.SetEditorTestLaunch(false);
             if (change != PlayModeStateChange.ExitingEditMode) return;
-            EditorSceneManager.playModeStartScene = ShouldRedirect(SceneManager.GetActiveScene())
+            var active = SceneManager.GetActiveScene();
+            MapSceneController.SetEditorTestLaunch(MapSceneController.IsTestScene(active));
+            EditorSceneManager.playModeStartScene = ShouldRedirect(active)
                 ? AssetDatabase.LoadAssetAtPath<SceneAsset>(BootScenePath) : null;
         }
 
         /// <summary>Redirects only scenes listed in the build settings, so standalone test scenes keep working.</summary>
         public static bool ShouldRedirect(Scene active)
         {
-            if (!Enabled || !active.IsValid() || active.path == BootScenePath) return false;
+            if (!Enabled || !active.IsValid() || active.path == BootScenePath ||
+                MapSceneController.IsTestScene(active)) return false;
             foreach (var scene in EditorBuildSettings.scenes)
                 if (scene.enabled && scene.path == active.path) return true;
             return false;

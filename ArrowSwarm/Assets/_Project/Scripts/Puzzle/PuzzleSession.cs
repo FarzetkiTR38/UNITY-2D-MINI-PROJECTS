@@ -34,6 +34,8 @@ namespace ArrowSwarm.Puzzle
         public bool Lost { get; private set; }
         public bool Paused { get; private set; }
         public bool Preview { get; private set; }
+        /// <summary>Whether this board is hosted by the standalone practice scene.</summary>
+        public bool Practice { get; private set; }
         public bool Ready => Level != null && Lives > 0 && !_busy && !Won && !Lost && !Paused && !HintPromptOpen && !RocketPromptOpen &&
             (_mode == GameModeId.Shapes || !HasActiveShots);
         /// <summary>Whether normal arrows are still escaping or returning from a collision.</summary>
@@ -45,16 +47,24 @@ namespace ArrowSwarm.Puzzle
         public string Message => ArrowSwarm.Localization.LocalizationManager.Instance.GetText(_messageKey, _messageFallback);
         public int AttemptVersion => _version;
         public bool HintPromptOpen { get; private set; }
-        public bool CanContinue => Lost && !_continued && !Preview;
+        public bool CanContinue => Lost && !_continued && CanUseRewards;
         public PuzzleConfig Config => _config;
         public GameModeId Mode => _mode;
+        /// <summary>Number of levels available for the scene's configured mode.</summary>
+        public int LevelCount => _catalog.Count;
+        internal PuzzleCatalog Catalog => _catalog;
+        /// <summary>Whether gameplay reward prompts are available for this attempt.</summary>
+        public bool CanUseRewards => !Preview || Practice;
 
         private void Awake() { Active = this; }
         private void Start()
         {
             if (LevelManager.HasInstance) LevelManager.Instance.CleanupLevel();
-            Preview = PuzzleLaunch.Preview && PuzzleLaunch.PreviewMode == _mode;
-            LevelNumber = Preview ? PuzzleLaunch.PreviewLevel : DataManager.Instance.GetCurrentLevel(_mode);
+            var practice = MapSceneController.ActiveTest;
+            Practice = practice != null && practice.IsHostedPuzzle(this);
+            Preview = Practice || (PuzzleLaunch.Preview && PuzzleLaunch.PreviewMode == _mode);
+            LevelNumber = Practice ? practice.GetHostedPuzzleStartLevel(_catalog.Count) :
+                (Preview ? PuzzleLaunch.PreviewLevel : DataManager.Instance.GetCurrentLevel(_mode));
             _pool = new ObjectPool<PuzzleArrowView>(_arrowPrefab, _arrowRoot, _config.PoolSize);
             LoadLevel(LevelNumber);
         }
@@ -97,6 +107,12 @@ namespace ArrowSwarm.Puzzle
         /// <summary>Returns to menu, cancelling all outstanding callbacks and preview state.</summary>
         public void Menu()
         {
+            if (Practice)
+            {
+                if (Paused) Pause(false);
+                else Retry();
+                return;
+            }
             ResetHintSuggestion();
             StopAllCoroutines(); _activeShots = 0; _busy = true;
             if (_inFlight != null) Array.Clear(_inFlight, 0, _inFlight.Length);
@@ -117,6 +133,7 @@ namespace ArrowSwarm.Puzzle
 
         private void Advance()
         {
+            if (LastLevel && Practice) { Retry(); return; }
             if (LastLevel) { ArrowSwarm.UI.MainMenuUI.OpenLevelsOnLoad = true; Menu(); return; }
             if (!Preview) DataManager.Instance.SetCurrentLevel(_mode, LevelNumber + 1);
             LoadLevel(LevelNumber + 1);
