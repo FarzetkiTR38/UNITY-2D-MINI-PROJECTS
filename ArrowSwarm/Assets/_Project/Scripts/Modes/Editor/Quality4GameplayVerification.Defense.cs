@@ -51,7 +51,9 @@ namespace ArrowSwarm.Modes.Editor
                 mob.GetComponent<MobMovement>().SetFrozen(true); target = mob;
             }
             Require(target != null && GameManager.Instance.CurrentLives == 3, label + ": real living mob and three lives");
-            int lost = 0, won = 0, completed = 0, mobExits = 0;
+            var arrows = new List<Arrow>(ArrowSpawner.Instance.ActiveArrows);
+            var completed = new HashSet<Arrow>();
+            int lost = 0, won = 0, mobExits = 0;
             Arrow last = null; bool lossHadFlight = false; int lossLives = -1; GameState lossState = GameState.Loading;
             Action onLost = () =>
             {
@@ -59,7 +61,11 @@ namespace ArrowSwarm.Modes.Editor
                 lossHadFlight = last != null && last.GetComponent<ArrowMovement>().IsMoving;
             };
             Action onWon = () => won++;
-            Action<Arrow> onCompleted = arrow => completed++;
+            Action<Arrow> onCompleted = arrow =>
+            {
+                // The runtime rainbow twin also emits a completion. Wait for the board arrows by identity.
+                if (arrows.Contains(arrow)) completed.Add(arrow);
+            };
             Action onMobExit = () => mobExits++;
             GameManager.OnLevelLost += onLost; GameManager.OnLevelWon += onWon;
             Arrow.OnArrowCompleted += onCompleted; GameManager.OnMobReachedFinish += onMobExit;
@@ -83,9 +89,8 @@ namespace ArrowSwarm.Modes.Editor
                 }
                 int highest = DataManager.Instance.PlayerData.highestLevel;
                 int stars = DataManager.Instance.GetLevelStars(101);
-                var arrows = new List<Arrow>(ArrowSpawner.Instance.ActiveArrows);
                 last = FireLegalBoard(arrows);
-                Require(last != null && last.GetComponent<ArrowMovement>().IsMoving && completed == 0 &&
+                Require(last != null && last.GetComponent<ArrowMovement>().IsMoving && completed.Count == 0 &&
                     ArrowSpawner.Instance.RemainingArrows == 0, "All real pooled arrows launched; final arrow is outstanding before any completion");
                 if (forceLoss)
                 {
@@ -102,7 +107,7 @@ namespace ArrowSwarm.Modes.Editor
                     yield return (Func<bool>)(() => losePanel.gameObject.activeInHierarchy && loseGroup.alpha > .999f && loseGroup.interactable);
                     Require(true, "Actual loss callback completes the authored Game Over entrance animation");
                 }
-                yield return (Func<bool>)(() => completed == arrows.Count);
+                yield return (Func<bool>)(() => completed.Count == arrows.Count);
                 yield return NextFrames(2);
                 if (forceLoss)
                 {
@@ -127,7 +132,7 @@ namespace ArrowSwarm.Modes.Editor
                     Check(GameManager.Instance.CurrentState == GameState.Win && won == 1 && lost == 0,
                         "Repeated public completion callbacks preserve an actual Win without publishing or rewarding it again");
                 }
-                Results.Add("OBSERVED: " + label + "; completed=" + completed + "; exits=" + mobExits +
+                Results.Add("OBSERVED: " + label + "; completed=" + completed.Count + "; exits=" + mobExits +
                     "; losses=" + lost + "; wins=" + won + "; terminal=" + GameManager.Instance.CurrentState);
             }
             finally
