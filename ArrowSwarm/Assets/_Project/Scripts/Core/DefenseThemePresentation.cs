@@ -9,7 +9,7 @@ namespace ArrowSwarm.Core
 
     /// <summary>Streams the selected Defense appearance onto authored scene bindings.</summary>
     [DisallowMultipleComponent]
-    public sealed class DefenseThemePresentation : MonoBehaviour
+    public sealed partial class DefenseThemePresentation : MonoBehaviour
     {
         [SerializeField] private DefenseThemeCatalog _catalog;
         [SerializeField] private UnityEngine.Camera _camera;
@@ -103,7 +103,7 @@ namespace ArrowSwarm.Core
 
         private void ApplyLevel(int level)
         {
-            _theme = _catalog != null ? _catalog.Resolve(level) : null;
+            _theme = ResolveTheme(level);
             if (_theme == null) return;
             if (_camera != null) _camera.backgroundColor = _theme.Ground;
             if (_backdrop != null)

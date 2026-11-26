@@ -14,6 +14,9 @@ namespace ArrowSwarm.Core
         /// <summary>Number of authored themes in rotation order.</summary>
         public int Count => _themes.Length;
 
+        /// <summary>Returns the theme at the given catalog index, or null when it is outside the catalog.</summary>
+        public DefenseTheme GetTheme(int index) => index >= 0 && index < Count ? _themes[index] : null;
+
         /// <summary>Returns the appearance for a one-based level, wrapping after the last batch.</summary>
         public DefenseTheme Resolve(int level)
         {
