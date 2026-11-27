@@ -131,8 +131,8 @@ namespace ArrowSwarm.Modes.Editor
             Palette(theme, "_gridTop", source["grid"][0]);
             Palette(theme, "_gridBottom", source["grid"][1]);
             Palette(theme, "_rim", source["rim"]);
-            Palette(theme, "_ink", source["ink"]);
-            Palette(theme, "_hpColor", source["health"]);
+            Palette(theme, "_ink", source["ink"], BrightenHudText);
+            Palette(theme, "_hpColor", source["health"], SoftenHighHealth);
         }
 
         private static SpriteRenderer EnsureBackdrop(GameCamera camera)
@@ -168,11 +168,23 @@ namespace ArrowSwarm.Modes.Editor
         private static void Number(SerializedProperty theme, string field, JToken value) =>
             theme.FindPropertyRelative(field).floatValue = (float)value;
 
-        private static void Palette(SerializedProperty theme, string field, JToken value)
+        private static void Palette(SerializedProperty theme, string field, JToken value, Func<Color, Color> adjust = null)
         {
             if (!ColorUtility.TryParseHtmlString((string)value, out var color))
                 throw new InvalidDataException($"Invalid source color '{value}' for {field}.");
-            theme.FindPropertyRelative(field).colorValue = color;
+            theme.FindPropertyRelative(field).colorValue = adjust != null ? adjust(color) : color;
+        }
+
+        private static Color BrightenHudText(Color ink)
+        {
+            Color.RGBToHSV(ink, out float hue, out float saturation, out float value);
+            return Color.HSVToRGB(hue, saturation, Mathf.Min(value + 0.14f, 0.65f));
+        }
+
+        private static Color SoftenHighHealth(Color health)
+        {
+            Color.RGBToHSV(health, out float hue, out float saturation, out _);
+            return Color.HSVToRGB(hue, Mathf.Clamp(saturation * 0.55f, 0.14f, 0.28f), 0.98f);
         }
     }
 }

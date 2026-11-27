@@ -96,7 +96,7 @@ namespace ArrowSwarm.Core
         public Color Rim => _rim;
         /// <summary>Foreground for the live HUD captions.</summary>
         public Color Ink => _ink;
-        /// <summary>Constant color for the live enemy health indicator.</summary>
+        /// <summary>Theme color of the enemy health indicator above half health.</summary>
         public Color HpColor => _hpColor;
 
         /// <summary>Converts a logical art box size to a uniform SpriteRenderer scale.</summary>

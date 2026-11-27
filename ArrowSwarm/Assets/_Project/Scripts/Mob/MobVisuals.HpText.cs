@@ -24,18 +24,20 @@ namespace ArrowSwarm.Mob
             return gradient;
         }
 
-        /// <summary>Tints the HP number by remaining health ratio (0 = red, 1 = yellow).</summary>
+        /// <summary>Uses the classic health palette with explicit warning bands on themed boards.</summary>
         private void ApplyHpColor(int currentHP)
         {
-            if (_hpText == null) return;
-            if (_theme != null)
+            if (_hpText == null || _hpColorByRatio == null) return;
+            int max = _health != null && _health.MaxHP > 0 ? _health.MaxHP : Mathf.Max(1, currentHP);
+            float ratio = Mathf.Clamp01((float)currentHP / max);
+            if (_theme != null && ratio > 0.5f)
             {
                 _hpText.color = _theme.HpColor;
                 return;
             }
-            if (_hpColorByRatio == null) return;
-            int max = _health != null && _health.MaxHP > 0 ? _health.MaxHP : Mathf.Max(1, currentHP);
-            _hpText.color = _hpColorByRatio.Evaluate(Mathf.Clamp01((float)currentHP / max));
+
+            float palettePosition = _theme == null ? ratio : ratio < 0.25f ? 0f : 0.5f;
+            _hpText.color = _hpColorByRatio.Evaluate(palettePosition);
         }
 
         private void PunchHpText()

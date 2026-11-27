@@ -24,7 +24,6 @@ namespace ArrowSwarm.Core
         private static readonly int PauseArtwork = Shader.PropertyToID("_PauseArtwork");
         private static readonly int DarkFill = Shader.PropertyToID("_DarkFill");
         private static DefenseThemePresentation _active;
-
         private DefenseTheme _theme;
         private Material _frameMaterial;
         private Material _pauseMaterial;
@@ -44,14 +43,13 @@ namespace ArrowSwarm.Core
         /// <summary>Inspector-authored level rotation used by this scene.</summary>
         public DefenseThemeCatalog Catalog => _catalog;
 
-        /// <summary>Uses one scene-scoped light HP outline for contrast on every themed track.</summary>
+        /// <summary>Reuses the classic dark HP outline at a thinner width on themed tracks.</summary>
         public static Material GetHealthMaterial(Material original)
         {
             if (_active == null || original == null) return original;
             if (_active._hpMaterial == null)
             {
                 _active._hpMaterial = new Material(original) { name = "Defense HP Outline" };
-                _active._hpMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(1f, 0.94f, 0.86f));
                 _active._hpMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.18f);
                 _active._hpMaterial.DisableKeyword("UNDERLAY_ON");
             }
@@ -90,7 +88,6 @@ namespace ArrowSwarm.Core
                 _backdrop.enabled = false;
                 _backdrop.sprite = null;
             }
-
             for (int i = 0; i < _hudFrames.Length; i++)
                 if (_hudFrames[i] != null) RestoreFrame(_hudFrames[i], _originalFrameMaterials[i]);
             if (_pauseFace != null) RestoreFrame(_pauseFace, _originalPauseMaterial);
@@ -164,7 +161,6 @@ namespace ArrowSwarm.Core
                     if (frame != null) frame.material = _frameMaterial;
                 if (_pauseFace != null) _pauseFace.material = _pauseMaterial;
             }
-
             Color ink = _theme.Ink;
             foreach (TMP_Text label in _hudLabels)
             {
@@ -173,7 +169,6 @@ namespace ArrowSwarm.Core
                 label.color = ink;
             }
         }
-
         private Material MakeMaterial(string name, bool pause)
         {
             var material = new Material(_hudPaletteShader) { name = name };
