@@ -66,14 +66,14 @@ namespace ArrowSwarm.Core
             for (int i = 0; i < _hudLabels.Length; i++)
                 if (_hudLabels[i] != null) _originalLabelColors[i] = _hudLabels[i].color;
             if (_pauseFace != null) _originalPauseMaterial = _pauseFace.material;
-            Arrow.ArrowCombo.OnProjectileHit += OnGroveHit;
+            Arrow.ArrowCombo.OnProjectileHit += OnLandscapeHit;
             LevelManager.OnLevelLoading += ApplyLevel;
             ThemeManager.OnThemeChanged += OnGlobalThemeChanged;
         }
 
         private void OnDisable()
         {
-            Arrow.ArrowCombo.OnProjectileHit -= OnGroveHit;
+            Arrow.ArrowCombo.OnProjectileHit -= OnLandscapeHit;
             ResetSpores();
             LevelManager.OnLevelLoading -= ApplyLevel;
             ThemeManager.OnThemeChanged -= OnGlobalThemeChanged;
@@ -101,6 +101,7 @@ namespace ArrowSwarm.Core
 
         private void OnDestroy()
         {
+            SelectHitDesign(null);
             ReleaseSporeArt();
             if (_frameMaterial != null) Destroy(_frameMaterial);
             if (_pauseMaterial != null) Destroy(_pauseMaterial);
@@ -111,6 +112,7 @@ namespace ArrowSwarm.Core
         {
             ResetSpores();
             var nextTheme = ResolveTheme(level);
+            SelectHitDesign(nextTheme?.Id);
             bool paletteChanged = (_theme == null) != (nextTheme == null);
             if (nextTheme == null) ClearTheme();
             else _theme = nextTheme;

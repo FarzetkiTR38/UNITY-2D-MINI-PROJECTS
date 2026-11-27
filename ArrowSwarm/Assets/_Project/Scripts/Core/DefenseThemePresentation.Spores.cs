@@ -22,16 +22,16 @@ namespace ArrowSwarm.Core
         private int _activeSpores, _sporeCursor;
         private float _nextBurst;
 
-        private void OnGroveHit()
+        private void OnLandscapeHit()
         {
-            if (_theme?.Id != "grove" || Time.time < _nextBurst ||
+            if ((_hitLook == null && _theme?.Id != "grove") || Time.time < _nextBurst ||
                 _backdrop == null || _camera == null || DataManager.Instance?.PlayerData?.vfxEnabled == false) return;
             if (_groveRoad == null) _groveRoad = FindFirstObjectByType<MapContainerVisualizer>()?.DefenseRoadEdge;
             if (_groveHud == null) _groveHud = FindFirstObjectByType<GameHUD>();
             if (_groveRoad == null || _groveHud?.BottomPanelRect == null) return;
             if (_spores == null) CreateSporePool();
             _nextBurst = Time.time + 0.23f;
-            for (int i = 0; i < BurstSize; i++)
+            for (int i = 0; i < (_hitLook?.Count ?? BurstSize); i++)
             {
                 ref Spore p = ref _spores[_sporeCursor];
                 if (p.Life <= 0) _activeSpores++;
@@ -41,6 +41,12 @@ namespace ArrowSwarm.Core
                 p.Drift = 25f + (i * 29 % 130);
                 p.Rise = 21f + (i * 7 % 34);
                 p.Spread = (i * 17 % 55) - 27f;
+                if (_hitLook != null) SetThemedMote(ref p, i);
+                else
+                {
+                    p.Renderer.sprite = _sporeSprite;
+                    p.Renderer.transform.rotation = Quaternion.identity;
+                }
                 _sporeCursor = (_sporeCursor + 1) % _spores.Length;
             }
         }
@@ -59,7 +65,7 @@ namespace ArrowSwarm.Core
             float floor = RectTransformUtility.WorldToScreenPoint(hudCamera, _hudCorners[1]).y;
             float ceiling = _camera.WorldToScreenPoint(_groveRoad.bounds.min).y;
             var terrain = _backdrop.bounds;
-            Vector3 origin = _camera.WorldToScreenPoint(terrain.min + Vector3.Scale(terrain.size, new Vector3(.13f,.18f,0)));
+            Vector3 origin = _camera.WorldToScreenPoint(terrain.min + Vector3.Scale(terrain.size, new Vector3(_hitLook?.Anchor ?? .13f,.18f,0)));
             float scale = _camera.pixelWidth / 1080f;
             float worldPerPixel = 2f * _camera.orthographicSize / _camera.pixelHeight;
             for (int i = 0; i < _spores.Length; i++)
@@ -68,9 +74,14 @@ namespace ArrowSwarm.Core
                 if (p.Life <= 0f) continue;
                 float t = (Time.time - p.Birth) / p.Life;
                 float pad = (6f + p.Size * .5f) * scale;
-                p.Renderer.enabled = t >= 0f && t < 1f && ceiling - floor > 2f * pad;
+                p.Renderer.enabled = t >= 0f && t < 1f && (_hitLook != null || ceiling - floor > 2f * pad);
                 if (t >= 1f) { p.Life = 0f; _activeSpores--; }
                 if (!p.Renderer.enabled) continue;
+                if (_hitLook != null)
+                {
+                    DrawThemedMote(ref p, t, origin, floor, ceiling, scale, worldPerPixel);
+                    continue;
+                }
                 float progress = 1f - (1f-t)*(1f-t);
                 float x = Mathf.Clamp(origin.x + (p.Spread + p.Drift * progress) * scale, pad, _camera.pixelWidth-pad);
                 float startY = Mathf.Clamp(origin.y + p.Spread * .22f * scale, floor+pad, ceiling-pad);
@@ -100,7 +111,7 @@ namespace ArrowSwarm.Core
             _spores = new Spore[BurstSize*2];
             for (int i=0; i<_spores.Length; i++)
             {
-                var renderer = new GameObject("Grove golden spore").AddComponent<SpriteRenderer>();
+                var renderer = new GameObject("Defense landscape mote").AddComponent<SpriteRenderer>();
                 renderer.transform.SetParent(transform,false);
                 renderer.sprite = _sporeSprite;
                 renderer.sortingLayerID = _backdrop.sortingLayerID;
