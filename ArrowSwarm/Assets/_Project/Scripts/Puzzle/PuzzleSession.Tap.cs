@@ -21,44 +21,36 @@ namespace ArrowSwarm.Puzzle
         private int FindTouchTarget(Vector2 world, float fingerTolerance)
         {
             const float spacing = 1f;
-            bool useCellOwner = _mode == GameModeId.ColorShift;
-            float radius = useCellOwner ? TapGesture.ArrowTargetRadius(spacing, fingerTolerance) :
-                Mathf.Max(_config.HitRadius, Mathf.Min(_config.HitRadius + fingerTolerance, _config.MaxTouchRadius));
+            if (RocketArmed && _mode == GameModeId.Shapes)
+            {
+                float rocketRadius = Mathf.Max(_config.HitRadius,
+                    Mathf.Min(_config.HitRadius + fingerTolerance, _config.MaxTouchRadius));
+                return FindNearestTouchTarget(world, rocketRadius, useRenderedHead: true);
+            }
 
+            float radius = TapGesture.ArrowTargetRadius(spacing, fingerTolerance);
             int target = -1;
-            if (useCellOwner && _cellOwners.TryGetValue(world.WorldToPoint(spacing, _boardOrigin), out int owner) &&
+            if (_cellOwners.TryGetValue(world.WorldToPoint(spacing, _boardOrigin), out int owner) &&
                 !_removed[owner] && !_inFlight[owner]) target = owner;
             if (target < 0) target = FindNearestTouchTarget(world, radius);
-            if (RocketArmed) return target;
+            if (target < 0 || RocketArmed || _views[target].ContainsCenteredHead(world)) return target;
 
-            // At high zoom the Shapes hit radius can leave a narrow gap between adjacent shafts.
-            float assistReach = useCellOwner ? radius :
-                Mathf.Max(radius, Mathf.Min(_config.MaxTouchRadius, TapGesture.ArrowTargetRadius(spacing, fingerTolerance)));
-            bool needsPair = target < 0;
-            if (needsPair && assistReach > radius) target = FindNearestTouchTarget(world, assistReach);
-            if (target < 0) return -1;
-
-            if (!needsPair && _views[target].ContainsCenteredHead(world)) return target;
             float distance = _views[target].DistanceToPath(world);
-            float neighborRadius = TapGesture.ArrowNeighborRadius(spacing, fingerTolerance, assistReach, distance);
-            if (neighborRadius <= 0f) return needsPair ? -1 : target;
-            bool fireable = PuzzleRules.CanRemove(Level, _removed, target, Orientation);
-            if (fireable && !needsPair) return target;
+            float neighborRadius = TapGesture.ArrowNeighborRadius(spacing, fingerTolerance, radius, distance);
+            if (neighborRadius <= 0f || PuzzleRules.CanRemove(Level, _removed, target, Orientation)) return target;
 
-            int neighbor = FindNearestTouchTarget(world, neighborRadius, fireable: !fireable);
-            if (neighbor < 0) return needsPair ? -1 : target;
-            return fireable ? target : neighbor;
+            int neighbor = FindNearestTouchTarget(world, neighborRadius, fireableOnly: true);
+            return neighbor >= 0 ? neighbor : target;
         }
 
-        private int FindNearestTouchTarget(Vector2 world, float radius, bool? fireable = null)
+        private int FindNearestTouchTarget(Vector2 world, float radius, bool fireableOnly = false, bool useRenderedHead = false)
         {
             int best = -1;
             for (int i = 0; i < _views.Length; i++)
             {
                 if (_removed[i] || _inFlight[i]) continue;
-                float distance = fireable.HasValue ? _views[i].DistanceToPath(world) : _views[i].DistanceTo(world);
-                if (distance >= radius || (fireable.HasValue &&
-                    fireable.Value != PuzzleRules.CanRemove(Level, _removed, i, Orientation))) continue;
+                float distance = useRenderedHead ? _views[i].DistanceTo(world) : _views[i].DistanceToPath(world);
+                if (distance >= radius || (fireableOnly && !PuzzleRules.CanRemove(Level, _removed, i, Orientation))) continue;
                 radius = distance;
                 best = i;
             }

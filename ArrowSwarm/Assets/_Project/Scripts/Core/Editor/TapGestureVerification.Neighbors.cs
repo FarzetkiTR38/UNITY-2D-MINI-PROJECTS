@@ -120,13 +120,10 @@ namespace ArrowSwarm.Core.Editor
             Check(after[pair.Neighbor] && !after[pair.Owner] && session.Remaining == remaining - 1 && session.Lives == lives,
                 mode + " blocked-side edge tap fires its clear neighbor without costing a life");
 
-            if (mode == GameModeId.ColorShift)
-            {
-                session.Retry();
-                yield return NativeTap(pair.Center + (pair.Edge - pair.Center).normalized * .5f);
-                Check(((bool[])removedField.GetValue(session))[pair.Neighbor] && session.Lives == session.Config.Lives,
-                    "ColorShift exact midpoint tap fires the clear neighbor without costing a life");
-            }
+            session.Retry();
+            yield return NativeTap(pair.Center + (pair.Edge - pair.Center).normalized * .5f);
+            Check(((bool[])removedField.GetValue(session))[pair.Neighbor] && session.Lives == session.Config.Lives,
+                mode + " exact midpoint tap fires the clear neighbor without costing a life");
             session.Retry();
             int charges = session.RocketCharges;
             session.ToggleRocket();

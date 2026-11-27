@@ -93,8 +93,7 @@ namespace ArrowSwarm.Puzzle
                 var arrow = Level.Arrows[i];
                 _views[i] = _pool.Get();
                 _views[i].Bind(arrow, i, _boardOrigin, _config);
-                if (_mode == GameModeId.ColorShift)
-                    foreach (var cell in arrow.Points) _cellOwners[cell] = i;
+                foreach (var cell in arrow.Points) _cellOwners[cell] = i;
             }
             _frame.Setup(Level, _config);
             _cameraController.FitToPuzzle(Level.Width,Level.Height);

@@ -45,3 +45,14 @@ Validation initially rejected one early candidate for excess opening choices bef
 - All 57 fresh 1080×1920 PNGs and 7 overview JPEGs decoded successfully. Every HTML gallery link resolves. The existing scene/config/catalog hashes and all Color Shift levels are unchanged; the ten pre-existing modified files remain byte-for-byte identical to the initial snapshots.
 
 Review: [Revision4 gallery](../Captures/Revision4/index.html), [overview](../Captures/Revision4/README.md), [balance](../Captures/Revision4/balance-comparison.txt), [independent policies](../Captures/Revision4/policy-comparison.txt), [visual review](../Captures/Revision4/visual-review.txt), [full playthroughs](../Captures/Revision4/Playthroughs/runtime-verification.txt), [interactions](../Captures/Revision4/interaction-verification.txt), [HUD/localization](../Captures/Revision4/ui-verification.txt).
+
+## Savunma ok görünümü ve silüet revizyonu
+
+- [x] Mevcut 50 bölümü Türkçe, 1080×1920, açık ve koyu temada Unity’den kaydet.
+- [x] Şekiller prefabına Savunma’nın üçgen ucunu ve düz renkli, yuvarlak uçlu çizgi görünümünü uygula. Nesne renkleri korunarak gövde genişliği hücre başına 0,35, uç yüksekliği 0,75 olarak ayarlandı.
+- [x] 50 bölümü kimlikleri ve sıralarıyla yeniden yaz. Uzun grid kenarı 28–32 hücre, ok sayısı 36–46. Uğur böceğinin ayakları ve papağanın kuyruğu dahil tüm silüetler bağlantılı.
+- [x] Normal Şekiller dokunmasına hücre sahipliği, yakın yol ve dar komşu toleransı kurallarını uygula. Roketin hedef seçimi kendi kurallarını kullanmaya devam eder.
+- [x] Çözücü hamleleriyle 50 bölümün tamamını 1080×1920 Türkçe ve 720×1600 İngilizce profillerinde tamamla. Her boyutta 2.006 hamle ve 50 üç-canlı bitiriş kaydedildi. Galeride iki tema ve önce/sonra var.
+- [x] 720×1600’de gerçek Input System ile Şekiller, Savunma ve Renk Değişimi’nde engelli okun gövdesini ve komşu sınırını doğrula. Şekiller ve Renk Değişimi’nde tam orta noktayı ve roket hedefini ayrıca dene. İki bulmaca modunun roket, hareket ve uçuş kontrolleri odaklanmış Game View tekrarında geçti.
+
+İnceleme [Şekiller bölümleri galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FShapesDefenseRevision%2Findex.html). Bir sonraki adım kullanıcı incelemesi. Belirli bir silüet tekrar ele alınırsa galeri bölüm numarasıyla başla, ilgili şekil kaynağını düzenle ve `ShapesCompactAuthoring.Begin` ile çözüm denetimini yenile.
