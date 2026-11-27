@@ -121,7 +121,14 @@ namespace ArrowSwarm.Puzzle
         }
 
         /// <summary>Exact point-to-segment distance used for touch selection.</summary>
-        public float DistanceTo(Vector2 world)
+        public float DistanceTo(Vector2 world) => HasCenteredHead
+            ? Mathf.Min(DistanceToPath(world), HeadDistanceTo(world)) : DistanceToPath(world);
+
+        private bool HasCenteredHead => _usingFilledHead && _config.CenterHeadOnGridPoint;
+
+        internal bool ContainsCenteredHead(Vector2 world) => HasCenteredHead && HeadDistanceTo(world) == 0f;
+
+        internal float DistanceToPath(Vector2 world)
         {
             float result = float.PositiveInfinity;
             for (int i = 1; i < _path.Length; i++)
@@ -130,8 +137,7 @@ namespace ArrowSwarm.Puzzle
                 float t = Mathf.Clamp01(Vector2.Dot(world - a, b - a) / (b - a).sqrMagnitude);
                 result = Mathf.Min(result, Vector2.Distance(world, Vector2.Lerp(a, b, t)));
             }
-            return _usingFilledHead && _config.CenterHeadOnGridPoint
-                ? Mathf.Min(result, HeadDistanceTo(world)) : result;
+            return result;
         }
 
         /// <summary>Highlights a safe hint without changing its configured color.</summary>

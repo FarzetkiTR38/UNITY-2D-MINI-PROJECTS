@@ -3,9 +3,10 @@ namespace ArrowSwarm.Core
     using UnityEngine;
     using ArrowSwarm.Arrow;
     using ArrowSwarm.Grid;
+    using ArrowSwarm.Tutorial;
     using ArrowSwarm.Utils;
 
-    /// <summary>Resolves a tap to an arrow: exact cell first, then the nearest path within finger tolerance.</summary>
+    /// <summary>Resolves Defense taps, preferring a nearby fireable path only when the original hit is ambiguous.</summary>
     public partial class InputManager
     {
         private void ProcessClick(Vector2 screenPosition)
@@ -19,16 +20,7 @@ namespace ArrowSwarm.Core
             var spawner = ArrowSpawner.Instance;
             if (grid != null && spawner != null)
             {
-                // 1. The arrow that owns the touched grid cell always wins, so neighbors are never stolen.
-                var gPoint = grid.WorldToPoint(worldPos);
-                if (gPoint != null)
-                {
-                    var arrow = spawner.GetArrowAt(gPoint.GridPosition);
-                    if (TryFire(arrow)) return;
-                }
-
-                // 2. Empty cell: accept the closest arrow path within a small, cell-capped finger tolerance.
-                if (TryFire(FindNearestArrow(worldPos, grid, spawner))) return;
+                if (TryFire(FindTouchTarget(worldPos, grid, spawner))) return;
             }
 
             // 3. Physics fallback for off-grid colliders.
@@ -46,11 +38,28 @@ namespace ArrowSwarm.Core
             return true;
         }
 
-        private Arrow FindNearestArrow(Vector2 worldPos, GridManager grid, ArrowSpawner spawner)
+        private Arrow FindTouchTarget(Vector2 world, GridManager grid, ArrowSpawner spawner)
         {
             float spacing = grid.PointSpacing;
             float worldPerPixel = MainCamera.orthographicSize * 2f / Mathf.Max(1f, Screen.height);
-            float radius = TapGesture.ArrowTargetRadius(spacing, TapGesture.ArrowTouchTolerance(worldPerPixel));
+            float finger = TapGesture.ArrowTouchTolerance(worldPerPixel);
+            float radius = TapGesture.ArrowTargetRadius(spacing, finger);
+            var point = grid.WorldToPoint(world);
+            var owner = point != null ? spawner.GetArrowAt(point.GridPosition) : null;
+            if (owner == null || owner.IsFired || !IsAllowedInTutorial(owner))
+                owner = FindNearestArrow(world, grid, spawner, radius);
+            if (owner == null || owner.IsBlockedAnimating ||
+                (TutorialManager.Instance != null && TutorialManager.Instance.IsTutorialActive)) return owner;
+
+            float distance = Mathf.Sqrt(SqrDistanceToPath(world, owner, grid));
+            float neighborRadius = TapGesture.ArrowNeighborRadius(spacing, finger, radius, distance);
+            if (neighborRadius <= 0f || grid.IsPathClear(owner.HeadPoint, owner.HeadDirection)) return owner;
+            return FindNearestArrow(world, grid, spawner, neighborRadius, fireableOnly: true) ?? owner;
+        }
+
+        private static Arrow FindNearestArrow(Vector2 world, GridManager grid, ArrowSpawner spawner, float radius,
+            bool fireableOnly = false)
+        {
             float bestSqr = radius * radius;
             Arrow best = null;
             var arrows = spawner.ActiveArrows;
@@ -58,18 +67,27 @@ namespace ArrowSwarm.Core
             {
                 var arrow = arrows[i];
                 if (arrow == null || arrow.IsFired || arrow.PathPoints.Count == 0) continue;
-                var points = arrow.PathPoints;
-                Vector2 previous = points[0].PointToWorld(spacing, grid.Origin);
-                float d = (worldPos - previous).sqrMagnitude;
-                for (int j = 1; j < points.Count; j++)
-                {
-                    Vector2 next = points[j].PointToWorld(spacing, grid.Origin);
-                    d = Mathf.Min(d, SqrDistanceToSegment(worldPos, previous, next));
-                    previous = next;
-                }
-                if (d < bestSqr) { bestSqr = d; best = arrow; }
+                float distance = SqrDistanceToPath(world, arrow, grid);
+                if (distance >= bestSqr || (fireableOnly &&
+                    (arrow.IsBlockedAnimating || !grid.IsPathClear(arrow.HeadPoint, arrow.HeadDirection)))) continue;
+                bestSqr = distance;
+                best = arrow;
             }
             return best;
+        }
+
+        private static float SqrDistanceToPath(Vector2 world, Arrow arrow, GridManager grid)
+        {
+            var points = arrow.PathPoints;
+            Vector2 previous = points[0].PointToWorld(grid.PointSpacing, grid.Origin);
+            float distance = (world - previous).sqrMagnitude;
+            for (int i = 1; i < points.Count; i++)
+            {
+                Vector2 next = points[i].PointToWorld(grid.PointSpacing, grid.Origin);
+                distance = Mathf.Min(distance, SqrDistanceToSegment(world, previous, next));
+                previous = next;
+            }
+            return distance;
         }
 
         private static float SqrDistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
