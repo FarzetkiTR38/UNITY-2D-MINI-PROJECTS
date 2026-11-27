@@ -34,7 +34,6 @@ MonoBehaviour:
     - {fileID: 904303269, guid: a08d6bad1a0f8a7458feae2777b6d922, type: 3}
     - {fileID: -546525339, guid: a08d6bad1a0f8a7458feae2777b6d922, type: 3}
     _walkPeriod: 0.68
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.42197678
@@ -51,6 +50,13 @@ MonoBehaviour:
     _displayName: Mantar Korusu
     _terrain: {fileID: 21300000, guid: 0cf4024b642b8d442bd9910cd243e1ad, type: 3}
     _portal: {fileID: -217015958, guid: 52d2c4254c963bd4cb2245c51de1f077, type: 3}
+    _portalInterior:
+      serializedVersion: 2
+      x: 0.2327
+      y: 0.1589
+      width: 0.4969
+      height: 0.5166
+    _portalInteriorColor: {r: 0.13725491, g: 0.16862746, b: 0.047058824, a: 1}
     _idle: {fileID: -1656426991, guid: 52d2c4254c963bd4cb2245c51de1f077, type: 3}
     _walkFrames:
     - {fileID: -1786522652, guid: 52d2c4254c963bd4cb2245c51de1f077, type: 3}
@@ -66,7 +72,6 @@ MonoBehaviour:
     - {fileID: -218022799, guid: 52d2c4254c963bd4cb2245c51de1f077, type: 3}
     - {fileID: 821508182, guid: 52d2c4254c963bd4cb2245c51de1f077, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38597737
@@ -83,6 +88,13 @@ MonoBehaviour:
     _displayName: "Kiraz Bah\xE7esi"
     _terrain: {fileID: 21300000, guid: 3bbca843513d0f241a97cc7e34861d72, type: 3}
     _portal: {fileID: 1265303823, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
+    _portalInterior:
+      serializedVersion: 2
+      x: 0.2329
+      y: 0.1656
+      width: 0.5479
+      height: 0.5166
+    _portalInteriorColor: {r: 0.20784314, g: 0.039215688, b: 0.13725491, a: 1}
     _idle: {fileID: -2021098195, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
     _walkFrames:
     - {fileID: -1167983406, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
@@ -98,7 +110,6 @@ MonoBehaviour:
     - {fileID: -306288297, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
     - {fileID: 1777881554, guid: 3f72d27541c54cd4ab9b27061934e4b3, type: 3}
     _walkPeriod: 0.68
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.36333424
@@ -130,7 +141,6 @@ MonoBehaviour:
     - {fileID: 854227111, guid: 7eea571a742847c4b82780fcf8d74af3, type: 3}
     - {fileID: -507177874, guid: 7eea571a742847c4b82780fcf8d74af3, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.37964574
@@ -162,7 +172,6 @@ MonoBehaviour:
     - {fileID: 1878154126, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
     - {fileID: -2059436218, guid: a6c4bb8e93e36004a8a48641dc5fbb37, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38146550
@@ -194,7 +203,6 @@ MonoBehaviour:
     - {fileID: 412846488, guid: 51da584b71f18764db3cfe07395350b2, type: 3}
     - {fileID: 1835231731, guid: 51da584b71f18764db3cfe07395350b2, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39176513
@@ -226,7 +234,6 @@ MonoBehaviour:
     - {fileID: -565116083, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
     - {fileID: 1808852527, guid: 1ebcb0e54754e1c4a945ce13c9990317, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38597737
@@ -258,7 +265,6 @@ MonoBehaviour:
     - {fileID: -290936293, guid: 8f3f5db7ebb6a5947abece07f2bd20ac, type: 3}
     - {fileID: 1815530132, guid: 8f3f5db7ebb6a5947abece07f2bd20ac, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38146550
@@ -290,7 +296,6 @@ MonoBehaviour:
     - {fileID: 810862484, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
     - {fileID: -789546620, guid: 42d2e7f3521589e4387e4c8039b7abd8, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39746862
@@ -322,7 +327,6 @@ MonoBehaviour:
     - {fileID: 1615295520, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
     - {fileID: 549014036, guid: 3cce71a2f42fc154c90096e282e833e6, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.36712648
@@ -354,7 +358,6 @@ MonoBehaviour:
     - {fileID: -94653487, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
     - {fileID: -851348679, guid: cd0e5e691cc1ed74092540741c071fbb, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39264798
@@ -386,7 +389,6 @@ MonoBehaviour:
     - {fileID: 2028857879, guid: efa44efad8126794397ee652066540aa, type: 3}
     - {fileID: 1086731203, guid: efa44efad8126794397ee652066540aa, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39264798
@@ -418,7 +420,6 @@ MonoBehaviour:
     - {fileID: 516107798, guid: 38f2f77a32fc1804aa208e80644e8fc3, type: 3}
     - {fileID: -733410668, guid: 38f2f77a32fc1804aa208e80644e8fc3, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.43610035
@@ -450,7 +451,6 @@ MonoBehaviour:
     - {fileID: -2121685953, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
     - {fileID: -666312326, guid: 7efdb3a6da20b6f46aa6f69cffb09800, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38597737
@@ -482,7 +482,6 @@ MonoBehaviour:
     - {fileID: -1105375104, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
     - {fileID: -107440765, guid: 559be5f546c2e5842a5c8b10056b8340, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.37505771
@@ -514,7 +513,6 @@ MonoBehaviour:
     - {fileID: 506054666, guid: 9062178e6b0637944983673d1e357e24, type: 3}
     - {fileID: 154950006, guid: 9062178e6b0637944983673d1e357e24, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.42197678
@@ -546,7 +544,6 @@ MonoBehaviour:
     - {fileID: -1026202696, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
     - {fileID: 371664973, guid: 48b8fe461399b7149b74858e1d4a3afb, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.42238687
@@ -578,7 +575,6 @@ MonoBehaviour:
     - {fileID: -1074629262, guid: 52dc43b271522d2409b2adb5392c7767, type: 3}
     - {fileID: 1826613670, guid: 52dc43b271522d2409b2adb5392c7767, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.41074977
@@ -610,7 +606,6 @@ MonoBehaviour:
     - {fileID: 416588609, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
     - {fileID: 1987450041, guid: 01b532c4890e4994c9564eefd47fbba3, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.42197678
@@ -642,7 +637,6 @@ MonoBehaviour:
     - {fileID: -1718864140, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
     - {fileID: -1451294355, guid: 7c250789e93da5b4482b79a2f3cdf693, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38010150
@@ -674,7 +668,6 @@ MonoBehaviour:
     - {fileID: -1119836698, guid: 684fff5505b66624f8151d3ae0490126, type: 3}
     - {fileID: -220537737, guid: 684fff5505b66624f8151d3ae0490126, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39264798
@@ -706,7 +699,6 @@ MonoBehaviour:
     - {fileID: 151434999, guid: f1be1d99a012d924e8fd51e0957cc2b7, type: 3}
     - {fileID: -67882744, guid: f1be1d99a012d924e8fd51e0957cc2b7, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39352885
@@ -738,7 +730,6 @@ MonoBehaviour:
     - {fileID: -383377052, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
     - {fileID: 1613134780, guid: 55dc4466b4360b947a31b77841daeaf0, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38010150
@@ -770,7 +761,6 @@ MonoBehaviour:
     - {fileID: -1597456040, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
     - {fileID: -1617693789, guid: fb07ab78ba0f82a4b811922a90ce64b2, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38010150
@@ -802,7 +792,6 @@ MonoBehaviour:
     - {fileID: 2141247395, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
     - {fileID: 622550144, guid: 5005fb035cf4fed4d945fc0997bf8542, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38597737
@@ -834,7 +823,6 @@ MonoBehaviour:
     - {fileID: 935046372, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
     - {fileID: 1176373873, guid: d7362a2989fc3ed42a2edc1aed204ab6, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.37505771
@@ -866,7 +854,6 @@ MonoBehaviour:
     - {fileID: -651207391, guid: ab8852450f6cff24ca8966344567b479, type: 3}
     - {fileID: -2034880413, guid: ab8852450f6cff24ca8966344567b479, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38010150
@@ -898,7 +885,6 @@ MonoBehaviour:
     - {fileID: -1481942922, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
     - {fileID: -2063404526, guid: eccb0dc1e2986f74fa0aa494822a9bd4, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.40394951
@@ -930,7 +916,6 @@ MonoBehaviour:
     - {fileID: 215654962, guid: b7c7f7ce5b15dc949b10860738dc02b8, type: 3}
     - {fileID: -250931043, guid: b7c7f7ce5b15dc949b10860738dc02b8, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.38010150
@@ -962,7 +947,6 @@ MonoBehaviour:
     - {fileID: 1844214361, guid: da34acb55a921eb48980ae4b42a74736, type: 3}
     - {fileID: 1046143417, guid: da34acb55a921eb48980ae4b42a74736, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39746862
@@ -994,7 +978,6 @@ MonoBehaviour:
     - {fileID: 520830939, guid: 0ecb8520c1d31ec4a98f2db31fb7a67a, type: 3}
     - {fileID: 1897732350, guid: 0ecb8520c1d31ec4a98f2db31fb7a67a, type: 3}
     _walkPeriod: 0.48
-    _portalSize: 84
     _enemySize: 45
     _walkScale: 1.47778
     _walkVisibleRadius: 0.39264798

@@ -6,6 +6,7 @@ namespace ArrowSwarm.Modes.Editor
     using System.Globalization;
     using System.IO;
     using System.Linq;
+    using ArrowSwarm.Arrow;
     using ArrowSwarm.Core;
     using ArrowSwarm.Mob;
     using UnityEditor;
@@ -13,6 +14,27 @@ namespace ArrowSwarm.Modes.Editor
 
     public static partial class DefenseThemesVerification
     {
+        private static IEnumerator CapturePortalReview(int lastTheme)
+        {
+            for (int index = 0; index < lastTheme; index++)
+            {
+                int level = (index + 1) * LevelsPerTheme + 1;
+                Status = "Capturing the clear portal on level " + level;
+                LevelManager.Instance.LoadLevel(level);
+                yield return NextFrames(2);
+                CheckScreenLayout(CheckBoard(level));
+                var arrows = ArrowSpawner.Instance.ActiveArrows.Select(arrow => arrow.GetComponent<ArrowVisuals>()).ToArray();
+                Check(arrows.Length > 0 && arrows.All(visual => visual != null), "The native grid has its arrow renderers ready");
+                yield return (Func<bool>)(() => arrows.All(visual => !visual.IsSpawning));
+                Check(MobSpawner.Instance.ActiveMobs.Count == 0, "No mob obscures the entrance in the portal capture");
+                var portal = FindRenderer(DefenseThemePresentation.Current.Portal);
+                var camera = UnityEngine.Camera.main;
+                Check(Screen.safeArea.Contains(camera.WorldToScreenPoint(portal.bounds.min)) &&
+                    Screen.safeArea.Contains(camera.WorldToScreenPoint(portal.bounds.max)), "Full portal fits the native safe area");
+                yield return CaptureFrame($"level-{level:D3}-{ExpectedIds[index]}.png");
+            }
+        }
+
         private static IEnumerator CaptureBoundaryAndSpawn()
         {
             foreach (int level in new[] { 5, 6, 160, 161 })

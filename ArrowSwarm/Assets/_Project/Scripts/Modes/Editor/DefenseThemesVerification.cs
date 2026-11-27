@@ -41,6 +41,13 @@ namespace ArrowSwarm.Modes.Editor
         public static void BeginBoundary(string folder, bool dark) =>
             Begin(folder, dark ? ThemeMode.Dark : ThemeMode.Light, CaptureBoundaryAndSpawn());
 
+        /// <summary>Captures unobstructed themed portals just before the first mob spawns.</summary>
+        public static void BeginPortalReview(string folder, bool dark, int lastTheme = 31)
+        {
+            if (lastTheme < 1 || lastTheme > ExpectedIds.Length) throw new ArgumentOutOfRangeException(nameof(lastTheme));
+            Begin(folder, dark ? ThemeMode.Dark : ThemeMode.Light, CapturePortalReview(lastTheme));
+        }
+
         /// <summary>Captures the first live level for each selected one-based theme index.</summary>
         public static void BeginCaptures(string folder, bool dark, int firstTheme = 1, int lastTheme = 31, int stride = 1)
         {

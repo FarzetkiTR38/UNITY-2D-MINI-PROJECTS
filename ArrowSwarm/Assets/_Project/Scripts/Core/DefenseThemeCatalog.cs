@@ -38,10 +38,11 @@ namespace ArrowSwarm.Core
         [SerializeField] private string _displayName;
         [SerializeField] private Sprite _terrain;
         [SerializeField] private Sprite _portal;
+        [SerializeField] private Rect _portalInterior;
+        [SerializeField] private Color _portalInteriorColor;
         [SerializeField] private Sprite _idle;
         [SerializeField] private Sprite[] _walkFrames = Array.Empty<Sprite>();
         [SerializeField, Min(0.01f)] private float _walkPeriod = 0.48f;
-        [SerializeField, Min(1f)] private float _portalSize = 84f;
         [SerializeField, Min(1f)] private float _enemySize = 45f;
         [SerializeField, Min(1f)] private float _walkScale = 1f;
         [SerializeField, Min(0f)] private float _walkVisibleRadius;
@@ -63,14 +64,16 @@ namespace ArrowSwarm.Core
         public Sprite Terrain => _terrain;
         /// <summary>Static portal frame.</summary>
         public Sprite Portal => _portal;
+        /// <summary>Optional backing rectangle in normalized portal sprite coordinates.</summary>
+        public Rect PortalInterior => _portalInterior;
+        /// <summary>Theme color of the opaque backing behind a transparent opening.</summary>
+        public Color PortalInteriorColor => _portalInteriorColor;
         /// <summary>Front-facing character portrait and static fallback.</summary>
         public Sprite Idle => _idle;
         /// <summary>Walk cycle in authored frame order.</summary>
         public IReadOnlyList<Sprite> WalkFrames => _walkFrames;
         /// <summary>Seconds per walk cycle.</summary>
         public float WalkPeriod => _walkPeriod;
-        /// <summary>Base portal size before existing map scaling.</summary>
-        public float PortalWorldSize => _portalSize * ReferenceUnitsPerPixel;
         /// <summary>Base character size before existing mob and map scaling.</summary>
         public float EnemyWorldSize => _enemySize * ReferenceUnitsPerPixel;
         /// <summary>Walk frame envelope size relative to the tight portrait.</summary>

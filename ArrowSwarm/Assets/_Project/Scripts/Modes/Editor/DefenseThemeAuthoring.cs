@@ -86,9 +86,18 @@ namespace ArrowSwarm.Modes.Editor
             }
             var asset = new SerializedObject(catalog);
             asset.FindProperty("_levelsPerTheme").intValue = LevelsPerTheme;
+            var previous = Enumerable.Range(0, catalog.Count).Select(catalog.GetTheme)
+                .Where(theme => theme != null && !string.IsNullOrEmpty(theme.Id)).ToDictionary(theme => theme.Id);
             var themes = asset.FindProperty("_themes");
             themes.arraySize = entries.Count;
-            for (int i = 0; i < entries.Count; i++) WriteTheme(themes.GetArrayElementAtIndex(i), entries[i]);
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var item = themes.GetArrayElementAtIndex(i);
+                previous.TryGetValue((string)entries[i]["id"], out var authored);
+                item.FindPropertyRelative("_portalInterior").rectValue = authored != null ? authored.PortalInterior : default;
+                item.FindPropertyRelative("_portalInteriorColor").colorValue = authored != null ? authored.PortalInteriorColor : default;
+                WriteTheme(item, entries[i]);
+            }
             asset.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssetIfDirty(catalog);
             return catalog;
@@ -112,7 +121,6 @@ namespace ArrowSwarm.Modes.Editor
             theme.FindPropertyRelative("_idle").objectReferenceValue = actors["idle"];
             Refs(theme.FindPropertyRelative("_walkFrames"), walk);
             Number(theme, "_walkPeriod", source["period"]);
-            Number(theme, "_portalSize", source["portalSize"]);
             Number(theme, "_enemySize", source["enemySize"]);
             Number(theme, "_walkScale", source["walkScale"]);
             theme.FindPropertyRelative("_walkVisibleRadius").floatValue = DefenseSpriteOutline.MaxVisibleRadius(walk);

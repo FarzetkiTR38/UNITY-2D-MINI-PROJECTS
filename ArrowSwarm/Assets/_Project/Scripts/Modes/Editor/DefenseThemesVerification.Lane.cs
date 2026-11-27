@@ -18,14 +18,25 @@ namespace ArrowSwarm.Modes.Editor
         private static void CheckPortalClearance(string prefix)
         {
             var grid = GridCardBounds;
-            bool themed = DefenseThemePresentation.Current != null;
+            var theme = DefenseThemePresentation.Current;
             var portals = UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)
                 .Where(renderer => renderer.enabled && renderer.transform.parent?.name == "PathPortalsContainer").ToArray();
             Check(portals.Length > 0, prefix + "has a live portal renderer");
             foreach (var portal in portals)
             {
-                Check(!portal.bounds.Intersects(grid) && (!themed || portal.transform.childCount == 0),
-                    prefix + portal.name + " stays outside the grid and themed artwork has no enemy overlay");
+                Check(!portal.bounds.Intersects(grid), prefix + portal.name + " stays outside the grid");
+                if (theme == null) continue;
+
+                float remaining = Mathf.Min(grid.min.x - portal.bounds.max.x, portal.bounds.min.y - grid.max.y);
+                Check(remaining >= 0f && remaining <= PathManager.Instance.LaneHalfWidth * 0.003f,
+                    prefix + "themed portal reaches the grid edge projection from the spawn corner");
+                bool hasOpening = theme.PortalInterior.width > 0f;
+                var backing = portal.transform.Find("Portal Interior")?.GetComponent<SpriteRenderer>();
+                Check(portal.transform.childCount == (hasOpening ? 1 : 0) && (!hasOpening ||
+                    backing != null && backing.enabled && backing.color.a == 1f && SameColor(backing.color, theme.PortalInteriorColor) &&
+                    backing.sortingLayerID == portal.sortingLayerID && backing.sortingOrder < portal.sortingOrder &&
+                    portal.bounds.Contains(backing.bounds.min) && portal.bounds.Contains(backing.bounds.max)),
+                    prefix + "uses only the authored opaque interior where required");
             }
         }
 

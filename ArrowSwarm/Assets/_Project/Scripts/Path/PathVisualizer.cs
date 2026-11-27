@@ -2,12 +2,11 @@ namespace ArrowSwarm.Path
 {
     using ArrowSwarm.Core;
     using ArrowSwarm.Effects;
+    using ArrowSwarm.Grid;
+    using ArrowSwarm.Utils;
     using UnityEngine;
 
-    /// <summary>
-    /// Instantiates and manages visual portal sprites at SpawnPoint and FinishPoint.
-    /// Portals render above arrows (SortingOrder 15) with dynamic rotation & pulse effects.
-    /// </summary>
+    /// <summary>Renders portals at the path's spawn and finish points.</summary>
     public class PathVisualizer : MonoBehaviour
     {
         [Header("Portal Sprites")]
@@ -117,13 +116,6 @@ namespace ArrowSwarm.Path
             portal.transform.SetParent(_portalsContainer, false);
             portal.transform.position = new Vector3(position.x, position.y, 0f);
 
-            float scaleFactor = 1.0f;
-            if (ArrowSwarm.Grid.GridManager.HasInstance)
-            {
-                scaleFactor = DifficultyCalculator.GetMapScaleFactor(
-                    ArrowSwarm.Grid.GridManager.Instance.Width,
-                    ArrowSwarm.Grid.GridManager.Instance.Height);
-            }
             var sr = portal.AddComponent<SpriteRenderer>();
             sr.sortingOrder = _portalSortingOrder;
 
@@ -131,12 +123,17 @@ namespace ArrowSwarm.Path
             if (theme != null && theme.Portal != null)
             {
                 sr.sprite = theme.Portal;
-                float laneWidth = PathManager.Instance.LaneHalfWidth * 2f;
-                float size = Mathf.Min(theme.PortalWorldSize * scaleFactor, laneWidth * 0.98f);
-                portal.transform.localScale = Vector3.one * DefenseTheme.Fit(sr.sprite, size);
+                var bounds = sr.sprite.bounds;
+                // The spawn corner shares the grid's left and top edge projections at one lane half-width.
+                float inwardReach = Mathf.Max(bounds.max.x, -bounds.min.y);
+                const float gridClearanceFactor = 0.999f;
+                portal.transform.localScale = Vector3.one * (PathManager.Instance.LaneHalfWidth * gridClearanceFactor / inwardReach);
+                AddPortalInterior(sr, theme);
                 return;
             }
 
+            var grid = GridManager.HasInstance ? GridManager.Instance : null;
+            float scaleFactor = grid != null ? DifficultyCalculator.GetMapScaleFactor(grid.Width, grid.Height) : 1f;
             portal.transform.localScale = Vector3.one * (_portalScale * scaleFactor * 0.94f);
             if (portalSprite != null)
             {
@@ -152,6 +149,27 @@ namespace ArrowSwarm.Path
             // Attach dynamic portal micro-animations (idle swirl, breathing pulse, spawn/finish burst)
             var effect = portal.AddComponent<PortalVisualEffect>();
             effect.Initialize(isSpawn, isFinish, PathManager.Instance.LaneHalfWidth);
+        }
+
+        private static void AddPortalInterior(SpriteRenderer frame, DefenseTheme theme)
+        {
+            Rect opening = theme.PortalInterior;
+            if (opening.width <= 0f || opening.height <= 0f) return;
+
+            var backing = new GameObject("Portal Interior", typeof(SpriteRenderer));
+            backing.transform.SetParent(frame.transform, false);
+            var renderer = backing.GetComponent<SpriteRenderer>();
+            renderer.sprite = ProceduralSpriteUtility.CreateRoundedRectangleSprite(64, 64, 12f);
+            renderer.color = theme.PortalInteriorColor;
+            renderer.sortingLayerID = frame.sortingLayerID;
+            renderer.sortingOrder = frame.sortingOrder - 1;
+
+            Bounds bounds = frame.sprite.bounds;
+            Vector2 artSize = bounds.size;
+            backing.transform.localPosition = (Vector2)bounds.min + Vector2.Scale(opening.center, artSize);
+            Vector2 filledSize = Vector2.Scale(opening.size, artSize);
+            Vector2 backingSize = renderer.sprite.bounds.size;
+            backing.transform.localScale = new Vector3(filledSize.x / backingSize.x, filledSize.y / backingSize.y, 1f);
         }
 
         private static Sprite CreateCircleSprite()
