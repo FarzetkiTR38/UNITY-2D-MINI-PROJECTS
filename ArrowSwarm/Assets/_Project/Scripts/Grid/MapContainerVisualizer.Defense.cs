@@ -14,6 +14,9 @@ namespace ArrowSwarm.Grid
         private SpriteRenderer _road;
         private SpriteRenderer _roadGridTrim;
 
+        /// <summary>Visible outside edge of the current themed track.</summary>
+        public SpriteRenderer DefenseRoadEdge => _roadEdge;
+
         private void BuildDefenseLayers(DefenseTheme theme, Vector2 center, Vector2 innerSize, float trackWidth)
         {
             if (_defenseTheme != theme)
