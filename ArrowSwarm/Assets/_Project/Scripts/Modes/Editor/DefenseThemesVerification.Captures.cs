@@ -57,8 +57,8 @@ namespace ArrowSwarm.Modes.Editor
             Check((portal.transform.position - portalCenter).sqrMagnitude < 0.00001f &&
                 (portal.transform.lossyScale - portalScale).sqrMagnitude < 0.00001f &&
                 Quaternion.Angle(portal.transform.rotation, portalRotation) < 0.01f &&
-                Vector2.Distance(portal.transform.position, PathManager.Instance.SpawnPoint) < 0.002f,
-                prefix + "keeps the theme portal stationary and centered on the true spawn");
+                portal.bounds.Contains(PathManager.Instance.SpawnPoint),
+                prefix + "keeps the theme portal fixed over the true spawn");
 
             yield return CaptureFrame("level-" + level.ToString("D3") + "-" + theme.Id + ".png");
             Check(true, prefix + "captured " + Screen.width + "×" + Screen.height + " in " + ThemeManager.CurrentTheme);

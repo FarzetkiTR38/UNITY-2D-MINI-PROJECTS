@@ -25,11 +25,21 @@ namespace ArrowSwarm.Modes.Editor
             foreach (var portal in portals)
             {
                 Check(!portal.bounds.Intersects(grid), prefix + portal.name + " stays outside the grid");
+                var path = PathManager.Instance;
+                var map = GridManager.Instance;
+                var artwork = portal.sprite.bounds;
+                float previousThemedScale = path.LaneHalfWidth * 0.999f / Mathf.Max(artwork.max.x, -artwork.min.y);
+                float expectedScale = theme != null ? previousThemedScale * 1.2f :
+                    1.5f * DifficultyCalculator.GetMapScaleFactor(map.Width, map.Height);
+                Check((portal.transform.localScale - Vector3.one * expectedScale).sqrMagnitude < 0.000001f &&
+                    Quaternion.Angle(portal.transform.rotation, Quaternion.identity) < 0.01f &&
+                    Mathf.Approximately(portal.transform.position.x, path.SpawnPoint.x) &&
+                    portal.bounds.Contains(path.SpawnPoint),
+                    prefix + $"portal uses scale {expectedScale:F3}, faces upright and covers the real spawn point");
                 if (theme == null) continue;
-
-                float remaining = Mathf.Min(grid.min.x - portal.bounds.max.x, portal.bounds.min.y - grid.max.y);
-                Check(remaining >= 0f && remaining <= PathManager.Instance.LaneHalfWidth * 0.003f,
-                    prefix + "themed portal reaches the grid edge projection from the spawn corner");
+                float topGap = portal.bounds.min.y - grid.max.y;
+                Check(topGap >= 0f && topGap <= path.LaneHalfWidth * 0.003f,
+                    prefix + $"portal is 1.2× its previous size and aligns its lower edge with the grid (gap {topGap:F4})");
                 bool hasOpening = theme.PortalInterior.width > 0f;
                 var backing = portal.transform.Find("Portal Interior")?.GetComponent<SpriteRenderer>();
                 Check(portal.transform.childCount == (hasOpening ? 1 : 0) && (!hasOpening ||

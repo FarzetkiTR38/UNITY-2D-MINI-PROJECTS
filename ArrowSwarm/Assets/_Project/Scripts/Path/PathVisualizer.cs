@@ -15,27 +15,24 @@ namespace ArrowSwarm.Path
         [Tooltip("Sprite for the finish portal (where mobs try to reach).")]
         [SerializeField] private Sprite _finishPortalSprite;
         [SerializeField] private float _portalScale = 1.5f;
+        [SerializeField, Min(0.01f)] private float _themedPortalScaleMultiplier = 1.2f;
         [SerializeField] private int _portalSortingOrder = 15;
 
         private Transform _portalsContainer;
         private static Sprite _cachedCircleSprite;
+        private static float PortalGridClearance => PathManager.Instance.LaneHalfWidth * 0.999f;
 
         private void OnEnable()
         {
-            PathManager.OnPathInitialized += HandlePathInitialized;
+            PathManager.OnPathInitialized += DrawPath;
             DefenseThemePresentation.OnThemeCleared += ClearPortals;
         }
 
         private void OnDisable()
         {
-            PathManager.OnPathInitialized -= HandlePathInitialized;
+            PathManager.OnPathInitialized -= DrawPath;
             DefenseThemePresentation.OnThemeCleared -= ClearPortals;
             ClearPath();
-        }
-
-        private void HandlePathInitialized()
-        {
-            DrawPath();
         }
 
         /// <summary>
@@ -118,23 +115,20 @@ namespace ArrowSwarm.Path
 
             var sr = portal.AddComponent<SpriteRenderer>();
             sr.sortingOrder = _portalSortingOrder;
-
             var theme = DefenseThemePresentation.Current;
             if (theme != null && theme.Portal != null)
             {
                 sr.sprite = theme.Portal;
-                var bounds = sr.sprite.bounds;
-                // The spawn corner shares the grid's left and top edge projections at one lane half-width.
-                float inwardReach = Mathf.Max(bounds.max.x, -bounds.min.y);
-                const float gridClearanceFactor = 0.999f;
-                portal.transform.localScale = Vector3.one * (PathManager.Instance.LaneHalfWidth * gridClearanceFactor / inwardReach);
+                Bounds artwork = theme.Portal.bounds;
+                float inwardReach = Mathf.Max(artwork.max.x, -artwork.min.y);
+                float gridFitScale = PortalGridClearance / inwardReach;
+                FitPortalAtScale(sr, gridFitScale * _themedPortalScaleMultiplier);
                 AddPortalInterior(sr, theme);
                 return;
             }
 
             var grid = GridManager.HasInstance ? GridManager.Instance : null;
             float scaleFactor = grid != null ? DifficultyCalculator.GetMapScaleFactor(grid.Width, grid.Height) : 1f;
-            portal.transform.localScale = Vector3.one * (_portalScale * scaleFactor * 0.94f);
             if (portalSprite != null)
             {
                 sr.sprite = portalSprite;
@@ -146,9 +140,17 @@ namespace ArrowSwarm.Path
                 sr.color = fallbackColor;
             }
 
-            // Attach dynamic portal micro-animations (idle swirl, breathing pulse, spawn/finish burst)
+            FitPortalAtScale(sr, _portalScale * scaleFactor);
             var effect = portal.AddComponent<PortalVisualEffect>();
-            effect.Initialize(isSpawn, isFinish, PathManager.Instance.LaneHalfWidth);
+            effect.Initialize(isSpawn, isFinish);
+        }
+
+        private static void FitPortalAtScale(SpriteRenderer frame, float scale)
+        {
+            frame.transform.localScale = Vector3.one * scale;
+            // The perimeter starts at the top-left. Preserve the scale and align the art's lower edge to the grid top.
+            float bottomReach = -frame.sprite.bounds.min.y * scale;
+            frame.transform.position += Vector3.up * Mathf.Max(0f, bottomReach - PortalGridClearance);
         }
 
         private static void AddPortalInterior(SpriteRenderer frame, DefenseTheme theme)
@@ -175,20 +177,17 @@ namespace ArrowSwarm.Path
         private static Sprite CreateCircleSprite()
         {
             if (_cachedCircleSprite != null) return _cachedCircleSprite;
-
             int size = 64;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             float center = size * 0.5f;
             float radius = center - 1f;
 
             for (int x = 0; x < size; x++)
-            {
                 for (int y = 0; y < size; y++)
                 {
                     float dist = Vector2.Distance(new Vector2(x, y), new Vector2(center, center));
                     texture.SetPixel(x, y, new Color(1f, 1f, 1f, dist <= radius ? 1f : 0f));
                 }
-            }
 
             texture.Apply();
             texture.filterMode = FilterMode.Bilinear;

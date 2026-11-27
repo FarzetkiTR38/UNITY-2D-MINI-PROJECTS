@@ -16,23 +16,41 @@ namespace ArrowSwarm.Modes.Editor
     {
         private static IEnumerator CapturePortalReview(int lastTheme)
         {
+            for (int level = 1; level <= LevelsPerTheme; level++)
+                yield return CapturePortalBoard(level, $"classic-{level:D3}.png");
             for (int index = 0; index < lastTheme; index++)
             {
                 int level = (index + 1) * LevelsPerTheme + 1;
-                Status = "Capturing the clear portal on level " + level;
-                LevelManager.Instance.LoadLevel(level);
-                yield return NextFrames(2);
-                CheckScreenLayout(CheckBoard(level));
-                var arrows = ArrowSpawner.Instance.ActiveArrows.Select(arrow => arrow.GetComponent<ArrowVisuals>()).ToArray();
-                Check(arrows.Length > 0 && arrows.All(visual => visual != null), "The native grid has its arrow renderers ready");
-                yield return (Func<bool>)(() => arrows.All(visual => !visual.IsSpawning));
-                Check(MobSpawner.Instance.ActiveMobs.Count == 0, "No mob obscures the entrance in the portal capture");
-                var portal = FindRenderer(DefenseThemePresentation.Current.Portal);
-                var camera = UnityEngine.Camera.main;
-                Check(Screen.safeArea.Contains(camera.WorldToScreenPoint(portal.bounds.min)) &&
-                    Screen.safeArea.Contains(camera.WorldToScreenPoint(portal.bounds.max)), "Full portal fits the native safe area");
-                yield return CaptureFrame($"level-{level:D3}-{ExpectedIds[index]}.png");
+                yield return CapturePortalBoard(level, $"level-{level:D3}-{ExpectedIds[index]}.png");
             }
+        }
+
+        private static IEnumerator CapturePortalBoard(int level, string file)
+        {
+            Status = "Capturing the clear portal on level " + level;
+            LevelManager.Instance.LoadLevel(level);
+            yield return NextFrames(2);
+            CheckScreenLayout(CheckBoard(level));
+            var arrows = ArrowSpawner.Instance.ActiveArrows.Select(arrow => arrow.GetComponent<ArrowVisuals>()).ToArray();
+            Check(arrows.Length > 0 && arrows.All(visual => visual != null), "The native grid has its arrow renderers ready");
+            yield return (Func<bool>)(() => arrows.All(visual => !visual.IsSpawning));
+            Check(MobSpawner.Instance.ActiveMobs.Count == 0, "No mob obscures the entrance in the portal capture");
+            var portal = UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)
+                .Single(renderer => renderer.transform.parent?.name == "PathPortalsContainer");
+            var camera = UnityEngine.Camera.main;
+            Check(Screen.safeArea.Contains(camera.WorldToScreenPoint(portal.bounds.min)) &&
+                Screen.safeArea.Contains(camera.WorldToScreenPoint(portal.bounds.max)), "Full portal fits the native safe area");
+            yield return CaptureFrame(file);
+            if (level != LevelsPerTheme) yield break;
+
+            yield return (Func<bool>)(() => MobSpawner.Instance.ActiveMobs.Count > 0);
+            CheckPortalClearance("Classic portal during a real spawn: ");
+            Check(portal.color.r > 1f, "The original classic spawn flash still runs");
+            yield return CaptureFrame("classic-005-spawn.png");
+            float recovery = Time.time + 0.35f;
+            yield return (Func<bool>)(() => Time.time >= recovery);
+            CheckPortalClearance("Classic portal after its spawn flash: ");
+            Check(SameColor(portal.color, Color.white), "The classic spawn flash restores the original tint");
         }
 
         private static IEnumerator CaptureBoundaryAndSpawn()
