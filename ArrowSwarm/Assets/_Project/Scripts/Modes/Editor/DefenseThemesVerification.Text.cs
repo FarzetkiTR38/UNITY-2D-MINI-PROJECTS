@@ -44,10 +44,16 @@ namespace ArrowSwarm.Modes.Editor
                 var low = mobs[1];
                 var high = mobs[2];
                 CheckHealthLabel(high, high.Health.MaxHP, theme.HpColor, prefix + "real spawn uses the high-health theme color");
-                CheckThresholds(critical, theme.HpColor, prefix);
-                low.TakeDamage(low.Health.MaxHP - low.Health.MaxHP / 2);
-                CheckHealthLabel(low, low.Health.MaxHP / 2, new Color(1f, 0.55f, 0.15f),
-                    prefix + "live damage changes the second enemy to classic orange");
+                foreach (var mob in mobs.Take(3))
+                {
+                    mob.Health.Initialize(20);
+                    mob.Visuals.UpdateHPDisplay(20);
+                }
+                CheckThresholds(critical, theme, prefix);
+                low.TakeDamage(10);
+                CheckHealthLabel(low, 10, theme.GetHpColor(0.5f), prefix + "live damage selects the mid-health color");
+                CheckHealthLabel(high, 20, theme.HpColor, prefix + "full health retains its authored color");
+                CheckHealthColorFamily(high, low, critical, prefix);
 
                 var text = high.GetComponentInChildren<TextMeshPro>();
                 var material = text.fontSharedMaterial;
@@ -83,19 +89,29 @@ namespace ArrowSwarm.Modes.Editor
                 prefix + "renders the live level and remaining arrows in " + language);
         }
 
-        private static void CheckThresholds(ArrowSwarm.Mob.Mob target, Color healthy, string prefix)
+        private static void CheckThresholds(ArrowSwarm.Mob.Mob target, DefenseTheme theme, string prefix)
         {
-            var orange = new Color(1f, 0.55f, 0.15f);
-            target.Health.Initialize(20);
-            target.Visuals.UpdateHPDisplay(20);
+            Color middle = theme.GetHpColor(0.5f);
             target.TakeDamage(9);
-            CheckHealthLabel(target, 11, healthy, prefix + "55% stays in the theme color");
+            CheckHealthLabel(target, 11, theme.HpColor, prefix + "55% stays in the full-health color");
             target.TakeDamage(1);
-            CheckHealthLabel(target, 10, orange, prefix + "exactly 50% is orange");
+            CheckHealthLabel(target, 10, middle, prefix + "exactly 50% selects the mid-health color");
             target.TakeDamage(5);
-            CheckHealthLabel(target, 5, orange, prefix + "exactly 25% is orange");
+            CheckHealthLabel(target, 5, middle, prefix + "exactly 25% selects the mid-health color");
             target.TakeDamage(1);
-            CheckHealthLabel(target, 4, new Color(1f, 0.25f, 0.22f), prefix + "20% is red");
+            CheckHealthLabel(target, 4, theme.GetHpColor(0.2f), prefix + "20% selects the critical-health color");
+        }
+
+        private static void CheckHealthColorFamily(ArrowSwarm.Mob.Mob high, ArrowSwarm.Mob.Mob middle, ArrowSwarm.Mob.Mob critical, string prefix)
+        {
+            Color.RGBToHSV(high.GetComponentInChildren<TextMeshPro>().color, out float highHue, out float highSat, out float highValue);
+            Color.RGBToHSV(middle.GetComponentInChildren<TextMeshPro>().color, out float midHue, out float midSat, out float midValue);
+            Color.RGBToHSV(critical.GetComponentInChildren<TextMeshPro>().color, out float criticalHue, out float criticalSat, out float criticalValue);
+            Check(Mathf.Abs(Mathf.DeltaAngle(highHue * 360f, midHue * 360f)) < 1f &&
+                Mathf.Abs(Mathf.DeltaAngle(highHue * 360f, criticalHue * 360f)) < 1f &&
+                midSat - highSat > 0.15f && criticalSat - midSat > 0.15f &&
+                highValue - midValue > 0.05f && midValue - criticalValue > 0.08f,
+                prefix + "all three native labels keep the original hue and step down in brightness with distinct saturation");
         }
 
         private static void CheckHealthLabel(ArrowSwarm.Mob.Mob target, int expectedHealth, Color expectedColor, string label)

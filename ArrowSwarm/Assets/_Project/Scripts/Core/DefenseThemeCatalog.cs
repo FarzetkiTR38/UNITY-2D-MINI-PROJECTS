@@ -99,6 +99,19 @@ namespace ArrowSwarm.Core
         /// <summary>Theme color of the enemy health indicator above half health.</summary>
         public Color HpColor => _hpColor;
 
+        /// <summary>Deepens the authored health color within the same hue as the enemy takes damage.</summary>
+        public Color GetHpColor(float ratio)
+        {
+            if (ratio > 0.5f) return _hpColor;
+
+            Color.RGBToHSV(_hpColor, out float hue, out float saturation, out float value);
+            bool critical = ratio < 0.25f;
+            float tint = Mathf.Lerp(saturation, 1f, critical ? 0.66f : 0.38f);
+            Color color = Color.HSVToRGB(hue, tint, value * (critical ? 0.80f : 0.93f));
+            color.a = _hpColor.a;
+            return color;
+        }
+
         /// <summary>Converts a logical art box size to a uniform SpriteRenderer scale.</summary>
         public static float Fit(Sprite sprite, float worldSize)
         {

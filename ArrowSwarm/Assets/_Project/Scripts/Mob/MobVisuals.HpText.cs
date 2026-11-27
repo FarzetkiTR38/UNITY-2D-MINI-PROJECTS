@@ -3,7 +3,7 @@ namespace ArrowSwarm.Mob
     using System.Collections;
     using UnityEngine;
 
-    /// <summary>HP number feedback: colour follows the remaining health (yellow to red) and punches on each hit.</summary>
+    /// <summary>Colors the health label for its remaining HP and pulses the label on each hit.</summary>
     public partial class MobVisuals
     {
         [Header("HP Number")]
@@ -24,20 +24,14 @@ namespace ArrowSwarm.Mob
             return gradient;
         }
 
-        /// <summary>Uses the classic health palette with explicit warning bands on themed boards.</summary>
+        /// <summary>Applies the health bands in the current theme's palette or uses the classic gradient.</summary>
         private void ApplyHpColor(int currentHP)
         {
-            if (_hpText == null || _hpColorByRatio == null) return;
+            if (_hpText == null) return;
             int max = _health != null && _health.MaxHP > 0 ? _health.MaxHP : Mathf.Max(1, currentHP);
             float ratio = Mathf.Clamp01((float)currentHP / max);
-            if (_theme != null && ratio > 0.5f)
-            {
-                _hpText.color = _theme.HpColor;
-                return;
-            }
-
-            float palettePosition = _theme == null ? ratio : ratio < 0.25f ? 0f : 0.5f;
-            _hpText.color = _hpColorByRatio.Evaluate(palettePosition);
+            if (_theme != null) _hpText.color = _theme.GetHpColor(ratio);
+            else if (_hpColorByRatio != null) _hpText.color = _hpColorByRatio.Evaluate(ratio);
         }
 
         private void PunchHpText()
