@@ -7,9 +7,9 @@ namespace ArrowSwarm.Modes.Editor
     /// <summary>Builds compact versions of the existing Shapes levels using the same silhouettes and rules.</summary>
     public static class ShapesCompactGeneration
     {
-        public const int MinimumArrows = 40;
-        public const int MaximumArrows = 50;
-        public const int MaximumSide = 34;
+        public const int MinimumArrows = 36;
+        public const int MaximumArrows = 48;
+        public const int MaximumSide = 32;
         private const int Attempts = 12;
 
         /// <summary>Returns the expected authored color for one cell of the compact silhouette.</summary>
@@ -61,7 +61,7 @@ namespace ArrowSwarm.Modes.Editor
 
         private static List<PuzzleArrowData> SelectArrows(int index, Color[,] tiles, int width, int height, int filled)
         {
-            int target = Mathf.Clamp(Mathf.Min(42 + index / 8, filled * 2 / 5), MinimumArrows, MaximumArrows);
+            int target = Mathf.Clamp(Mathf.Min(38 + index / 7, filled * 2 / 5), MinimumArrows, MaximumArrows);
             int packetLimit = Mathf.Clamp(Mathf.CeilToInt(filled * 2f / target), 2, 8);
             List<PuzzleArrowData> best = null;
             float bestScore = float.NegativeInfinity;

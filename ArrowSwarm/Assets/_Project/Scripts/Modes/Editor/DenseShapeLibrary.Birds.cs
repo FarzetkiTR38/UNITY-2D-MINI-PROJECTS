@@ -8,7 +8,7 @@ namespace ArrowSwarm.Modes.Editor
         {
             bool head=E(x,y,.24f,.54f,.38f,.37f);
             bool beak=E(x,y,.63f,.4f,.29f,.24f);
-            bool tail=T(x,y,-.48f,-.15f,.2f,-.37f,-.64f,-.98f);
+            bool tail=T(x,y,-.52f,-.15f,.2f,-.37f,-.56f,-.93f);
             bool perch=C(x,y,-.74f,-.58f,.6f,-.58f,.08f);
             if (!E(x,y,-.13f,-.06f,.48f,.6f)&&!head&&!beak&&!tail&&!perch) return Color.clear;
             if (perch) return H(0xB78350);
@@ -24,8 +24,8 @@ namespace ArrowSwarm.Modes.Editor
             bool neck=C(x,y,.06f,.03f,.35f,.35f,.15f)||C(x,y,.35f,.35f,.25f,.65f,.15f);
             bool head=E(x,y,.31f,.7f,.23f,.21f);
             bool beak=T(x,y,.43f,.74f,.84f,.53f,.5f,.44f);
-            bool legs=C(x,y,-.3f,-.28f,-.32f,-.9f,.085f)||C(x,y,-.02f,-.28f,.12f,-.62f,.085f)
-                ||C(x,y,.12f,-.62f,.04f,-.88f,.085f)||C(x,y,-.45f,-.9f,-.27f,-.9f,.075f);
+            bool legs=C(x,y,-.32f,-.28f,-.34f,-.88f,.1f)||C(x,y,-.01f,-.28f,.17f,-.57f,.1f)
+                ||C(x,y,.17f,-.57f,.04f,-.72f,.1f)||C(x,y,-.47f,-.88f,-.31f,-.88f,.085f);
             if (!body&&!neck&&!head&&!beak&&!legs) return Color.clear;
             if (E(x,y,.35f,.75f,.085f,.1f)||beak&&x>.63f) return Ink;
             if (beak||legs) return H(0xDA9872);
@@ -57,9 +57,9 @@ namespace ArrowSwarm.Modes.Editor
             if (!fan&&!body&&!head&&!feet) return Color.clear;
             if (feet||T(x,y,.13f,.44f,.38f,.31f,.13f,.25f)) return H(0xD49B39);
             if (head&&Eyes(x,y,.105f,.46f,.07f)) return Ink;
-            if (body||head) return H(0x4778BB);
-            bool spot=E(a,y,.62f,.29f,.19f,.23f)||E(a,y,.35f,.64f,.17f,.2f)||E(x,y,0,.75f,.17f,.2f);
-            bool eye=E(a,y,.62f,.29f,.095f,.12f)||E(a,y,.35f,.64f,.085f,.1f)||E(x,y,0,.75f,.085f,.1f);
+            if (body||head) return H(0x396FB9);
+            bool spot=E(a,y,.62f,.29f,.20f,.235f)||E(a,y,.35f,.64f,.18f,.21f)||E(x,y,0,.75f,.18f,.19f);
+            bool eye=E(a,y,.62f,.29f,.105f,.13f)||E(a,y,.35f,.64f,.1f,.115f)||E(x,y,0,.75f,.09f,.105f);
             if (eye) return H(0x355D96);
             if (spot) return H(0xD9B74C);
             return H(0x4FA77B);

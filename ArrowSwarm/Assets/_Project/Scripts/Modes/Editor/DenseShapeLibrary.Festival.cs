@@ -49,11 +49,11 @@ namespace ArrowSwarm.Modes.Editor
         {
             bool house=T(x,y,-.47f,-.88f,.47f,-.88f,.22f,.52f)||T(x,y,-.47f,-.88f,.22f,.52f,-.22f,.52f);
             bool roof=T(x,y,-.38f,.4f,.38f,.4f,0,.83f);
-            bool blades=C(x,y,-.7f,-.22f,.7f,.8f,.14f)||C(x,y,-.7f,.8f,.7f,-.22f,.14f);
+            bool blades=C(x,y,-.72f,-.24f,.72f,.82f,.145f)||C(x,y,-.72f,.82f,.72f,-.24f,.145f);
             bool hub=E(x,y,0,.29f,.2f,.2f);
             if (!house&&!roof&&!blades&&!hub) return Color.clear;
             if (hub) return H(0xD6AE64);
-            if (blades) return x*y<0?H(0xAD9169):H(0xC8AF7F);
+            if (blades) return x*(y-.29f)<0?H(0x7585B0):H(0x8AA7C1);
             if (roof) return H(0xBF788B);
             if (R(x,y,0,-.67f,.14f,.24f)||R(x,y,0,-.16f,.12f,.15f)) return H(0x768CAF);
             return H(0xC5A382);

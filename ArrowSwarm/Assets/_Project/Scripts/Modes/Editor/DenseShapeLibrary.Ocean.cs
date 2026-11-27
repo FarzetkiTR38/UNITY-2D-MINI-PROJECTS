@@ -18,30 +18,30 @@ namespace ArrowSwarm.Modes.Editor
         private static Color Turtle(float x,float y)
         {
             float a=Mathf.Abs(x);
-            bool shell=E(x,y,0,-.12f,.62f,.68f);
-            bool head=E(x,y,0,.66f,.3f,.3f);
+            bool shell=E(x,y,0,-.14f,.61f,.64f);
+            bool head=E(x,y,0,.67f,.32f,.29f);
             bool front=C(a,y,.45f,.22f,.76f,.44f,.17f);
             bool rear=C(a,y,.4f,-.46f,.7f,-.67f,.16f);
             bool tail=C(x,y,0,-.66f,0,-.89f,.09f);
             if (!shell&&!head&&!front&&!rear&&!tail) return Color.clear;
             if (head&&Eyes(x,y,.145f,.74f,.09f)) return Ink;
             if (head||front||rear||tail) return H(0x88C66D);
-            if (!E(x,y,0,-.12f,.51f,.57f)) return H(0x286D63);
-            if (a/.31f+Mathf.Abs(y+.12f)/.39f<1.35f) return H(0xCCBC57);
+            if (!E(x,y,0,-.14f,.48f,.51f)) return H(0x286D63);
+            if (a/.35f+Mathf.Abs(y+.14f)/.4f<1.35f) return H(0xCCBC57);
             return a>.28f?H(0x408D68):H(0x6CB16C);
         }
         private static Color Whale(float x,float y)
         {
             bool body=E(x,y,-.24f,-.04f,.7f,.44f);
             bool peduncle=C(x,y,.29f,-.07f,.6f,.13f,.14f);
-            bool upper=T(x,y,.55f,.12f,.43f,.59f,.65f,.4f);
-            bool outer=T(x,y,.58f,.12f,.98f,.37f,.89f,.06f);
+            bool upper=T(x,y,.56f,.16f,.39f,.67f,.64f,.51f);
+            bool outer=T(x,y,.56f,.16f,.97f,.51f,.88f,.24f);
             bool fin=C(x,y,-.03f,-.24f,.15f,-.6f,.13f);
             if (!body&&!peduncle&&!upper&&!outer&&!fin) return Color.clear;
             if (E(x,y,-.57f,.13f,.11f,.125f)) return Ink;
             if (fin) return H(0x346D9C);
             if (upper||outer) return H(0x3789B8);
-            if (E(x,y,-.28f,-.32f,.57f,.21f)) return H(0x8ECBD7);
+            if (E(x,y,-.31f,-.32f,.55f,.27f)) return H(0x8ECBD7);
             return H(0x4C9FCA);
         }
         private static Color Crab(float x,float y)
@@ -62,7 +62,7 @@ namespace ArrowSwarm.Modes.Editor
         private static Color Seahorse(float x,float y)
         {
             bool head=E(x,y,-.03f,.57f,.33f,.3f);
-            bool snout=R(x,y,.4f,.55f,.35f,.15f);
+            bool snout=R(x,y,.39f,.55f,.33f,.16f);
             bool neck=C(x,y,-.12f,.4f,-.27f,.05f,.19f);
             bool belly=E(x,y,-.1f,-.1f,.36f,.45f);
             bool curl=E(x,y,.04f,-.62f,.46f,.3f);
@@ -71,7 +71,7 @@ namespace ArrowSwarm.Modes.Editor
             if (!head&&!snout&&!neck&&!belly&&!curl&&!crest&&!fin) return Color.clear;
             if (E(x,y,.04f,.65f,.105f,.12f)) return Ink;
             if (fin||crest) return H(0xA64F8F);
-            if (E(x,y,.18f,-.64f,.22f,.13f)) return H(0xAD5687);
+            if (E(x,y,.24f,-.59f,.16f,.12f)) return Color.clear;
             if (curl||x>-.1f&&y<.31f) return H(0xEAB25C);
             if (y<.24f&&Mathf.Repeat(y+1f,.34f)<.1f) return H(0xC46691);
             return H(0xE48B9A);

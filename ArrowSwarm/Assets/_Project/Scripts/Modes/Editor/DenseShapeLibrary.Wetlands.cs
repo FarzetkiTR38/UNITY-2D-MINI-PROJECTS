@@ -21,8 +21,8 @@ namespace ArrowSwarm.Modes.Editor
         private static Color Swan(float x,float y)
         {
             bool head=E(x,y,.37f,.65f,.25f,.23f);
-            bool neck=C(x,y,.27f,-.3f,.01f,.02f,.15f)||C(x,y,.01f,.02f,.1f,.45f,.15f)
-                ||C(x,y,.1f,.45f,.35f,.65f,.15f);
+            bool neck=C(x,y,.27f,-.3f,-.04f,.07f,.17f)||C(x,y,-.04f,.07f,.05f,.49f,.17f)
+                ||C(x,y,.05f,.49f,.35f,.65f,.17f);
             bool beak=T(x,y,.54f,.73f,.94f,.57f,.55f,.47f);
             bool tail=T(x,y,-.49f,-.3f,-.91f,.02f,-.76f,-.63f);
             bool wing=T(x,y,-.57f,-.35f,-.24f,.12f,.21f,-.37f);
@@ -77,13 +77,13 @@ namespace ArrowSwarm.Modes.Editor
         {
             float a=Mathf.Abs(x);
             bool legs=C(a,y,.4f,.15f,.87f,.32f,.09f)||C(a,y,.45f,-.18f,.91f,-.25f,.09f)
-                ||C(a,y,.39f,-.45f,.78f,-.71f,.09f);
+                ||C(a,y,.34f,-.44f,.78f,-.71f,.13f);
             bool head=E(x,y,0,.6f,.33f,.28f);
             if (!E(x,y,0,-.1f,.7f,.76f)&&!head&&!legs) return Color.clear;
             if (Eyes(x,y,.15f,.66f,.08f)) return White;
-            if (head||legs||a<.07f||E(a,y,.36f,.24f,.17f,.18f)
-                ||E(a,y,.42f,-.2f,.17f,.18f)||E(a,y,.26f,-.58f,.14f,.14f)) return Ink;
-            return H(0xD85767);
+            if (head||legs||a<.055f||E(a,y,.35f,.24f,.175f,.19f)
+                ||E(a,y,.41f,-.22f,.18f,.19f)||E(a,y,.24f,-.59f,.145f,.145f)) return Ink;
+            return H(0xE34E66);
         }
         private static Color Dragonfly(float x,float y)
         {

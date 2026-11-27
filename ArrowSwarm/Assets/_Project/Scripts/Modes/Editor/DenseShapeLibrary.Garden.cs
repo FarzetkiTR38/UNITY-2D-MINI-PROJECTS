@@ -43,7 +43,7 @@ namespace ArrowSwarm.Modes.Editor
         }
         private static Color Sunflower(float x,float y)
         {
-            bool stem=C(x,y,0,-.08f,0,-.94f,.085f);
+            bool stem=C(x,y,0,-.08f,0,-.91f,.115f);
             bool leaves=E(x,y,-.3f,-.56f,.35f,.16f)||E(x,y,.28f,-.72f,.32f,.15f);
             float dx=x,dy=y-.3f,r=Mathf.Sqrt(dx*dx+dy*dy),angle=Mathf.Atan2(dy,dx);
             bool flower=r<.57f+.1f*Mathf.Cos(angle*12f);
@@ -57,7 +57,7 @@ namespace ArrowSwarm.Modes.Editor
             bool flower=E(x,y,0,.32f,.57f,.48f)&&y<.59f;
             bool petals=T(x,y,-.56f,.39f,-.57f,.9f,-.1f,.48f)||T(x,y,-.27f,.45f,0,.96f,.27f,.45f)
                 ||T(x,y,.1f,.48f,.57f,.9f,.56f,.39f);
-            bool stem=C(x,y,0,.03f,0,-.93f,.075f);
+            bool stem=C(x,y,0,.03f,0,-.9f,.105f);
             bool leaves=C(x,y,-.02f,-.72f,-.53f,-.43f,.13f)||C(x,y,.02f,-.62f,.51f,-.31f,.13f);
             if (!flower&&!petals&&!stem&&!leaves) return Color.clear;
             if (!flower&&!petals) return x<0?H(0x69AB78):H(0x8ABF80);
