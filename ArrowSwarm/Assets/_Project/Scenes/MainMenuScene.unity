@@ -15680,8 +15680,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 222, y: 0}
-  m_SizeDelta: {x: 430, y: 900}
+  m_AnchoredPosition: {x: 228, y: 0}
+  m_SizeDelta: {x: 414, y: 884}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &334763558
 CanvasRenderer:
@@ -15711,9 +15711,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Mehmet Ertosun\nMehmet G\xFCnba\u015F\nMert Musa Yal\xE7\u0131n\nMuhammed
+  m_text: "Mamadou Kindy Bah\nMehmet Ertosun\nMehmet G\xFCnba\u015F\nMert Musa Yal\xE7\u0131n\nMuhammed
     Ali Ak\nMuhammed Emin Polat\nMuhammed Emin Pi\u015Fkin\nMurat Yal\xE7\u0131n\nMustafa
-    Yal\xE7\u0131n\nOnur Soysal\n\xD6zlem Ahbe\nY\u0131ld\u0131z Yal\xE7\u0131n\nYi\u011Fit
+    Yal\xE7\u0131n\n\xD6zlem Ahbe\n\u015Eeniz Do\u011Fan\nY\u0131ld\u0131z Yal\xE7\u0131n\nYi\u011Fit
     Bayramo\u011Flu"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7428427740b043c419edeac1e2425da2, type: 2}
@@ -15741,20 +15741,20 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38
+  m_fontSize: 37
   m_fontSizeBase: 38
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 22.800001
-  m_fontSizeMax: 38
+  m_fontSizeMin: 34
+  m_fontSizeMax: 37
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 18
+  m_lineSpacing: 45
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -52136,6 +52136,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1576247567}
   - {fileID: 1592995293}
   - {fileID: 334763557}
   m_Father: {fileID: 370389705}
@@ -55747,6 +55748,7 @@ MonoBehaviour:
   - "\u0130layda Cankurtaran"
   - "Kerem Kizila\u011Fa\xE7"
   - "Kutlu G\xFCrc\xFCo\u011Flu"
+  - Mahsa Omidvar
   - Mamadou Kindy Bah
   - Mehmet Ertosun
   - "Mehmet G\xFCnba\u015F"
@@ -55756,8 +55758,8 @@ MonoBehaviour:
   - "Muhammed Emin Pi\u015Fkin"
   - "Murat Yal\xE7\u0131n"
   - "Mustafa Yal\xE7\u0131n"
-  - Onur Soysal
   - "\xD6zlem Ahbe"
+  - "\u015Eeniz Do\u011Fan"
   - "Y\u0131ld\u0131z Yal\xE7\u0131n"
   - "Yi\u011Fit Bayramo\u011Flu"
   _columns:
@@ -73331,6 +73333,102 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedInputField
   _lightSelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
   _darkSelectionColor: {r: 0.16, g: 0.34, b: 0.54, a: 0.82}
+--- !u!1 &1576247566
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1576247567}
+  - component: {fileID: 1576247570}
+  - component: {fileID: 1576247569}
+  - component: {fileID: 1576247568}
+  m_Layer: 0
+  m_Name: ColumnDivider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1576247567
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576247566}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1126393236}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 2.5, y: 795}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1576247568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576247566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dec3b16e81224fc47970a316b5a0d085, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
+  _role: 5
+  _customLightColor: {r: 0.29, g: 0.52, b: 0.76, a: 0.37}
+  _customDarkColor: {r: 0.32, g: 0.63, b: 0.96, a: 0.37}
+  _materialOnly: 0
+  _preserveAlpha: 1
+  _lightSprite: {fileID: 0}
+  _darkSprite: {fileID: 0}
+  _darkMaterial: {fileID: 0}
+--- !u!114 &1576247569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576247566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.29, g: 0.52, b: 0.76, a: 0.37}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1576247570
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576247566}
+  m_CullTransparentMesh: 1
 --- !u!1 &1581142275
 GameObject:
   m_ObjectHideFlags: 0
@@ -73944,8 +74042,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -222, y: 0}
-  m_SizeDelta: {x: 430, y: 900}
+  m_AnchoredPosition: {x: -207, y: 0}
+  m_SizeDelta: {x: 414, y: 884}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1592995294
 CanvasRenderer:
@@ -73977,8 +74075,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Ali Tekir\nAsl\u0131 Hakl\u0131\nAsl\u0131han Yal\xE7\u0131n\nBurak K\xFC\xE7\xFCkg\xF6l\nCaner
     Da\u011Fc\u0131\nCeren Yal\xE7\u0131n\nDeniz Baki Kele\u015F\nEmre \xD6lmez\nHikmet
-    Efe\n\u0130layda Cankurtaran\nKerem Kizila\u011Fa\xE7\nKutlu G\xFCrc\xFCo\u011Flu\nMamadou
-    Kindy Bah"
+    Efe\n\u0130layda Cankurtaran\nKerem Kizila\u011Fa\xE7\nKutlu G\xFCrc\xFCo\u011Flu\nMahsa
+    Omidvar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7428427740b043c419edeac1e2425da2, type: 2}
   m_sharedMaterial: {fileID: 2164040, guid: 7428427740b043c419edeac1e2425da2, type: 2}
@@ -74005,20 +74103,20 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38
+  m_fontSize: 37
   m_fontSizeBase: 38
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 22.800001
-  m_fontSizeMax: 38
+  m_fontSizeMin: 34
+  m_fontSizeMax: 37
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 18
+  m_lineSpacing: 45
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0

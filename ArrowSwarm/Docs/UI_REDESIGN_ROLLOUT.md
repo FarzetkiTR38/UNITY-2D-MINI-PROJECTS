@@ -118,3 +118,10 @@ The November 10 follow-up simplifies the Home logo and compacts all 50 Shapes bo
 - [x] Add the native captures to `Captures/UIRollout/SettingsFooterIcons/index.html`. The verification logs sit beside the captures.
 
 Resume at the existing numbered board approval gate.
+
+## Destekçiler paneli
+
+- [x] Gönderilen 26 isim sahneye sırasıyla eklendi. İki 13 kişilik sütun sola hizalandı, satır araları açıldı ve ince bir ayraç eklendi.
+- [x] Unity MCP’de 1080×1920 ve 1080×2400, açık ve koyu tema, Türkçe ve İngilizce doğrulandı. İsimler ve Türkçe karakterler sığıyor. Ayarlar’daki Destekçiler kartı, geri ve kapat düğmeleri gerçek tıklama yoluyla çalışıyor. [Önce/sonra görüntülerini aç](http://127.0.0.1:8200/#%2Fcaptures%2FUIRollout%2FSupportersRefresh%2Findex.html)
+
+Sonraki Destekçiler düzenlemesinde MainMenuScene içindeki SupportersUI listesini kullan.
