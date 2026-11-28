@@ -20,7 +20,9 @@ namespace ArrowSwarm.Modes.Editor
                 for (int i = 0; i < shapes.Length; i++)
                 {
                     EditorUtility.DisplayProgressBar("Dense puzzle campaigns", "Validating level " + (i + 1) + "/50", i / 50f);
-                    shapes[i] = DenseCampaignGeneration.CreateShape(i); shifts[i] = DenseCampaignGeneration.CreateColorShift(i);
+                    var original = AssetDatabase.LoadAssetAtPath<PuzzleLevel>(U.Data + "Shapes_" + (i + 1) + ".asset");
+                    shapes[i] = ShapesCompactGeneration.Create(i, original);
+                    shifts[i] = DenseCampaignGeneration.CreateColorShift(i);
                 }
                 for (int i = 0; i < shapes.Length; i++)
                 {

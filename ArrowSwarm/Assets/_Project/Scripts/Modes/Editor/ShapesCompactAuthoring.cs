@@ -21,7 +21,7 @@ namespace ArrowSwarm.Modes.Editor
 
         /// <summary>Starts the production compact catalog authoring pass.</summary>
         [MenuItem("Arrow Swarm/Puzzles/Build Compact 50 Shapes")]
-        public static void Begin() => Begin("Captures/UIRollout/Nov10/ShapesAuthoring");
+        public static void Begin() => Begin("Captures/ShapesClarity/authoring");
 
         /// <summary>Generates one in-memory candidate per editor update, then updates the existing assets.</summary>
         public static void Begin(string reportFolder)
