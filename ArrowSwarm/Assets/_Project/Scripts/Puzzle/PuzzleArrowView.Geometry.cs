@@ -7,6 +7,8 @@ namespace ArrowSwarm.Puzzle
     public sealed partial class PuzzleArrowView
     {
         private const float GeometryEpsilon = .0001f;
+        [Tooltip("Use the Defense arrow's native round joins and end the shaft at the center of its triangle.")]
+        [SerializeField] private bool _useDefenseStroke;
         private Vector3[] _strokePoints;
         private Vector3[] _strokeUpload;
         private float[] _strokeDistances;
@@ -17,6 +19,11 @@ namespace ArrowSwarm.Puzzle
 
         private void MeasureHeadInset()
         {
+            if (_useDefenseStroke)
+            {
+                _headInset = _headForwardOffset;
+                return;
+            }
             Sprite sprite = _filledHead.sprite;
             if (_measuredHead != sprite)
             {
@@ -57,8 +64,8 @@ namespace ArrowSwarm.Puzzle
         private void PrepareStroke()
         {
             if (_curveSteps == 0) _curveSteps = Mathf.Max(2, _body.numCornerVertices);
-            _body.numCornerVertices = 0;
-            int capacity = _path.Length * (_curveSteps + 1) + 2;
+            if (!_useDefenseStroke) _body.numCornerVertices = 0;
+            int capacity = _useDefenseStroke ? _path.Length : _path.Length * (_curveSteps + 1) + 2;
             if (_strokePoints == null || _strokePoints.Length < capacity)
             {
                 _strokePoints = new Vector3[capacity];
@@ -75,6 +82,11 @@ namespace ArrowSwarm.Puzzle
                 Vector3 incoming = (_path[i] - _path[i - 1]).normalized;
                 Vector3 outgoing = (_path[i + 1] - _path[i]).normalized;
                 if (Vector3.Dot(incoming, outgoing) > 1f - GeometryEpsilon) continue;
+                if (_useDefenseStroke)
+                {
+                    AddStrokePoint(_path[i], i);
+                    continue;
+                }
                 float radius = Mathf.Min(strokeRadius, .5f);
                 // Keep a tangent-aligned head join without restoring a sharp corner when a large head covers it.
                 float minimumRadius = GeometryEpsilon * (_curveSteps + 1) * 2f;
