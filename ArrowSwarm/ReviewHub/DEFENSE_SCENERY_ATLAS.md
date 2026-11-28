@@ -13,4 +13,9 @@ Onaylanan 31 arka plan `ee0c7a40` commit’iyle Savunma kataloğundaki mevcut `t
 
 Yerel Unity kareleri ve test çıktıları `Captures/DefenseSceneryApproval/native/` altında. Önceki dokuların yerel yedeği `Captures/DefenseSceneryApproval/work/pre-atlas/` altında. Galeri, görselleri yerel önizleme sunucusundan açar.
 
-Bu çalışma tamamlandı. Bir tema için düzenleme istenirse galerideki temanın mevcut dokusunu ve iki çözünürlükteki Unity karelerini temel al.
+## İsabet videoları
+
+- [x] Yeni zeminlerle 31 temanın tamamı, Mantar Korusu dahil, Unity MCP üzerinden 1080×1920 Game View’da yeniden kaydedildi. 386 gerçek isabet ve efektin göründüğü 1.319 kare doğrulandı. Efektler yol veya alt HUD ile çakışmadı.
+- [x] Aynı galeride **İsabet videosu** ve **Yakın plan** seçenekleri eklendi. Chrome 31 tam sahne ve 31 yakın plan videonun tümünü oynattı ve seçilen zamana ilerledi.
+
+Yerel MP4 dosyaları ve çekim özeti `Captures/DefenseSceneryApproval/native/hits/` altında. Bir tema tekrar çekilecekse aynı bölümde geçerli okla gerçek isabet üret, ardından yalnızca o temanın tam sahne ve yakın plan kayıtlarını yenile.
