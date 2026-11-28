@@ -16,16 +16,12 @@ namespace ArrowSwarm.Arrow
         /// <summary>Raised from the second consecutive kill of one arrow (world position, kill count).</summary>
         public static event Action<Vector3, int> OnComboReached;
 
-        /// <summary>Signals a damaging contact with a living mob, including lethal hits.</summary>
-        public static event Action OnProjectileHit;
-
         /// <summary>Applies the arrow's damage to the mob and advances the arrow's chain on a kill.</summary>
         public static void Hit(Arrow arrow, MobUnit mob)
         {
             if (arrow == null || mob == null) return;
             int damage = arrow.GetDamage();
             var health = mob.Health;
-            if (mob.IsAlive && health != null && damage > 0) OnProjectileHit?.Invoke();
             bool lethal = mob.IsAlive && health != null && health.CurrentHP <= damage;
             if (!lethal) { mob.TakeDamage(damage); return; }
 
