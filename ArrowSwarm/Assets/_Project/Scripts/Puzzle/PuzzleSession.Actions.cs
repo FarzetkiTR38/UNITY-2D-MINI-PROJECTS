@@ -3,6 +3,7 @@ namespace ArrowSwarm.Puzzle
     using System.Collections;
     using ArrowSwarm.Ads;
     using ArrowSwarm.Audio;
+    using ArrowSwarm.Core;
     using ArrowSwarm.Data;
     using ArrowSwarm.Modes;
     using UnityEngine;
@@ -10,21 +11,6 @@ namespace ArrowSwarm.Puzzle
     /// <summary>Per-arrow shots, exclusive frame rotation and scene-safe reward callbacks.</summary>
     public sealed partial class PuzzleSession
     {
-        /// <summary>Finds the nearest stationary path within the configured radius plus finger tolerance.</summary>
-        public void Tap(Vector2 world, float fingerTolerance = 0f)
-        {
-            if (!Ready) return;
-            int best = -1;
-            float distance = Mathf.Max(_config.HitRadius, Mathf.Min(_config.HitRadius + fingerTolerance, _config.MaxTouchRadius));
-            for (int i = 0; i < _views.Length; i++)
-            {
-                if (_removed[i] || _inFlight[i]) continue;
-                float d = _views[i].DistanceTo(world);
-                if (d < distance) { distance = d; best = i; }
-            }
-            if (best >= 0) { if (RocketArmed) FireRocket(best); else Fire(best); }
-        }
-
         /// <summary>Starts a stationary arrow; Shapes accepts other shots while this one is moving.</summary>
         public void Fire(int index)
         {
@@ -49,12 +35,12 @@ namespace ArrowSwarm.Puzzle
             float distance = blocked ? Mathf.Max(.1f, Mathf.Min(obstacle - _config.StrokeWidth, wallDistance + _config.WallOffset - _config.StrokeWidth) - view.HeadForwardOffset)
                 : wallDistance + view.Length + _config.WallOffset + _config.HeadSize;
             float speed = blocked ? _config.Speed : Mathf.Max(_config.Speed, distance / _config.MaximumFlightDuration);
-            if (!blocked) { _removed[index] = true; Remaining--; AudioManager.Instance?.PlayArrowFire(false); }
+            if (!blocked) { _removed[index] = true; Remaining--; AudioManager.Instance?.PlayArrowFire(false); ArrowSwarm.Core.HapticManager.TriggerLight(); }
             float travel = 0;
             while (travel < distance) { travel = Mathf.Min(distance, travel + Time.deltaTime * speed); view.RenderTravel(travel); yield return null; }
             if (blocked)
             {
-                Lives = Mathf.Max(0, Lives - 1); AudioManager.Instance?.PlayArrowWrong(); Notify();
+                Lives = Mathf.Max(0, Lives - 1); AudioManager.Instance?.PlayArrowWrong(); ArrowSwarm.Core.HapticManager.TriggerWarning(); Notify();
                 if (version != _version) yield break;
                 while (travel > 0) { travel = Mathf.Max(0, travel - Time.deltaTime * _config.Speed); view.RenderTravel(travel); yield return null; }
             }
@@ -104,10 +90,11 @@ namespace ArrowSwarm.Puzzle
             if (won)
             {
                 AudioManager.Instance?.PlayLevelWin();
+                ArrowSwarm.Core.HapticManager.TriggerSuccess();
                 if (!_awarded && !Preview) { _awarded = true; DataManager.Instance.CompletePuzzleLevel(_mode, LevelNumber, Lives, _catalog.Count); }
                 SetMessage(LastLevel ? "puzzle_campaign_complete" : "puzzle_cleared");
             }
-            else AudioManager.Instance?.PlayLevelLose();
+            else { AudioManager.Instance?.PlayLevelLose(); ArrowSwarm.Core.HapticManager.TriggerHeavy(); }
             Notify();
         }
 
@@ -126,11 +113,11 @@ namespace ArrowSwarm.Puzzle
             }
             var solution = PuzzleSolver.Solve(Level, _removed, Orientation, Turns);
             if (!solution.Solvable || solution.Steps.Count == 0) { SetMessage("puzzle_restart_hint"); Notify(); return; }
-            if (!Preview && DataManager.Instance.PlayerData.tipCount <= 0)
+            if (CanUseRewards && DataManager.Instance.PlayerData.tipCount <= 0)
             { HintPromptOpen = true; Notify(); return; }
             int action = solution.Steps[0];
             RememberHintSuggestion(action);
-            if (!Preview) DataManager.Instance.ModifyTipCount(-1);
+            if (CanUseRewards) DataManager.Instance.ModifyTipCount(-1);
             SetMessage(action < 0 ? "puzzle_hint_rotate" : "puzzle_hint_arrow");
             if (action >= 0) _views[action].Highlight(true);
             AudioManager.Instance?.PlaySkillTips(); Notify();

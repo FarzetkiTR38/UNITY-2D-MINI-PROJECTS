@@ -27,7 +27,7 @@ namespace ArrowSwarm.Data
             if (_cachedEntries == null || count <= 0) return rows;
             foreach (var entry in _cachedEntries)
             {
-                if (entry == null) continue;
+                if (entry == null || IsHiddenPlayer(entry.PlayerId)) continue;
                 var copy = CopyDisplayEntry(entry);
                 copy.IsPlayer = entry.IsPlayer;
                 rows.Add(copy);

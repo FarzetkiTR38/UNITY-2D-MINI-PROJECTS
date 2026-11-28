@@ -4,6 +4,7 @@ namespace ArrowSwarm.Core.Editor
     using System.Collections.Generic;
     using ArrowSwarm.Arrow;
     using ArrowSwarm.Grid;
+    using ArrowSwarm.Modes;
     using ArrowSwarm.Modes.Editor;
     using ArrowSwarm.Utils;
     using UnityEditor;
@@ -24,6 +25,8 @@ namespace ArrowSwarm.Core.Editor
         private static IEnumerator _routine;
         private static float _waitUntil;
         private static int _clicks, _failures, _touchId = 900;
+        private static Arrow _lastClicked;
+        private static bool _lastClickClear;
         private static Touchscreen _screen;
         private static QualityUIVerificationState _data;
         private static string _debugJson;
@@ -32,15 +35,18 @@ namespace ArrowSwarm.Core.Editor
 
         /// <summary>Runs the verification; Play Mode must already be active.</summary>
         [MenuItem("ArrowSwarm/Verification/Tap Gesture (Play Mode)")]
-        public static void Run()
+        public static void Run() => StartVerification(Steps(), infiniteLives: true);
+
+        private static void StartVerification(IEnumerator steps, bool infiniteLives)
         {
             if (!Application.isPlaying || _routine != null) { UnityEngine.Debug.LogWarning("[ArrowSwarm] Tap verification needs Play Mode."); return; }
-            Results.Clear(); _clicks = 0; _failures = 0;
+            Results.Clear(); _clicks = 0; _failures = 0; _lastClicked = null; _waitUntil = 0f;
+            _puzzlePreview = PuzzleLaunch.Preview; _puzzleMode = PuzzleLaunch.PreviewMode; _puzzleLevel = PuzzleLaunch.PreviewLevel;
             _data = new QualityUIVerificationState();
             var debug = DebugManager.Instance; _debugJson = JsonUtility.ToJson(debug);
             var so = new SerializedObject(debug);
             so.FindProperty("_useDebugLevel").boolValue = true; so.FindProperty("_debugLevel").intValue = 40;
-            so.FindProperty("_infiniteLives").boolValue = true; so.ApplyModifiedPropertiesWithoutUndo();
+            so.FindProperty("_infiniteLives").boolValue = infiniteLives; so.ApplyModifiedPropertiesWithoutUndo();
             // Injected events must reach the game even when the Game view is not focused.
             _editorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
             _backgroundBehavior = InputSystem.settings.backgroundBehavior;
@@ -48,11 +54,16 @@ namespace ArrowSwarm.Core.Editor
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             _screen = InputSystem.AddDevice<Touchscreen>("TapGestureTestScreen");
             Arrow.OnArrowClicked += CountClick;
-            _routine = Steps(); Routines.Clear(); Routines.Push(_routine);
+            _routine = steps; Routines.Clear(); Routines.Push(_routine);
             EditorApplication.update += Tick;
         }
 
-        private static void CountClick(Arrow arrow, bool clear) => _clicks++;
+        private static void CountClick(Arrow arrow, bool clear)
+        {
+            _clicks++;
+            _lastClicked = arrow;
+            _lastClickClear = clear;
+        }
 
         private static void Tick()
         {
@@ -143,6 +154,9 @@ namespace ArrowSwarm.Core.Editor
             InputSystem.settings.backgroundBehavior = _backgroundBehavior;
             if (DebugManager.HasInstance) JsonUtility.FromJsonOverwrite(_debugJson, DebugManager.Instance);
             if (LevelManager.HasInstance) LevelManager.Instance.CleanupLevel();
+            PuzzleLaunch.Preview = _puzzlePreview;
+            PuzzleLaunch.PreviewMode = _puzzleMode;
+            PuzzleLaunch.PreviewLevel = _puzzleLevel;
             _data?.Dispose();
             bool restored = _data != null && _data.IsRestored(); _data = null;
             Check(restored, "player data and preferences restored");

@@ -54,6 +54,10 @@ namespace ArrowSwarm.Grid
         /// </summary>
         public void DrawPointGrid()
         {
+            bool useOriginalDots = DefenseThemePresentation.Current == null;
+            if (_dotsContainer != null) _dotsContainer.gameObject.SetActive(useOriginalDots);
+            if (!useOriginalDots) return;
+
             if (_gridManager == null)
             {
                 _gridManager = GridManager.Instance;

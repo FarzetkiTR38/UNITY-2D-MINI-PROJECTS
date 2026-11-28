@@ -1,5 +1,7 @@
 # ArrowSwarm · Yayına kalan işler
 
+[23 Kasım 2026 tarihli güncel Play ve pazarlama kaydı](EXECUTION_20261123.md)
+
 **18 Kasım 2026 · Google Play üretim yayını beklemeli.** Mağaza ve ilk hafta pazarlama paketi hazır. Optimize AAB yerelde imza ve paket kontrollerini geçti. Üretimden önce reklam izni, veri beyanı, gerçek cihaz testi ve Play Console erişimi kapanmalı.
 
 [Mağaza ve yayın haftası paketini indir](ReleaseKit_20261118/ArrowSwarm_Yayin_Marketing_TR_EN.zip) · [Sıralı kontrol listesi](LAUNCH_CHECKLIST.csv) · [Önizleme](ReleaseKit_20261118/index.html)

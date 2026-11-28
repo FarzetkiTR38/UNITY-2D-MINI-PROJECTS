@@ -85,7 +85,9 @@ namespace ArrowSwarm.Audio
             if (mob == null) return;
             if (_fatalMarkerFrame != Time.frameCount) { _pendingFatalDamage.Clear(); _fatalMarkerFrame = Time.frameCount; }
             _pendingFatalDamage[mob] = new FatalDamageMarker(mob);
-            PlayMobDie();
+            // Consecutive kills of one arrow climb a note ladder instead of a random pitch.
+            int step = ArrowCombo.CurrentKillStep;
+            if (step > 0) PlayComboKill(step); else PlayMobDie();
         }
 
         private void HandleMobDamaged(Mob mob, int damage)

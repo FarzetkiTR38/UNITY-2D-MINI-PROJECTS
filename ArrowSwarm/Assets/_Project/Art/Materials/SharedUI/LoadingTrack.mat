@@ -19,7 +19,7 @@ Material:
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
-  m_LockedProperties: 
+  m_LockedProperties:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -31,9 +31,10 @@ Material:
     m_Floats:
     - _Chevrons: 0
     - _ColorMask: 15
+    - _CornerFraction: 1
     - _Flow: 0
-    - _Frame: 1
-    - _Gloss: 0.1
+    - _Frame: 0.9
+    - _Gloss: 0.12
     - _RimPixels: 3
     - _Stencil: 0
     - _StencilComp: 8
@@ -42,9 +43,9 @@ Material:
     - _StencilWriteMask: 255
     - _UseUIAlphaClip: 0
     m_Colors:
-    - _BottomColor: {r: 0.015, g: 0.06, b: 0.18, a: 1}
+    - _BottomColor: {r: 0.047058824, g: 0.13333334, b: 0.28627452, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _RimColor: {r: 0.12, g: 0.7, b: 1, a: 1}
-    - _TopColor: {r: 0.08, g: 0.2, b: 0.4, a: 1}
+    - _RimColor: {r: 0.09803922, g: 0.49411765, b: 0.9019608, a: 1}
+    - _TopColor: {r: 0.20392157, g: 0.3019608, b: 0.46666667, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

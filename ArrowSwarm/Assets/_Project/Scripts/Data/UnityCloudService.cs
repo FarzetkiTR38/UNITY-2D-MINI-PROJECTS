@@ -133,8 +133,8 @@ namespace ArrowSwarm.Data
 
             try
             {
-                // Primary sorting: Level (multiplied by 10,000), Secondary sorting: Stars
-                double score = (double)highestLevel * 10000.0 + totalStars;
+                // Primary sorting: total stars of every mode; the Defense level breaks ties.
+                double score = LeaderboardScore.Encode(highestLevel, totalStars);
 
                 var metadata = new ScoreMetadata
                 {
@@ -199,17 +199,9 @@ namespace ArrowSwarm.Data
                             country = meta.country;
                             if (!string.IsNullOrEmpty(meta.name)) name = meta.name;
                         }
-                        catch
-                        {
-                            level = (int)(entry.Score / 10000.0);
-                            stars = (int)(entry.Score % 10000.0);
-                        }
+                        catch { LeaderboardScore.Decode(entry.Score, out level, out stars); }
                     }
-                    else
-                    {
-                        level = (int)(entry.Score / 10000.0);
-                        stars = (int)(entry.Score % 10000.0);
-                    }
+                    else LeaderboardScore.Decode(entry.Score, out level, out stars);
 
                     if (string.IsNullOrEmpty(name))
                     {

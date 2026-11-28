@@ -111,6 +111,9 @@ namespace ArrowSwarm.Tutorial
             gameObject.SetActive(true);
             SetCompletionBackdrop(false);
             if (_bannerGroup != null) _bannerGroup.alpha = 1f;
+            if (_skipButton != null) _skipButton.gameObject.SetActive(true);
+            var overlayGroup = GetComponent<CanvasGroup>();
+            if (overlayGroup != null) overlayGroup.blocksRaycasts = false;
             if (_completeCard != null) _completeCard.SetActive(false);
         }
 

@@ -24,7 +24,7 @@ namespace ArrowSwarm.Data
             {
                 foreach (var cached in _cachedEntries)
                 {
-                    if (cached == null) continue;
+                    if (cached == null || IsHiddenPlayer(cached.PlayerId)) continue;
                     // Cloud services determine this flag by authenticated player ID, never by nickname.
                     if (cached.IsPlayer)
                     {
@@ -38,9 +38,9 @@ namespace ArrowSwarm.Data
                     else entries.Add(CopyDisplayEntry(cached));
                 }
             }
-            if (!playerFound) entries.Add(player);
-            return entries.OrderByDescending(entry => entry.HighestLevel)
-                .ThenByDescending(entry => entry.TotalStars).Take(count).ToList();
+            if (!playerFound && !IsCurrentPlayerHidden()) entries.Add(player);
+            LeaderboardScore.Sort(entries);
+            return entries.Take(count).ToList();
         }
 
         private static LeaderboardEntry CopyDisplayEntry(LeaderboardEntry entry)

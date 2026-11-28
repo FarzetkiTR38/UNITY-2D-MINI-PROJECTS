@@ -9,6 +9,17 @@ namespace ArrowSwarm.Data
     public partial class LeaderboardManager
     {
         private Task _currentSynchronization;
+        private const int FetchWindow = 50;
+        private const string FORMULA_KEY = "ArrowSwarm_LeaderboardFormula";
+
+        /// <summary>After a ranking rule change, queues one resubmission of the current progress.</summary>
+        private static void QueueResubmitAfterFormulaChange()
+        {
+            if (PlayerPrefs.GetInt(FORMULA_KEY, 0) >= LeaderboardScore.FormulaVersion) return;
+            PlayerPrefs.SetInt(FORMULA_KEY, LeaderboardScore.FormulaVersion);
+            PlayerPrefs.SetInt(PENDING_SYNC_KEY, 1);
+            PlayerPrefs.Save();
+        }
 
         private async Task<List<LeaderboardEntry>> RefreshCoreAsync(int count, bool retryPending)
         {
@@ -22,10 +33,17 @@ namespace ArrowSwarm.Data
                 {
                     if (retryPending && PlayerPrefs.GetInt(PENDING_SYNC_KEY, 0) == 1)
                         await SynchronizeCurrentWithoutRefreshAsync();
-                    var scores = await _cloudService.FetchTopScoresAsync(count);
+                    // Older entries may still carry the previous packing, so fetch a wider page and order it locally.
+                    var scores = await _cloudService.FetchTopScoresAsync(Mathf.Max(count, FetchWindow));
                     if (scores != null)
                     {
-                        int rank = await _cloudService.FetchPlayerRankAsync();
+                        int hiddenAbove = RemoveHiddenPlayers(scores);
+                        LeaderboardScore.Sort(scores);
+                        int rank = IsCurrentPlayerHidden() ? -1 : await _cloudService.FetchPlayerRankAsync();
+                        int listed = scores.FindIndex(entry => entry != null && entry.IsPlayer);
+                        if (listed >= 0) rank = listed + 1;
+                        // Outside the fetched page, every hidden row removed from it ranked above this player.
+                        else if (rank > 0) rank = UnityEngine.Mathf.Max(1, rank - hiddenAbove);
                         _cachedEntries = scores;
                         _cachedPlayerRank = rank;
                         _lastSuccessfulRefreshUtc = DateTime.UtcNow;

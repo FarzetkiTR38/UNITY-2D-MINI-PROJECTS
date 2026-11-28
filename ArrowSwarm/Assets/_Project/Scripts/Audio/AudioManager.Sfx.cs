@@ -40,7 +40,7 @@ namespace ArrowSwarm.Audio
         public long GetSfxPlaybackCount(AudioClip clip) => clip != null && _acceptedSfxPlays.TryGetValue(clip, out long count) ? count : 0;
 
         /// <summary>Starts one bounded effect voice. The legacy ignoreMute argument is retained; global mute always wins.</summary>
-        public void PlaySFX(AudioClip clip, float pitch = 1f, float volumeScale = 1f, bool ignoreMute = false)
+        public void PlaySFX(AudioClip clip, float pitch = 1f, float volumeScale = 1f, bool ignoreMute = false, bool exactPitch = false)
         {
             if (clip == null) return;
             if (AudioMuted || _sfxVolume <= 0f || volumeScale <= 0f) { SfxDroppedCount++; return; }
@@ -57,7 +57,8 @@ namespace ArrowSwarm.Audio
             var voice = _sfxSources[index];
             voice.Stop();
             voice.clip = clip;
-            voice.pitch = Mathf.Clamp(pitch * Random.Range(1f - mix.PitchVariation, 1f + mix.PitchVariation), .01f, 3f);
+            float variation = exactPitch ? 0f : mix.PitchVariation;
+            voice.pitch = Mathf.Clamp(pitch * Random.Range(1f - variation, 1f + variation), .01f, 3f);
             voice.priority = mix.Priority;
             _voiceGains[index] = mix.Gain * volumeScale;
             _voiceProtected[index] = mix.UseReservedVoices;

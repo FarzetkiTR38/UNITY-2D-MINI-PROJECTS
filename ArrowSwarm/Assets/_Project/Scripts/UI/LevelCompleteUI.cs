@@ -105,8 +105,11 @@ namespace ArrowSwarm.UI
             int currentLives = GameManager.Instance != null ? GameManager.Instance.CurrentLives : 3;
             int starsEarned = Mathf.Clamp(currentLives, 0, 3);
 
-            DataManager.Instance?.SetLevelStars(level, starsEarned);
-            DataManager.Instance?.UnlockNextLevel(level);
+            if (MapSceneController.ActiveTest == null)
+            {
+                DataManager.Instance?.SetLevelStars(level, starsEarned);
+                DataManager.Instance?.UnlockNextLevel(level);
+            }
 
             // Animate popup open and sequence stars pop-in
             if (_canvasGroup != null)
@@ -188,6 +191,11 @@ namespace ArrowSwarm.UI
             AudioManager.Instance?.PlayButtonClick();
             InputManager.Instance?.BlockInput(0.35f);
             Hide(instant: true);
+            if (MapSceneController.ActiveTest != null)
+            {
+                LevelManager.Instance?.NextLevel();
+                return;
+            }
             int currentLevel = DataManager.Instance?.PlayerData != null ? DataManager.Instance.PlayerData.currentLevel : 1;
             if (ArrowSwarm.Ads.AdManager.Instance != null)
             {
@@ -212,7 +220,7 @@ namespace ArrowSwarm.UI
             AudioManager.Instance?.PlayButtonClick();
             InputManager.Instance?.BlockInput(0.35f);
             Hide(instant: true);
-            MainMenuUI.OpenLevelsOnLoad = true;
+            if (MapSceneController.ActiveTest == null) MainMenuUI.OpenLevelsOnLoad = true;
             GameManager.Instance?.GoToMainMenu();
         }
     }

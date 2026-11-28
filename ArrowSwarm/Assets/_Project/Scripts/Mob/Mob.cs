@@ -8,7 +8,7 @@ namespace ArrowSwarm.Mob
     /// Main mob component that coordinates MobHealth, MobMovement, and MobVisuals.
     /// Handles initialization, scaling, damage, death, and pool recycling.
     /// </summary>
-    public class Mob : MonoBehaviour
+    public partial class Mob : MonoBehaviour
     {
         [SerializeField] private int _mobId;
 
@@ -64,8 +64,9 @@ namespace ArrowSwarm.Mob
             transform.localScale = Vector3.one * scaleFactor;
 
             _health?.Initialize(hp);
-            _visuals?.Initialize(hp);
+            _visuals?.Initialize(hp, scaleFactor);
             _movement?.StartMoving(speed);
+            StartSpawnPop();
 
             // Subscribe to events
             if (_health != null) _health.OnDeath += HandleDeath;
@@ -109,6 +110,7 @@ namespace ArrowSwarm.Mob
             var pathFollower = _movement?.GetComponent<Path.PathFollower>();
             if (pathFollower != null) pathFollower.OnDirectionChanged -= HandleDirectionChanged;
 
+            StopSpawnPop();
             _health?.ResetHealth();
             _movement?.ResetMovement();
             _visuals?.ResetVisuals();

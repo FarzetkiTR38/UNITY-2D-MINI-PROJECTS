@@ -1,5 +1,6 @@
 namespace ArrowSwarm.Puzzle
 {
+    using System;
     using UnityEngine;
 
     /// <summary>Width-aware head overlap and cached rounded stroke geometry for puzzle arrows.</summary>
@@ -7,6 +8,7 @@ namespace ArrowSwarm.Puzzle
     {
         private const float GeometryEpsilon = .0001f;
         private Vector3[] _strokePoints;
+        private Vector3[] _strokeUpload;
         private float[] _strokeDistances;
         private int _strokeCount, _curveSteps;
         private float _headInset;
@@ -88,6 +90,8 @@ namespace ArrowSwarm.Puzzle
                 }
             }
             AddStrokePoint(_path[_path.Length - 1], _length);
+            if (_strokeUpload == null || _strokeUpload.Length <= _strokeCount)
+                _strokeUpload = new Vector3[Mathf.NextPowerOfTwo(_strokeCount + 1)];
         }
 
         private void AddStrokePoint(Vector3 point, float distance)
@@ -102,26 +106,40 @@ namespace ArrowSwarm.Puzzle
         private void RenderStroke(float begin, float end)
         {
             if (end - begin < GeometryEpsilon) { _body.positionCount = 0; return; }
-            int count = 2;
-            for (int i = 1; i < _strokeCount; i++)
-                if (_strokeDistances[i] > begin && _strokeDistances[i] < end) count++;
+
+            // Cached distances follow the path. Endpoints bracket a single contiguous copy.
+            int beginIndex = FindStrokeBoundary(begin);
+            int endIndex = FindStrokeBoundary(end);
+            int first = beginIndex;
+            while (first < endIndex && _strokeDistances[first] <= begin) first++;
+            int count = endIndex - first + 2;
+
+            _strokeUpload[0] = StrokePointAt(begin, beginIndex);
+            Array.Copy(_strokePoints, first, _strokeUpload, 1, count - 2);
+            _strokeUpload[count - 1] = StrokePointAt(end, endIndex);
+
             _body.positionCount = count;
-            int index = 0;
-            _body.SetPosition(index++, StrokePointAt(begin));
-            for (int i = 1; i < _strokeCount; i++)
-                if (_strokeDistances[i] > begin && _strokeDistances[i] < end)
-                    _body.SetPosition(index++, _strokePoints[i]);
-            _body.SetPosition(index, StrokePointAt(end));
+            _body.SetPositions(_strokeUpload);
         }
 
-        private Vector3 StrokePointAt(float distance)
+        private int FindStrokeBoundary(float distance)
+        {
+            int left = 1, right = _strokeCount;
+            while (left < right)
+            {
+                int middle = left + (right - left) / 2;
+                if (_strokeDistances[middle] < distance) left = middle + 1;
+                else right = middle;
+            }
+            return left;
+        }
+
+        private Vector3 StrokePointAt(float distance, int next)
         {
             if (distance >= _length) return PointAt(distance);
-            for (int i = 1; i < _strokeCount; i++)
-                if (distance <= _strokeDistances[i])
-                    return Vector3.Lerp(_strokePoints[i - 1], _strokePoints[i],
-                        Mathf.InverseLerp(_strokeDistances[i - 1], _strokeDistances[i], distance));
-            return _strokePoints[_strokeCount - 1];
+            if (next == _strokeCount) return _strokePoints[_strokeCount - 1];
+            return Vector3.Lerp(_strokePoints[next - 1], _strokePoints[next],
+                Mathf.InverseLerp(_strokeDistances[next - 1], _strokeDistances[next], distance));
         }
     }
 }

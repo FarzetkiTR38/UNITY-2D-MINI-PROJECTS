@@ -83,15 +83,15 @@ namespace ArrowSwarm.UI
             if (_loseLevel != null) _loseLevel.text = FormatLevel("puzzle_level_failed", "Level {0} Failed", session.LevelNumber);
             if (_nextLabel != null)
             {
-                string key = session.LastLevel ? "win_levels" : "win_next_level";
+                string key = session.LastLevel ? (session.Practice ? "pause_retry" : "win_levels") : "win_next_level";
                 var localized = _nextLabel.GetComponent<LocalizedText>();
                 if (localized != null) localized.SetKey(key);
-                else _nextLabel.text = Translate(key, session.LastLevel ? "LEVELS" : "NEXT LEVEL");
+                else _nextLabel.text = Translate(key, session.LastLevel ? (session.Practice ? "RETRY" : "LEVELS") : "NEXT LEVEL");
             }
             if (_continue != null)
             {
-                _continue.gameObject.SetActive(session.CanContinue && !session.Preview);
-                _continue.interactable = session.CanContinue && !session.Preview;
+                _continue.gameObject.SetActive(session.CanContinue);
+                _continue.interactable = session.CanContinue;
             }
             if (_watchHint != null) _watchHint.interactable = session.HintPromptOpen;
             if (openingWin) AnimateWinStars(Mathf.Clamp(session.Lives, 0, 3));
@@ -122,7 +122,10 @@ namespace ArrowSwarm.UI
         private void CloseHint() { Click(); PuzzleSession.Active?.CloseHintPrompt(); }
         private void Levels()
         {
-            Click(); MainMenuUI.OpenLevelsOnLoad = true; PuzzleSession.Active?.Menu();
+            Click();
+            var session = PuzzleSession.Active;
+            if (session == null || !session.Practice) MainMenuUI.OpenLevelsOnLoad = true;
+            session?.Menu();
         }
         private void SoundChanged(bool value)
         {

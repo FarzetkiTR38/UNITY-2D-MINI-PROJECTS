@@ -7,6 +7,7 @@ namespace ArrowSwarm.UI
     /// <summary>Plays the menu popup entrance forward or backward from its current progress.</summary>
     internal sealed class MenuPanelTransition
     {
+        private const float MaxStep = 1f / 30f;
         private Coroutine _routine;
         private RectTransform _dialog;
         private Vector3 _restScale;
@@ -67,7 +68,9 @@ namespace ArrowSwarm.UI
             while (_progress != target)
             {
                 yield return null;
-                _progress = Mathf.MoveTowards(_progress, target, Time.unscaledDeltaTime / UIPopupAnimator.DefaultOpenDuration);
+                // Opening a panel can stall its first frame (layout, fonts); cap the step so the pop-in stays visible.
+                float step = Mathf.Min(Time.unscaledDeltaTime, MaxStep);
+                _progress = Mathf.MoveTowards(_progress, target, step / UIPopupAnimator.DefaultOpenDuration);
                 UIPopupAnimator.ApplyOpenProgress(_dialog, group, _restScale, _progress);
             }
 

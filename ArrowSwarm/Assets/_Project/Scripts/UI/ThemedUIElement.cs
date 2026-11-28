@@ -61,7 +61,7 @@ namespace ArrowSwarm.UI
         }
 
         /// <summary>Refreshes newly enabled or pooled graphics from the saved theme.</summary>
-        public void ApplyCurrentTheme() => ApplyTheme(ThemeManager.CurrentTheme);
+        public void ApplyCurrentTheme() => ApplyTheme(ThemeManager.VisualTheme);
 
         /// <summary>Switches authored variants, preserving dynamic opacity and sprite state.</summary>
         public void ApplyTheme(ThemeMode mode)

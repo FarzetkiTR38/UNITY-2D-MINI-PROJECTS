@@ -35,13 +35,13 @@ namespace ArrowSwarm.Modes.Editor
         private static Color Anchor(float x,float y)
         {
             float a=Mathf.Abs(x);
-            bool ring=E(x,y,0,.66f,.27f,.28f);
-            bool shaft=R(x,y,0,-.12f,.11f,.7f);
-            bool bar=C(x,y,-.52f,.25f,.52f,.25f,.09f);
+            bool ring=E(x,y,0,.64f,.31f,.3f);
+            bool shaft=R(x,y,0,-.12f,.125f,.7f);
+            bool bar=C(x,y,-.49f,.24f,.49f,.24f,.11f);
             bool arms=C(a,y,.03f,-.71f,.58f,-.52f,.12f)||C(a,y,.58f,-.52f,.76f,-.08f,.12f);
             bool tips=T(a,y,.49f,-.2f,.91f,-.17f,.76f,.13f);
             if (!ring&&!shaft&&!bar&&!arms&&!tips) return Color.clear;
-            if (E(x,y,0,.67f,.12f,.13f)) return H(0xE5BE6A);
+            if (E(x,y,0,.66f,.145f,.135f)) return Color.clear;
             if (tips) return H(0x72C4CD);
             if (x<-.03f) return H(0x7CBBD5);
             return H(0x4D92BB);

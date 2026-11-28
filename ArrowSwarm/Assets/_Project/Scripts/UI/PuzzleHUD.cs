@@ -59,12 +59,12 @@ namespace ArrowSwarm.UI
             int count = DataManager.Instance.PlayerData.tipCount;
             _hintCount.text = count.ToString();
             _hintCount.transform.parent.gameObject.SetActive(count > 0);
-            _hintAdBadge.SetActive(count <= 0 && !s.Preview);
+            _hintAdBadge.SetActive(count <= 0 && s.CanUseRewards);
             _hint.interactable = s.Idle;
             _pause.interactable = s.Lives > 0 && !s.Won && !s.Lost && !s.HintPromptOpen && !s.RocketPromptOpen;
             _rotationBar.SetActive(s.Mode == GameModeId.ColorShift);
             _turns.text = s.Turns.ToString();
-            if (_rocket != null) _rocket.interactable = s.Idle && (s.RocketCharges > 0 || !s.Preview);
+            if (_rocket != null) _rocket.interactable = s.Idle && (s.RocketCharges > 0 || s.CanUseRewards);
             if (_rocketCount != null) _rocketCount.text = s.RocketCharges.ToString();
             if (_rotationButton != null) _rotationButton.interactable = s.Ready && s.Turns > 0;
             _instruction.text = s.RocketNeeded ? Text("puzzle_rocket_needed", "Use the rocket to rescue an arrow") :

@@ -304,7 +304,7 @@ namespace ArrowSwarm.UI
             AudioManager.Instance?.PlayButtonClick();
             InputManager.Instance?.BlockInput(0.35f);
             Hide(instant: true);
-            MainMenuUI.OpenLevelsOnLoad = true;
+            if (MapSceneController.ActiveTest == null) MainMenuUI.OpenLevelsOnLoad = true;
             GameManager.Instance?.GoToMainMenu();
         }
 

@@ -15,7 +15,7 @@ namespace ArrowSwarm.Arrow
     ///    and slithers back in reverse to its resting position.
     /// </summary>
     [RequireComponent(typeof(Arrow))]
-    public class ArrowMovement : MonoBehaviour
+    public partial class ArrowMovement : MonoBehaviour
     {
         private enum MovementMode
         {
@@ -76,7 +76,9 @@ namespace ArrowSwarm.Arrow
         /// Starts the slithering arrow movement along its unified trajectory:
         /// Tail -> Head -> Grid Exit -> Reverse Enemy Path.
         /// </summary>
-        public void StartMovement(Arrow arrow, Vector2 gridExitPoint)
+        /// <param name="followMobDirection">When true the arrow turns the other way on the path and runs to the finish
+        /// with the mobs (the rainbow twin), instead of back toward the spawn portal.</param>
+        public void StartMovement(Arrow arrow, Vector2 gridExitPoint, bool followMobDirection = false)
         {
             _arrow = arrow;
             arrow.Visuals?.StopFeedback();
@@ -111,8 +113,11 @@ namespace ArrowSwarm.Arrow
                 _trajectory.Add(gridExitPoint);
             }
 
-            // Step C: Add reverse enemy path waypoints
-            var reversePath = ArrowSwarm.Path.PathManager.Instance?.GetArrowPathWaypoints(gridExitPoint);
+            // Step C: Add enemy path waypoints (reverse toward the portal, or forward for the rainbow twin)
+            var pathManager = ArrowSwarm.Path.PathManager.Instance;
+            var reversePath = pathManager == null ? null : followMobDirection
+                ? pathManager.GetForwardPathWaypoints(gridExitPoint)
+                : pathManager.GetArrowPathWaypoints(gridExitPoint);
             if (reversePath != null)
             {
                 for (int i = 0; i < reversePath.Count; i++)
@@ -130,20 +135,7 @@ namespace ArrowSwarm.Arrow
                 return;
             }
 
-            // 2. Compute cumulative distance table along the trajectory
-            _trajectoryDistances.Clear();
-            _trajectoryDistances.Add(0f);
-            for (int i = 1; i < _trajectory.Count; i++)
-            {
-                float segmentDist = Vector2.Distance(_trajectory[i], _trajectory[i - 1]);
-                _trajectoryDistances.Add(_trajectoryDistances[i - 1] + segmentDist);
-            }
-
-            _totalTrajectoryLength = _trajectoryDistances[_trajectoryDistances.Count - 1];
-
-            // Resting arrow body length corresponds to the distance between Tail and Head
-            _bodyLength = _trajectoryDistances[n - 1];
-            _currentHeadDistance = _bodyLength;
+            PrepareTrajectory(n);
             _isMoving = true;
 
             // Set initial position and rotation
@@ -202,18 +194,8 @@ namespace ArrowSwarm.Arrow
                 return;
             }
 
-            _trajectoryDistances.Clear();
-            _trajectoryDistances.Add(0f);
-            for (int i = 1; i < _trajectory.Count; i++)
-            {
-                float segmentDist = Vector2.Distance(_trajectory[i], _trajectory[i - 1]);
-                _trajectoryDistances.Add(_trajectoryDistances[i - 1] + segmentDist);
-            }
-
-            _totalTrajectoryLength = _trajectoryDistances[_trajectoryDistances.Count - 1];
-            _bodyLength = _trajectoryDistances[n - 1];
+            PrepareTrajectory(n);
             _maxForwardDistance = _totalTrajectoryLength;
-            _currentHeadDistance = _bodyLength;
             _isMoving = true;
         }
 
@@ -241,6 +223,8 @@ namespace ArrowSwarm.Arrow
             {
                 _isMoving = false;
                 _mode = MovementMode.None;
+                // A long frame can jump past the end without a final draw; never leave the last body on the path.
+                _arrow?.Visuals?.UpdateSlitheringBody(null, transform.position, transform.rotation, false);
                 CompleteMovement();
                 return;
             }
@@ -248,26 +232,7 @@ namespace ArrowSwarm.Arrow
             bool isHeadActive = _currentHeadDistance <= _totalTrajectoryLength;
             float clampedHeadDist = Mathf.Min(_currentHeadDistance, _totalTrajectoryLength);
 
-            Vector2 headPos = SamplePolyline(clampedHeadDist, out Vector2 headTangent);
-            Vector2 tailPos = SamplePolyline(tailDistance, out _);
-
-            Quaternion headRot = transform.rotation;
-            if (headTangent.sqrMagnitude > 0.001f)
-            {
-                float rawAngle = Mathf.Atan2(headTangent.y, headTangent.x) * Mathf.Rad2Deg - 90f;
-                float snappedAngle = Mathf.Round(rawAngle / 90f) * 90f;
-                headRot = Quaternion.Euler(0, 0, snappedAngle);
-            }
-
-            ExtractSubPolyline(tailDistance, clampedHeadDist, tailPos, headPos);
-
-            transform.position = new Vector3(headPos.x, headPos.y, 0f);
-            transform.rotation = headRot;
-
-            if (_arrow != null && _arrow.Visuals != null)
-            {
-                _arrow.Visuals.UpdateSlitheringBody(_bodyPointsBuffer, new Vector3(headPos.x, headPos.y, -0.05f), headRot, isHeadActive);
-            }
+            RenderSlither(tailDistance, clampedHeadDist, isHeadActive);
         }
 
         private void UpdateBlockedBounce()
@@ -320,26 +285,7 @@ namespace ArrowSwarm.Arrow
             }
 
             float tailDistance = Mathf.Max(0f, _currentHeadDistance - _bodyLength);
-            Vector2 headPos = SamplePolyline(_currentHeadDistance, out Vector2 headTangent);
-            Vector2 tailPos = SamplePolyline(tailDistance, out _);
-
-            Quaternion headRot = transform.rotation;
-            if (headTangent.sqrMagnitude > 0.001f)
-            {
-                float rawAngle = Mathf.Atan2(headTangent.y, headTangent.x) * Mathf.Rad2Deg - 90f;
-                float snappedAngle = Mathf.Round(rawAngle / 90f) * 90f;
-                headRot = Quaternion.Euler(0, 0, snappedAngle);
-            }
-
-            ExtractSubPolyline(tailDistance, _currentHeadDistance, tailPos, headPos);
-
-            transform.position = new Vector3(headPos.x, headPos.y, 0f);
-            transform.rotation = headRot;
-
-            if (_arrow != null && _arrow.Visuals != null)
-            {
-                _arrow.Visuals.UpdateSlitheringBody(_bodyPointsBuffer, new Vector3(headPos.x, headPos.y, -0.05f), headRot, true);
-            }
+            RenderSlither(tailDistance, _currentHeadDistance, true);
         }
 
         private void CompleteBlockedBounce()
@@ -353,63 +299,10 @@ namespace ArrowSwarm.Arrow
             complete?.Invoke();
         }
 
-        private Vector2 SamplePolyline(float targetDist, out Vector2 tangent)
-        {
-            if (_trajectory.Count == 0)
-            {
-                tangent = Vector2.up;
-                return Vector2.zero;
-            }
-            if (targetDist <= 0f)
-            {
-                tangent = _trajectory.Count > 1 ? (_trajectory[1] - _trajectory[0]).normalized : Vector2.up;
-                return _trajectory[0];
-            }
-            if (targetDist >= _totalTrajectoryLength)
-            {
-                int last = _trajectory.Count - 1;
-                tangent = (_trajectory[last] - _trajectory[last - 1]).normalized;
-                return _trajectory[last];
-            }
-
-            for (int i = 0; i < _trajectoryDistances.Count - 1; i++)
-            {
-                if (targetDist >= _trajectoryDistances[i] && targetDist <= _trajectoryDistances[i + 1])
-                {
-                    float segLen = _trajectoryDistances[i + 1] - _trajectoryDistances[i];
-                    float t = segLen > 0.0001f ? (targetDist - _trajectoryDistances[i]) / segLen : 0f;
-                    tangent = (_trajectory[i + 1] - _trajectory[i]).normalized;
-                    return Vector2.Lerp(_trajectory[i], _trajectory[i + 1], t);
-                }
-            }
-
-            tangent = Vector2.up;
-            return _trajectory[_trajectory.Count - 1];
-        }
-
-        private void ExtractSubPolyline(float sTail, float sHead, Vector2 tailPos, Vector2 headPos)
-        {
-            _bodyPointsBuffer.Clear();
-            _bodyPointsBuffer.Add(new Vector3(tailPos.x, tailPos.y, 0f));
-
-            for (int i = 0; i < _trajectoryDistances.Count; i++)
-            {
-                float d = _trajectoryDistances[i];
-                if (d > sTail + 0.01f && d < sHead - 0.01f)
-                {
-                    _bodyPointsBuffer.Add(new Vector3(_trajectory[i].x, _trajectory[i].y, 0f));
-                }
-            }
-
-            _bodyPointsBuffer.Add(new Vector3(headPos.x, headPos.y, 0f));
-        }
-
         private void RotateArrow(Vector2 dir)
         {
             if (dir == Vector2.zero) return;
-            float rawAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-            float snappedAngle = Mathf.Round(rawAngle / 90f) * 90f;
-            Quaternion targetRot = Quaternion.Euler(0, 0, snappedAngle);
+            Quaternion targetRot = SnapHeadRotation(dir);
             transform.rotation = targetRot;
 
             if (_arrow != null && _arrow.Visuals != null && _arrow.Visuals.HeadTransform != null)
@@ -433,7 +326,7 @@ namespace ArrowSwarm.Arrow
             // Most trigger contacts are not mobs; TryGetComponent avoids the null-result overhead.
             if (other.TryGetComponent(out ArrowSwarm.Mob.Mob mob))
             {
-                mob.TakeDamage(_arrow.GetDamage());
+                ArrowCombo.Hit(_arrow, mob);
             }
         }
 

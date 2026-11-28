@@ -7,10 +7,12 @@ namespace ArrowSwarm.Core
     /// Assigned via Inspector — no magic numbers in code.
     /// </summary>
     [CreateAssetMenu(fileName = "GameConfig", menuName = "ArrowSwarm/GameConfig")]
-    public class GameConfig : ScriptableObject
+    public partial class GameConfig : ScriptableObject
     {
         [Header("Lives")]
         [SerializeField] private int _maxLives = 3;
+        [Tooltip("How many times a Defense attempt can be continued after Game Over by watching a rewarded ad.")]
+        [SerializeField, Min(0)] private int _maxRevivesPerLevel = 1;
 
         [Header("Arrow")]
         [SerializeField] private float _arrowMoveSpeed = 15f;
@@ -51,8 +53,10 @@ namespace ArrowSwarm.Core
         [SerializeField, Min(0.05f)] private float _flickMaxSeconds = 0.28f;
         [Tooltip("Extra finger tolerance around arrow paths when the touched cell is empty.")]
         [SerializeField, Min(0f)] private float _arrowTouchToleranceMm = 2.5f;
-        [Tooltip("Upper bound of that tolerance in grid cells, so neighbors are never stolen.")]
+        [Tooltip("Maximum reach for a nearby arrow, in grid cells.")]
         [SerializeField, Range(0.5f, 1f)] private float _arrowTouchMaxCells = 0.72f;
+        [Tooltip("Maximum distance advantage, in grid cells, of a blocked path over a nearby fireable path at an ambiguous tap.")]
+        [SerializeField, Range(0f, 0.25f)] private float _arrowNeighborBiasCells = 0.18f;
 
         [Header("Timing")]
         [SerializeField] private float _mobSpawnDelay = 2.5f;
@@ -71,6 +75,9 @@ namespace ArrowSwarm.Core
         // --- Properties ---
         /// <summary>Maximum number of lives per level.</summary>
         public int MaxLives => _maxLives;
+
+        /// <summary>Rewarded-ad continues allowed per Defense attempt.</summary>
+        public int MaxRevivesPerLevel => _maxRevivesPerLevel;
 
         /// <summary>Arrow movement speed in units/second.</summary>
         public float ArrowMoveSpeed => _arrowMoveSpeed;
@@ -142,6 +149,8 @@ namespace ArrowSwarm.Core
         public float ArrowTouchToleranceMm => _arrowTouchToleranceMm;
         /// <summary>Maximum touch tolerance in grid cells.</summary>
         public float ArrowTouchMaxCells => _arrowTouchMaxCells;
+        /// <summary>Maximum distance difference allowed when preferring a nearby fireable arrow at a cell boundary.</summary>
+        public float ArrowNeighborBiasCells => _arrowNeighborBiasCells;
 
         /// <summary>Array of map data assets (5 maps, cyclic).</summary>
         public MapData[] Maps => _maps;

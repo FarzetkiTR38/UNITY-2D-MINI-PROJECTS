@@ -1,6 +1,7 @@
 namespace ArrowSwarm.Ads
 {
     using System;
+    using ArrowSwarm.Core;
     using ArrowSwarm.Utils;
     using UnityEngine;
 
@@ -14,11 +15,22 @@ namespace ArrowSwarm.Ads
         [SerializeField] private MonoBehaviour _adServiceProvider;
 
         [Header("Interstitial Pacing")]
-        [SerializeField] private float _interstitialCooldownSeconds = 90f;
+        [SerializeField] private float _interstitialCooldownSeconds = 600f;
         [SerializeField] private int _minLevelForInterstitials = 4;
 
         private IAdService _adService;
-        private float _lastInterstitialTime = -999f;
+        private float _lastInterstitialTime = float.NegativeInfinity;
+
+        /// <summary>Master switch (GameConfig &gt; Ads). Off: no ads at all, rewards are granted without an ad.</summary>
+        public static bool AdsEnabled
+        {
+            get
+            {
+                if (MapSceneController.ActiveTest != null) return false;
+                var config = ArrowSwarm.Core.GameManager.HasInstance ? ArrowSwarm.Core.GameManager.Instance.Config : null;
+                return config == null || config.AdsEnabled;
+            }
+        }
 
         protected override void OnSingletonAwake()
         {
@@ -27,7 +39,7 @@ namespace ArrowSwarm.Ads
 
         private void ResolveService()
         {
-            if (_adService != null) return;
+            if (_adService != null || MapSceneController.IsTestSession) return;
 
             if (_adServiceProvider is IAdService provider)
             {
@@ -70,6 +82,7 @@ namespace ArrowSwarm.Ads
         {
             ResolveService();
             if (_isShowingAd) { onRewardGranted?.Invoke(false); return; }
+            if (!AdsEnabled) { onRewardGranted?.Invoke(true); return; }
             int request = BeginRequest(onRewardGranted, null);
             try
             {
@@ -89,6 +102,7 @@ namespace ArrowSwarm.Ads
         public bool IsRewardedAdReady()
         {
             ResolveService();
+            if (!AdsEnabled) return !_isShowingAd;
             return !_isShowingAd && _adService != null && _adService.IsAdReady();
         }
 
@@ -98,7 +112,8 @@ namespace ArrowSwarm.Ads
         public void ShowInterstitialAd(Action onClosed)
         {
             ResolveService();
-            if (_isShowingAd) { onClosed?.Invoke(); return; }
+            // Remove Ads / Starter Pack owners never see interstitials; rewarded ads stay player-initiated.
+            if (_isShowingAd || Entitlements.AdsRemoved || !AdsEnabled) { onClosed?.Invoke(); return; }
             if (_adService != null && _adService.IsInterstitialAdReady())
             {
                 _lastInterstitialTime = Time.realtimeSinceStartup;
@@ -143,6 +158,7 @@ namespace ArrowSwarm.Ads
         public bool IsInterstitialAdReady()
         {
             ResolveService();
+            if (!AdsEnabled) return false;
             return !_isShowingAd && _adService != null && _adService.IsInterstitialAdReady();
         }
     }

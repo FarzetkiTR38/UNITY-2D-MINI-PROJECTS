@@ -17,8 +17,10 @@ namespace ArrowSwarm.Core
         public static event System.Action<ThemeMode> OnThemeChanged;
         /// <summary>Saved mode, also available before the manager's Start callback.</summary>
         public static ThemeMode CurrentTheme => DataManager.Instance?.PlayerData?.theme ?? ThemeMode.Light;
-        /// <summary>Whether the saved visual theme is dark.</summary>
-        public static bool IsDark => CurrentTheme == ThemeMode.Dark;
+        /// <summary>The palette shown in the active scene, independently of the saved preference.</summary>
+        public static ThemeMode VisualTheme => DefenseThemePresentation.Current != null ? ThemeMode.Light : CurrentTheme;
+        /// <summary>Whether the active scene uses the dark palette.</summary>
+        public static bool IsDark => VisualTheme == ThemeMode.Dark;
 
         private void OnEnable()
         {
@@ -51,6 +53,7 @@ namespace ArrowSwarm.Core
         public void ApplyTheme(ThemeMode theme)
         {
             _appliedTheme = theme;
+            if (DefenseThemePresentation.Current != null) theme = ThemeMode.Light;
             var camera = Camera.main ?? FindFirstObjectByType<Camera>();
             if (camera != null)
                 camera.backgroundColor = theme == ThemeMode.Dark ? _darkCameraColor : _lightCameraColor;

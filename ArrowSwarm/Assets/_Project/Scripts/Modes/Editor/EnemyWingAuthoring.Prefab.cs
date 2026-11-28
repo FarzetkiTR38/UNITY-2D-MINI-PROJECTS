@@ -22,7 +22,8 @@ namespace ArrowSwarm.Modes.Editor
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
-                var body = root.transform.Find("MobSprite").GetComponent<SpriteRenderer>();
+                var visuals = new SerializedObject(root.GetComponent<MobVisuals>());
+                var body = (SpriteRenderer)visuals.FindProperty("_spriteRenderer").objectReferenceValue;
                 var label = root.GetComponentInChildren<TextMeshPro>(); var collider = root.GetComponent<CircleCollider2D>();
                 string hp = EditorJsonUtility.ToJson(label), physics = EditorJsonUtility.ToJson(collider);
                 string labelPose = EditorJsonUtility.ToJson(label.transform);
@@ -34,7 +35,6 @@ namespace ArrowSwarm.Modes.Editor
                 animator.runtimeAnimatorController = controller; animator.applyRootMotion = false;
                 // Controller replacement releases the old sprite curve; assign the fixed body afterwards.
                 body.sprite = parts["MobBody"];
-                var visuals = new SerializedObject(root.GetComponent<MobVisuals>());
                 var extras = visuals.FindProperty("_additionalRenderers"); extras.arraySize = 2;
                 extras.GetArrayElementAtIndex(0).objectReferenceValue = left;
                 extras.GetArrayElementAtIndex(1).objectReferenceValue = right;

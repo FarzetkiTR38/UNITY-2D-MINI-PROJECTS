@@ -38,8 +38,14 @@ namespace ArrowSwarm.Path
         /// <summary>Multiplier defining how far the path wraps outside the grid points.</summary>
         public float PathOffsetMultiplier => _pathOffsetMultiplier;
 
+        /// <summary>Distance from the path center to the straight edge of the grid card.</summary>
+        public float LaneHalfWidth => (_pathOffsetMultiplier - 0.5f) * GridManager.Instance.PointSpacing;
+
+        /// <summary>World radius of the route centerline at the perimeter bends.</summary>
+        public float CornerRadius => LaneHalfWidth * 0.72f;
+
         /// <summary>
-        /// Initializes the path as a rectangle wrapping around the grid with clean spacing offset.
+        /// Initializes the perimeter route, rounding the corners between the portal endpoints.
         /// </summary>
         public void InitializePath(MapData mapData)
         {
@@ -64,9 +70,10 @@ namespace ArrowSwarm.Path
             _finishPoint = _spawnPoint;
             
             _waypoints.Add(_spawnPoint);
-            _waypoints.Add(tr); // Go Right
-            _waypoints.Add(br); // Go Down
-            _waypoints.Add(bl); // Go Left
+            float bend = CornerRadius;
+            AddCorner(tr, Vector2.left, Vector2.down, bend);
+            AddCorner(br, Vector2.up, Vector2.left, bend);
+            AddCorner(bl, Vector2.right, Vector2.up, bend);
             _waypoints.Add(_finishPoint); // Go Up to finish
 
             CalculateTotalLength();
@@ -84,7 +91,18 @@ namespace ArrowSwarm.Path
                 pathVis.DrawPath();
             }
 
-            LogDebug($"Path initialized as Rectangle: {_waypoints.Count} waypoints, Length={_totalPathLength:F1}");
+            LogDebug($"Path initialized: {_waypoints.Count} waypoints, Length={_totalPathLength:F1}");
+        }
+
+        private void AddCorner(Vector2 corner, Vector2 incoming, Vector2 outgoing, float bend)
+        {
+            Vector2 center = corner + (incoming + outgoing) * bend;
+            const int segments = 8;
+            for (int i = 0; i <= segments; i++)
+            {
+                float angle = i * (Mathf.PI * 0.5f / segments);
+                _waypoints.Add(center - bend * (Mathf.Sin(angle) * incoming + Mathf.Cos(angle) * outgoing));
+            }
         }
 
         /// <summary>
@@ -153,6 +171,22 @@ namespace ArrowSwarm.Path
             }
 
             return _finishPoint;
+        }
+
+        /// <summary>
+        /// Builds the forward route from the entry point to the finish, the same way the mobs walk.
+        /// Used by the rainbow twin so the two halves of the loop are cleared at once.
+        /// </summary>
+        public List<Vector2> GetForwardPathWaypoints(Vector2 entryWorldPos)
+        {
+            int closestSegmentIndex = FindClosestSegment(entryWorldPos);
+            var forwardPath = new List<Vector2> { GetClosestPointOnSegment(entryWorldPos, closestSegmentIndex) };
+            for (int i = closestSegmentIndex + 1; i < _waypoints.Count; i++)
+            {
+                forwardPath.Add(_waypoints[i]);
+            }
+
+            return forwardPath;
         }
 
         private int FindClosestSegment(Vector2 point)

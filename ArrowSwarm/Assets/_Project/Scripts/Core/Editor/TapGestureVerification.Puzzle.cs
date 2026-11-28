@@ -18,12 +18,7 @@ namespace ArrowSwarm.Core.Editor
 
         /// <summary>Runs the Shapes-mode tap verification; Play Mode must already be active.</summary>
         [MenuItem("ArrowSwarm/Verification/Tap Gesture Shapes (Play Mode)")]
-        public static void RunPuzzle()
-        {
-            _puzzlePreview = PuzzleLaunch.Preview; _puzzleMode = PuzzleLaunch.PreviewMode; _puzzleLevel = PuzzleLaunch.PreviewLevel;
-            Run();
-            Routines.Clear(); _routine = PuzzleSteps(); Routines.Push(_routine);
-        }
+        public static void RunPuzzle() => StartVerification(PuzzleSteps(), infiniteLives: true);
 
         private static IEnumerator PuzzleSteps()
         {
@@ -35,7 +30,6 @@ namespace ArrowSwarm.Core.Editor
             yield return PuzzleGesture("Shapes press/release within one frame fires", 1, Vector2.zero, 0f, false, 1);
             yield return PuzzleGesture("Shapes short press pulled 9mm fires", 2, Mm(9f), 0.12f, false, 1);
             yield return PuzzleGesture("Shapes long hold then 9mm slide does not fire", 3, Mm(9f), 0.6f, true, 0);
-            PuzzleLaunch.Preview = _puzzlePreview; PuzzleLaunch.PreviewMode = _puzzleMode; PuzzleLaunch.PreviewLevel = _puzzleLevel;
         }
 
         private static IEnumerator PuzzleGesture(string label, int index, Vector2 drag, float hold, bool moveLate, int expected)

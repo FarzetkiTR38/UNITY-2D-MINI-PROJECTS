@@ -4,7 +4,7 @@ namespace ArrowSwarm.Modes.Editor
     using System.Collections.Generic;
     using UnityEngine;
 
-    /// <summary>Resamples the original painted silhouettes onto a compact grid with complete 2x2 tiles.</summary>
+    /// <summary>Samples painted silhouettes onto compact boards with complete 2x2 tiles.</summary>
     internal static class ShapesCompactLayout
     {
         private const int ProbeSteps = 192;
@@ -89,12 +89,12 @@ namespace ArrowSwarm.Modes.Editor
             return filled >= 5 ? majority : Color.clear;
         }
 
-        // Fractional tile alignment keeps the slender sunflower stem and anchor crossbar continuous.
+        // Fractional tile alignment keeps the sunflower stem and anchor crossbar continuous.
         private static float VerticalTileOffset(int index) => index == 38 ? -.1f : index == 42 ? .2f : 0f;
 
         private static int GridLongSide(int index)
         {
-            // Narrow or detailed subjects need two extra tiles to retain their outlines and painted details.
+            // Reserve the largest grids for thin appendages and distinctive internal regions.
             switch (index)
             {
                 case 4:  // Starlight Rocket
@@ -106,9 +106,10 @@ namespace ArrowSwarm.Modes.Editor
                 case 42: // Ocean Anchor
                 case 46: // Triple Scoop
                 case 48: // Meadow Windmill
-                    return 34;
+                case 49: // Royal Peacock
+                    return 32;
                 default:
-                    return index < 15 ? 30 : 32;
+                    return index < 10 ? 28 : 30;
             }
         }
     }

@@ -31,13 +31,13 @@ namespace ArrowSwarm.Modes.Editor
         private static Color Penguin(float x,float y)
         {
             float a=Mathf.Abs(x);
-            bool body=Ellipse(x,y+.13f,.6f,.71f),head=Ellipse(x,y-.47f,.49f,.43f);
-            bool wings=Ellipse(a-.61f,y+.14f,.28f,.43f),feet=Ellipse(a-.32f,y+.82f,.29f,.15f);
+            bool body=Ellipse(x,y+.13f,.58f,.71f),head=Ellipse(x,y-.46f,.51f,.43f);
+            bool wings=Ellipse(a-.61f,y+.18f,.24f,.39f),feet=Ellipse(a-.33f,y+.82f,.27f,.16f);
             if (!body&&!head&&!wings&&!feet) return Color.clear;
-            if (feet||Ellipse(x,y-.28f,.2f,.13f)) return H(0xE8A139);
-            if (Ellipse(a-.22f,y-.57f,.105f,.125f)) return H(0x253356);
-            if (Ellipse(x,y+.18f,.42f,.52f)||Ellipse(a-.21f,y-.48f,.19f,.25f)) return H(0xA5CFE3);
-            return wings?H(0x234F7C):H(0x326A95);
+            if (feet||Ellipse(x,y-.24f,.23f,.16f)) return H(0xE8A139);
+            if (Ellipse(a-.22f,y-.49f,.115f,.13f)) return H(0x253356);
+            if (Ellipse(x,y+.22f,.43f,.51f)||Ellipse(a-.20f,y-.42f,.23f,.27f)) return H(0xA5CFE3);
+            return wings?H(0x285F91):H(0x2A4978);
         }
         private static Color Rabbit(float x,float y)
         {
@@ -63,10 +63,10 @@ namespace ArrowSwarm.Modes.Editor
         }
         private static Color Rocket(float x,float y)
         {
-            bool hull=Mathf.Abs(x)<.35f&&y>-.45f&&y<.55f;
-            bool nose=y>=.55f&&y<.96f&&Mathf.Abs(x)<(.96f-y)*.87f;
+            bool hull=Mathf.Abs(x)<.36f&&y>-.42f&&y<.49f;
+            bool nose=y>=.49f&&y<.96f&&Mathf.Abs(x)<(.96f-y)*.8f;
             bool fins=y<-.13f&&y>-.61f&&Mathf.Abs(x)<.68f+y*.35f;
-            bool flame=y<-.43f&&y>-.98f&&Mathf.Abs(x)<(.98f+y)*.55f;
+            bool flame=y<-.43f&&y>-.98f&&Mathf.Abs(x)<(.98f+y)*.63f;
             if (!hull&&!nose&&!fins&&!flame) return Color.clear;
             if (flame) return H(0xE8A03E);
             if (Ellipse(x,y-.17f,.24f,.26f)) return Ellipse(x,y-.17f,.15f,.16f)?H(0x79BDCF):H(0x285D91);

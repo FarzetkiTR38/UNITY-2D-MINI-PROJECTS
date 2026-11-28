@@ -26,7 +26,10 @@ namespace ArrowSwarm.Data
         protected override void OnSingletonAwake()
         {
             _cloudService = CreateCloudService();
+            QueueResubmitAfterFormulaChange();
             LoadCachedLeaderboard();
+            RemoveHiddenPlayers(_cachedEntries);
+            LeaderboardScore.Sort(_cachedEntries);
             _ = InitializeAndSyncAsync();
         }
 
@@ -87,7 +90,7 @@ namespace ArrowSwarm.Data
         public Task<List<LeaderboardEntry>> RefreshFromCloudAsync(int count = 10) => RefreshCoreAsync(count, true);
 
         /// <summary>
-        /// Submits the current player's highest level and stars to UGS.
+        /// Submits the current player's Defense level and total stars (all modes) to UGS.
         /// If offline, marks pending sync for when network becomes available.
         /// </summary>
         public async Task<bool> SubmitScoreAsync(int highestLevel, int totalStars)
@@ -96,6 +99,14 @@ namespace ArrowSwarm.Data
             var playerData = DataManager.Instance?.PlayerData;
             string playerName = playerData?.playerName ?? "Player";
             string country = playerData?.playerCountry ?? "TR";
+
+            if (IsCurrentPlayerHidden())
+            {
+                // Developer/test accounts never reach the board; treat as done so nothing stays pending.
+                RecordSubmissionResult(version, true);
+                LogDebug("Score not submitted: this account is hidden from the leaderboard.");
+                return true;
+            }
 
             if (!_cloudService.IsOnline())
             {

@@ -6,4 +6,17 @@
     <uses-feature android:name="android.hardware.screen.portrait"
                   android:required="false"
                   tools:replace="android:required" />
+    <application>
+        <!-- Application Entry is set to GameActivity (androidApplicationEntry: 2) -->
+        <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
+                  android:exported="true"
+                  android:theme="@style/BaseUnityGameActivityTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="unityplayer.UnityActivity" android:value="true" />
+            <meta-data android:name="android.app.lib_name" android:value="game" />
+        </activity>
+    </application>
 </manifest>

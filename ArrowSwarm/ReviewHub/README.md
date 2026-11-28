@@ -11,3 +11,5 @@ Open http://127.0.0.1:8200/ . The hub discovers HTML files under `Captures/` and
 New previews: save their HTML and relative media under either discovery directory. They appear on refresh or within30seconds, without editing the hub. Use descriptive HTML titles. Do not relocate existing previews or their assets. New outputs should always be linked through this hub in future deliveries. Existing review servers/URLs remain intact.
 
 Current video series files are present and independent encoded checks pass; its final browser/delivery checkpoint is tracked separately in `ArrowSwarm_Marketing/05_Reels/DEFENSE_SERIES_01.md`. Creating the hub does not claim that pending video delivery work has been completed.
+
+The [Defense scenery atlas](http://127.0.0.1:8200/#%2Fcaptures%2FDefenseSceneryApproval%2Findex.html) shows native Unity gameplay for all 31 revised backgrounds. [Verification record](DEFENSE_SCENERY_ATLAS.md)

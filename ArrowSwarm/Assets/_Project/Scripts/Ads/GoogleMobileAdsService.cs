@@ -45,12 +45,20 @@ namespace ArrowSwarm.Ads
 
         private void Start()
         {
+            if (ArrowSwarm.Core.MapSceneController.IsTestSession) return;
             AdUnityThread.Initialize();
-            InitializeSdk();
+            // EEA/UK consent first (UMP); the SDK starts only once requesting ads is allowed.
+            AdConsent.Gather(this, InitializeSdk);
         }
+
+        private bool _sdkStarted;
 
         private void InitializeSdk()
         {
+            if (_sdkStarted) return;
+            // Ads switched off in GameConfig: never start the SDK, so no ad (not even a test ad) is requested.
+            if (!AdManager.AdsEnabled) { Debug.Log("[ArrowSwarm] Ads disabled in GameConfig; ad SDK not started."); return; }
+            _sdkStarted = true;
             if (_testDeviceIds != null && _testDeviceIds.Length > 0)
             {
                 MobileAds.SetRequestConfiguration(new RequestConfiguration
