@@ -24,3 +24,10 @@ Levels/verification.txt: six native mode/theme captures and actual open/close in
 - Native bootstrap after a Play restart needed the lazy SceneTransitionManager resolved for the UI fixture; no transition/gameplay source was changed.
 - Original dirty files restored from exact private backup. Incidental responsive scene values and template null defaults restored. Final Editor left stopped with original Game View index.
 - Review: Captures/UIRollout/Phase04Revisions/index.html. Next action: user review of these refinements; board05 transition design remains unstarted.
+
+## 2026-11-28 bölüm aralığı çerçevesi
+
+- [x] Ortak Levels görünümünde bölüm aralığı çerçevesini mevcut UI shader’ıyla kapsül biçimine getir. Açık ve koyu malzemeleri sahneye ve Editor authoring aracına bağla.
+- [x] Unity MCP ile Savunma, Şekiller ve Renk Değişimi görünümünü 1080×1920 ve 1080×2400 çekimlerinde kontrol et. Türkçe 101–120 ve İngilizce 1–20 başlıkları, önceki ve sonraki sayfa düğmeleri ve panel kapatma geçti.
+
+[Unity önce/sonra galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FUIRollout%2FLevelsRangeCapsule%2Findex.html). Sonraki adım kullanıcı incelemesi.

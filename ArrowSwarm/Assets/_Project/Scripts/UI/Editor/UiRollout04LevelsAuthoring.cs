@@ -53,8 +53,9 @@ namespace ArrowSwarm.UI.Editor
             var close = Control(card, "CloseButton", source.Close, new Vector2(415, 660), new Vector2(105, 105));
             var pill = K.Image(card, "ModePill", K.Sprite("light_plate"), new Vector2(0, 440), new Vector2(700, 150));
             U.Plate(pill);
-            var range = K.Image(card, "RangePlate", K.Sprite("light_plate"), new Vector2(0, 260), new Vector2(560, 95));
-            U.Plate(range);
+            var range = K.Image(card, "RangePlate", null, new Vector2(0, 260), new Vector2(560, 95));
+            range.material = K.Material("Ui04RangeCapsuleLight");
+            K.Theme(range, Color.white, Color.white, K.Material("Ui04RangeCapsuleDark"));
             var page = U.Text(range.transform, "PageText", "LEVELS 1-20", Vector2.zero, new Vector2(520, 76), 48);
             page.textWrappingMode = TextWrappingModes.NoWrap;
             var previous = Control(card, "PreviousButton", source.Previous, new Vector2(-380, 260), new Vector2(130, 130));
