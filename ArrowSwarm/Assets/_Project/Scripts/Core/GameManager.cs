@@ -180,11 +180,12 @@ namespace ArrowSwarm.Core
         }
 
         /// <summary>
-        /// Called when a mob reaches the finish point.
-        /// Reduces lives by 1 and checks for game over.
+        /// Applies the life penalty and feedback for an escaped mob during regular play.
         /// </summary>
         public void HandleMobReachedFinish()
         {
+            if (Tutorial.TutorialManager.Instance?.IsTutorialActive == true) return;
+
             LoseLife();
             OnMobReachedFinish?.Invoke();
         }
