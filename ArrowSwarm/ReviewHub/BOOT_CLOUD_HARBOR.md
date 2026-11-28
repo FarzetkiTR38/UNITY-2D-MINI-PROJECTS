@@ -13,4 +13,10 @@ Uygulama commit'i `0e8c97ec`. [Oyunda görünümünü aç](http://127.0.0.1:8200
 - [x] Unity MCP ile 1080×1920 ve 1080×2400 boyutlarında iki tema doğrulandı. Yükleme yüzdesi ve Slider birlikte 0'dan 100'e ulaştı, ipuçları değişti, orta çizim hareket etti ve ana menü açıldı.
 - [x] Dört gerçek görüntü ve iki doğrulama raporu `Captures/BootCloudHarborRefinements/native` altında. Galeriye gerçek görüntülerin önce/sonra karşılaştırması eklendi. [Klasik Mavi galerisini aç](http://127.0.0.1:8200/#%2Fcaptures%2FBootCloudHarborRefinements%2Findex.html)
 
-Sonraki BootScene incelemesinde Klasik Mavi'nin gerçek Unity görüntülerini referans al.
+## Yükleme çubuğu onayı
+
+- [x] Galerideki **Mevcut Unity çekimi** onaylandı. BootScene'in Klasik Mavi sürümünde kullanılan `LoadingFill.mat` seçimin kendisi. Renk geçişi `#62B9FF` → `#004BD0`, hareketli şevronlar canlı Slider dolgusuna bağlı.
+- [x] Unity MCP ile 1080×1920 ve 1080×2400 boyutlarında açık ve koyu tema tekrar doğrulandı. Dört açılışta Slider ve yüzde birlikte 0'dan 100'e ilerledi, dolgu genişliği ilerlemeyle eşleşti ve ana menü açıldı.
+- [x] Dört yeni Unity çekimi ve iki test kaydı `Captures/BootCloudHarborRefinements/slider/native` altında. [Onaylanan dolguyu ve tasarım önerilerini aç](http://127.0.0.1:8200/#%2Fcaptures%2FBootCloudHarborRefinements%2Fslider%2Findex.html)
+
+Sonraki BootScene incelemesinde galerideki onaylanan Unity dolgusunu referans al.
