@@ -13,6 +13,7 @@ Shader "ArrowSwarm/UI/BootMenuBackdrop"
         _GlowStrengths ("Upper / Orbit Glow Weight", Vector) = (0.28,0.11,0,0)
         _EdgeColor ("Soft Edge Palette", Color) = (0.957,0.91,0.82,1)
         _EdgeStrength ("Soft Edge Weight", Range(0,0.25)) = 0.055
+        _ContourStrength ("Side Contours", Range(0,0.25)) = 0
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -46,7 +47,7 @@ Shader "ArrowSwarm/UI/BootMenuBackdrop"
             fixed4 _Color, _TopColor, _BottomColor, _UpperGlowColor, _LowerGlowColor, _EdgeColor;
             float4 _ClipRect;
             half4 _UpperGlow, _LowerGlow, _GlowStrengths;
-            half _EdgeStrength;
+            half _EdgeStrength, _ContourStrength;
 
             v2f vert(appdata v)
             {
@@ -71,6 +72,10 @@ Shader "ArrowSwarm/UI/BootMenuBackdrop"
                 half2 edge=(i.uv-half2(.5,.5))*half2(1.1,.68);
                 half vignette=smoothstep(.08,.42,dot(edge,edge));
                 c.rgb=lerp(c.rgb,_EdgeColor.rgb,vignette*_EdgeStrength);
+                half2 harbor=i.uv*half2(.72,1)-half2(.02,.50);
+                half wave=abs(frac(length(harbor)*12)-.5);
+                half contour=(1-smoothstep(.002,.017,wave))*smoothstep(.25,.50,abs(i.uv.x-.5));
+                c.rgb=lerp(c.rgb,_EdgeColor.rgb,contour*_ContourStrength);
                 c*=i.color;
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a*=UnityGet2DClipping(i.local.xy,_ClipRect);

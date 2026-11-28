@@ -11,6 +11,7 @@ Shader "ArrowSwarm/UI/SharedLoadingBar"
         _Gloss ("Top Gloss", Range(0,1)) = 0.25
         _Flow ("Moving Highlight", Range(0,0.3)) = 0.1
         _Frame ("Beveled Frame", Range(0,1)) = 0
+        _CornerFraction ("Corner Radius Fraction", Range(0,1)) = 1
         _Chevrons ("Flowing Chevrons", Range(0,0.4)) = 0
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -44,7 +45,7 @@ Shader "ArrowSwarm/UI/SharedLoadingBar"
             struct v2f { float4 vertex:SV_POSITION; fixed4 color:COLOR; float2 uv:TEXCOORD0; float4 local:TEXCOORD1; };
             fixed4 _Color, _TopColor, _BottomColor, _RimColor;
             float4 _ClipRect;
-            half _RimPixels, _Gloss, _Flow, _Frame, _Chevrons;
+            half _RimPixels, _Gloss, _Flow, _Frame, _Chevrons, _CornerFraction;
             v2f vert(appdata v)
             {
                 v2f o; o.vertex=UnityObjectToClipPos(v.vertex); o.local=v.vertex;
@@ -55,7 +56,7 @@ Shader "ArrowSwarm/UI/SharedLoadingBar"
                 // Derivatives preserve circular end caps and rim width as Slider changes the rect width.
                 float2 pixels=1.0/max(fwidth(i.uv),float2(0.00001,0.00001));
                 float2 halfSize=pixels*0.5;
-                float radius=min(halfSize.x,halfSize.y);
+                float radius=min(halfSize.x,halfSize.y)*_CornerFraction;
                 float2 q=abs((i.uv-0.5)*pixels)-halfSize+radius;
                 float distance=length(max(q,0))+min(max(q.x,q.y),0)-radius;
                 half alpha=saturate(0.5-distance);
