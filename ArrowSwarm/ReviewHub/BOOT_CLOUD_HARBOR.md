@@ -7,4 +7,10 @@
 
 Uygulama commit'i `0e8c97ec`. [Oyunda görünümünü aç](http://127.0.0.1:8200/#%2Fcaptures%2FBootConceptsStudio%2Findex.html).
 
-Sonraki işlem, kullanıcı yeni bir değişiklik seçerse bu görüntüleri karşılaştırma için kullanmak.
+## Klasik Mavi
+
+- [x] Onaylanan Klasik Mavi uygulandı. Mevcut alt bulut sprite'ı, sekiz soluk ok ve iki yıldız yeniden kullanıldı. Studio imzası canlı TMP. Yükleme çubuğunun dolgusu ve çerçevesi mavi, ipucu kartının çerçevesi açık ve koyu temaya göre mavi tonunda.
+- [x] Unity MCP ile 1080×1920 ve 1080×2400 boyutlarında iki tema doğrulandı. Yükleme yüzdesi ve Slider birlikte 0'dan 100'e ulaştı, ipuçları değişti, orta çizim hareket etti ve ana menü açıldı.
+- [x] Dört gerçek görüntü ve iki doğrulama raporu `Captures/BootCloudHarborRefinements/native` altında. Galeriye gerçek görüntülerin önce/sonra karşılaştırması eklendi. [Klasik Mavi galerisini aç](http://127.0.0.1:8200/#%2Fcaptures%2FBootCloudHarborRefinements%2Findex.html)
+
+Sonraki BootScene incelemesinde Klasik Mavi'nin gerçek Unity görüntülerini referans al.

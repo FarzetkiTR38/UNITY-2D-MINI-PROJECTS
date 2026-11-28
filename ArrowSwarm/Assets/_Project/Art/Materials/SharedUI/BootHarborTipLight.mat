@@ -31,10 +31,11 @@ Material:
     m_Floats:
     - _Chevrons: 0
     - _ColorMask: 15
+    - _CornerFraction: 1
     - _Flow: 0
     - _Frame: 0
     - _Gloss: 0.01
-    - _RimPixels: 2
+    - _RimPixels: 3.35
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
@@ -44,7 +45,7 @@ Material:
     m_Colors:
     - _BottomColor: {r: 0.9607843, g: 0.972549, b: 0.9607843, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _RimColor: {r: 0.74509805, g: 0.8039216, b: 0.827451, a: 1}
+    - _RimColor: {r: 0.43137255, g: 0.73333335, b: 0.9764706, a: 1}
     - _TopColor: {r: 1, g: 0.9882353, b: 0.9607843, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

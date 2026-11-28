@@ -289,7 +289,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &27770517
 RectTransform:
   m_ObjectHideFlags: 0
@@ -297,17 +297,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 27770516}
-  m_LocalRotation: {x: 0, y: 0, z: -0.4226183, w: 0.9063078}
+  m_LocalRotation: {x: 0, y: 0, z: -0.35836798, w: 0.93358046}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.94, y: 0.3}
-  m_AnchorMax: {x: 0.94, y: 0.3}
+  m_AnchorMin: {x: 0.932, y: 0.28}
+  m_AnchorMax: {x: 0.932, y: 0.28}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 76, y: 76}
+  m_SizeDelta: {x: 65, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &27770518
 MonoBehaviour:
@@ -322,8 +322,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.35}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.35}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1638}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.1638}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -342,7 +342,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.35}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1638}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1005,7 +1005,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4287703302
+    rgba: 4284497689
   m_fontColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1023,7 +1023,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
+  m_fontSize: 33
   m_fontSizeBase: 32
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -1163,7 +1163,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4287703302
+    rgba: 4284497689
   m_fontColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1261,8 +1261,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.035}
   m_AnchorMax: {x: 0.5, y: 0.035}
-  m_AnchoredPosition: {x: 109, y: 12}
-  m_SizeDelta: {x: 32, y: 2}
+  m_AnchoredPosition: {x: 99, y: 12}
+  m_SizeDelta: {x: 28, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &397790371
 MonoBehaviour:
@@ -1277,8 +1277,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
-  _customDarkColor: {r: 0.92941177, g: 0.9764706, b: 1, a: 1}
+  _customLightColor: {r: 0.2509804, g: 0.6392157, b: 0.91764706, a: 1}
+  _customDarkColor: {r: 0.4, g: 0.77254903, b: 1, a: 1}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -1297,7 +1297,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
+  m_Color: {r: 0.2509804, g: 0.6392157, b: 0.91764706, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1340,7 +1340,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &434388806
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1348,17 +1348,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 434388805}
-  m_LocalRotation: {x: 0, y: 0, z: 0.34202015, w: 0.9396927}
+  m_LocalRotation: {x: 0, y: 0, z: 0.3007058, w: 0.95371693}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.91, y: 0.9}
-  m_AnchorMax: {x: 0.91, y: 0.9}
+  m_AnchorMin: {x: 0.92, y: 0.89}
+  m_AnchorMax: {x: 0.92, y: 0.89}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 74, y: 74}
+  m_SizeDelta: {x: 59, y: 59}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &434388807
 MonoBehaviour:
@@ -1373,8 +1373,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.38}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.38}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.153}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.153}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -1393,7 +1393,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.38}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.153}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1436,7 +1436,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &538461491
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1444,17 +1444,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 538461490}
-  m_LocalRotation: {x: 0, y: 0, z: 0.6087614, w: 0.7933533}
+  m_LocalRotation: {x: 0, y: 0, z: 0.4848096, w: 0.8746197}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.94, y: 0.46}
-  m_AnchorMax: {x: 0.94, y: 0.46}
+  m_AnchorMin: {x: 0.945, y: 0.45}
+  m_AnchorMax: {x: 0.945, y: 0.45}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 56, y: 56}
+  m_SizeDelta: {x: 51, y: 51}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &538461492
 MonoBehaviour:
@@ -1469,8 +1469,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.28}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.28}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1584}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.1584}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -1489,7 +1489,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.28}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1584}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1874,10 +1874,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 1, g: 1, b: 1, a: 1}
-  _customDarkColor: {r: 0.16, g: 0.4, b: 0.82, a: 1}
+  _customLightColor: {r: 1, g: 1, b: 1, a: 0.93}
+  _customDarkColor: {r: 0.40784314, g: 0.5294118, b: 0.7372549, a: 0.86}
   _materialOnly: 0
-  _preserveAlpha: 1
+  _preserveAlpha: 0
   _lightSprite: {fileID: 0}
   _darkSprite: {fileID: 0}
   _darkMaterial: {fileID: 0}
@@ -1908,7 +1908,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.13}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.93}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2015,7 +2015,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1117259043
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2030,10 +2030,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1358041337}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 164, y: 122}
-  m_SizeDelta: {x: 43, y: 43}
+  m_AnchorMin: {x: 0.5, y: 0.035}
+  m_AnchorMax: {x: 0.5, y: 0.035}
+  m_AnchoredPosition: {x: 170, y: 44}
+  m_SizeDelta: {x: 41, y: 41}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1117259044
 MonoBehaviour:
@@ -2233,7 +2233,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1139159138
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2241,17 +2241,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1139159137}
-  m_LocalRotation: {x: 0, y: 0, z: -0.08715574, w: 0.9961947}
+  m_LocalRotation: {x: 0, y: 0, z: -0.061048545, w: 0.99813485}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.06, y: 0.56}
-  m_AnchorMax: {x: 0.06, y: 0.56}
+  m_AnchorMin: {x: 0.07, y: 0.57}
+  m_AnchorMax: {x: 0.07, y: 0.57}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 88, y: 88}
+  m_SizeDelta: {x: 71, y: 71}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1139159139
 MonoBehaviour:
@@ -2266,8 +2266,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.36}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.36}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.18}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.18}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -2286,7 +2286,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.36}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.18}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2328,7 +2328,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1208356131
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2343,10 +2343,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1358041337}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -164, y: 122}
-  m_SizeDelta: {x: 43, y: 43}
+  m_AnchorMin: {x: 0.5, y: 0.035}
+  m_AnchorMax: {x: 0.5, y: 0.035}
+  m_AnchoredPosition: {x: -170, y: 44}
+  m_SizeDelta: {x: 41, y: 41}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1208356132
 MonoBehaviour:
@@ -2421,8 +2421,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.035}
   m_AnchorMax: {x: 0.5, y: 0.035}
-  m_AnchoredPosition: {x: -109, y: 12}
-  m_SizeDelta: {x: 32, y: 2}
+  m_AnchoredPosition: {x: -99, y: 12}
+  m_SizeDelta: {x: 28, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1212413144
 MonoBehaviour:
@@ -2437,8 +2437,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
-  _customDarkColor: {r: 0.92941177, g: 0.9764706, b: 1, a: 1}
+  _customLightColor: {r: 0.2509804, g: 0.6392157, b: 0.91764706, a: 1}
+  _customDarkColor: {r: 0.4, g: 0.77254903, b: 1, a: 1}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -2457,7 +2457,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
+  m_Color: {r: 0.2509804, g: 0.6392157, b: 0.91764706, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3267,7 +3267,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1802723617
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3275,17 +3275,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1802723616}
-  m_LocalRotation: {x: 0, y: 0, z: -0.3007058, w: 0.95371693}
+  m_LocalRotation: {x: 0, y: 0, z: -0.25881907, w: 0.9659259}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.07, y: 0.94}
-  m_AnchorMax: {x: 0.07, y: 0.94}
+  m_AnchorMin: {x: 0.07, y: 0.93}
+  m_AnchorMax: {x: 0.07, y: 0.93}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 62, y: 62}
+  m_SizeDelta: {x: 53, y: 53}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1802723618
 MonoBehaviour:
@@ -3300,8 +3300,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.4}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.4}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.18}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.18}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -3320,7 +3320,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.4}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.18}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3492,8 +3492,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
-  _customDarkColor: {r: 0.92941177, g: 0.9764706, b: 1, a: 1}
+  _customLightColor: {r: 0.078431375, g: 0.3254902, b: 0.5803922, a: 1}
+  _customDarkColor: {r: 0.61960787, g: 0.85882354, b: 1, a: 1}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -3528,8 +3528,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4287703302
-  m_fontColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
+    rgba: 4284497689
+  m_fontColor: {r: 0.078431375, g: 0.3254902, b: 0.5803922, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3546,8 +3546,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3650,8 +3650,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
-  _customDarkColor: {r: 0.92941177, g: 0.9764706, b: 1, a: 1}
+  _customLightColor: {r: 0.047058824, g: 0.23529412, b: 0.5254902, a: 1}
+  _customDarkColor: {r: 0.9137255, g: 0.96862745, b: 1, a: 1}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -3686,8 +3686,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4287703302
-  m_fontColor: {r: 0.09803922, g: 0.24705882, b: 0.3764706, a: 1}
+    rgba: 4284497689
+  m_fontColor: {r: 0.047058824, g: 0.23529412, b: 0.5254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3704,8 +3704,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 39
-  m_fontSizeBase: 39
+  m_fontSize: 46
+  m_fontSizeBase: 46
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3714,7 +3714,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 2
+  m_characterSpacing: 4
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -3775,7 +3775,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2075645141
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3783,17 +3783,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2075645140}
-  m_LocalRotation: {x: 0, y: 0, z: -0.5, w: 0.8660254}
+  m_LocalRotation: {x: 0, y: 0, z: -0.46174863, w: 0.8870109}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.05, y: 0.77}
-  m_AnchorMax: {x: 0.05, y: 0.77}
+  m_AnchorMin: {x: 0.05, y: 0.76}
+  m_AnchorMax: {x: 0.05, y: 0.76}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 48, y: 48}
+  m_SizeDelta: {x: 42, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2075645142
 MonoBehaviour:
@@ -3808,8 +3808,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.28}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.28}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1332}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.1332}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -3828,7 +3828,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.28}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1332}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3871,7 +3871,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2107581607
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3879,17 +3879,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2107581606}
-  m_LocalRotation: {x: 0, y: 0, z: 0.25881907, w: 0.9659259}
+  m_LocalRotation: {x: 0, y: 0, z: 0.2079117, w: 0.9781476}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.05, y: 0.33}
-  m_AnchorMax: {x: 0.05, y: 0.33}
+  m_AnchorMin: {x: 0.066, y: 0.32}
+  m_AnchorMax: {x: 0.066, y: 0.32}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 50, y: 50}
+  m_SizeDelta: {x: 47, y: 47}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2107581608
 MonoBehaviour:
@@ -3904,8 +3904,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.3}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.3}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1404}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.1404}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -3924,7 +3924,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.3}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.1404}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3967,7 +3967,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2139710872
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3975,17 +3975,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2139710871}
-  m_LocalRotation: {x: 0, y: 0, z: 0.21643962, w: 0.976296}
+  m_LocalRotation: {x: 0, y: 0, z: 0.34202015, w: 0.9396927}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758941649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.95, y: 0.68}
-  m_AnchorMax: {x: 0.95, y: 0.68}
+  m_AnchorMin: {x: 0.94, y: 0.66}
+  m_AnchorMax: {x: 0.94, y: 0.66}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 66, y: 66}
+  m_SizeDelta: {x: 56, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2139710873
 MonoBehaviour:
@@ -4000,8 +4000,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowSwarm.UI.ThemedUIElement
   _role: 5
-  _customLightColor: {r: 0.08, g: 0.7, b: 1, a: 0.34}
-  _customDarkColor: {r: 0.03, g: 0.55, b: 1, a: 0.34}
+  _customLightColor: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.18}
+  _customDarkColor: {r: 0.45882353, g: 0.7411765, b: 1, a: 0.18}
   _materialOnly: 0
   _preserveAlpha: 1
   _lightSprite: {fileID: 0}
@@ -4020,7 +4020,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.7, b: 1, a: 0.34}
+  m_Color: {r: 0.10980392, g: 0.47058824, b: 0.83137256, a: 0.18}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
