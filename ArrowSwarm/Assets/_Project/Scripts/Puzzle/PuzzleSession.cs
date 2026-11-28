@@ -25,6 +25,7 @@ namespace ArrowSwarm.Puzzle
         private bool[] _removed, _inFlight;
         private bool _busy, _awarded, _continued;
         private int _version, _activeShots;
+        private int _lastBlockedArrow = -1;
         public static PuzzleSession Active { get; private set; }
         public static event Action OnChanged;
         public PuzzleLevel Level { get; private set; }
@@ -76,6 +77,7 @@ namespace ArrowSwarm.Puzzle
         public void LoadLevel(int number)
         {
             ResetHintSuggestion();
+            _lastBlockedArrow = -1;
             StopAllCoroutines(); _activeShots = 0; _version++; Time.timeScale = 1f;
             if (_views != null) foreach (var view in _views) if (view != null && view.gameObject.activeSelf) _pool.Release(view);
             LevelNumber = number; Level = _catalog.Get(number);

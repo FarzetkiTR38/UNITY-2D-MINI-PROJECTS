@@ -13,6 +13,66 @@ namespace ArrowSwarm.Modes.Editor
 
     public static partial class Revision2PlaytestRunner
     {
+        private static IEnumerator ColorShiftRepeatChecks(PuzzleSession session)
+        {
+            Status = "ColorShift: consecutive wrong arrow taps";
+            session.LoadLevel(1);
+            // The board opens with clear arrows aligned. Rotate once to create wrong-wall shots.
+            session.Rotate(1);
+            yield return (Func<bool>)(() => session.Idle);
+            var level = session.Level;
+            var removed = Removed(session);
+            int orientation = session.Orientation;
+            var indices = Enumerable.Range(0, level.Arrows.Count);
+            int wrongWall = indices.First(index => !PuzzleRules.MatchesWall(level, index, orientation) &&
+                float.IsPositiveInfinity(PuzzleRules.ObstacleDistance(level, removed, index)));
+            int blocked = indices.First(index => !float.IsPositiveInfinity(
+                PuzzleRules.ObstacleDistance(level, removed, index)));
+            int remaining = session.Remaining;
+            int lives = session.Lives;
+
+            session.Tap(WorldPoint(session, wrongWall));
+            Check(session.HasActiveShots && session.Remaining == remaining, "ColorShift: first wrong-wall tap starts a bounce");
+            yield return (Func<bool>)(() => session.Idle);
+            Check(session.Lives == lives - 1, "ColorShift: first wrong-wall tap costs one life");
+            session.Tap(WorldPoint(session, wrongWall));
+            session.Tap(WorldPoint(session, wrongWall));
+            Check(session.Idle && session.Lives == lives - 1 && session.Remaining == remaining,
+                "ColorShift: repeats after the bounce neither animate nor cost another life");
+
+            session.Tap(WorldPoint(session, blocked));
+            yield return (Func<bool>)(() => session.Idle);
+            Check(session.Lives == lives - 2, "ColorShift: a different blocked arrow still costs a life");
+            session.Fire(blocked);
+            Check(session.Idle && session.Lives == lives - 2, "ColorShift: repeat physical collision is ignored");
+            session.Tap(WorldPoint(session, wrongWall));
+            yield return (Func<bool>)(() => session.Lives == 0);
+            Check(session.HasActiveShots && !session.Lost, "ColorShift: final distinct mistake finishes its bounce before showing loss");
+            yield return (Func<bool>)(() => session.Lost);
+
+            session.Retry();
+            session.Rotate(1);
+            yield return (Func<bool>)(() => session.Idle);
+            session.Tap(WorldPoint(session, wrongWall));
+            yield return (Func<bool>)(() => session.Idle);
+            Check(session.Lives == lives - 1, "ColorShift: retry clears the previous arrow guard");
+            session.Rotate(1);
+            yield return (Func<bool>)(() => session.Idle);
+            session.Tap(WorldPoint(session, wrongWall));
+            yield return (Func<bool>)(() => session.Idle);
+            Check(session.Lives == lives - 1 && session.Remaining == remaining - 1,
+                "ColorShift: rotation lets the previously rejected arrow escape");
+
+            session.Retry();
+            session.Tap(WorldPoint(session, blocked));
+            yield return (Func<bool>)(() => session.Idle);
+            session.ToggleRocket();
+            session.Tap(WorldPoint(session, blocked));
+            yield return (Func<bool>)(() => session.Idle);
+            Check(session.Lives == lives - 1 && session.Remaining == remaining - 1,
+                "ColorShift: Rocket can extract the previous blocked arrow");
+        }
+
         private static IEnumerator FrameChecks(PuzzleSession session)
         {
             Status = "ColorShift: rounded border, flowing paint and actual pointer gestures";
