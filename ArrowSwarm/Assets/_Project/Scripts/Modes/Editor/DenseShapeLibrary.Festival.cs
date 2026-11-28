@@ -34,7 +34,8 @@ namespace ArrowSwarm.Modes.Editor
         {
             bool body=E(x,y,-.12f,-.16f,.62f,.55f);
             bool spout=T(x,y,.22f,-.14f,.94f,.43f,.7f,-.34f);
-            bool handle=E(x,y,-.64f,.03f,.32f,.37f);
+            // A clear opening between the grip and the pot distinguishes it from a mug.
+            bool handle=E(x,y,-.65f,.03f,.32f,.37f)&&!E(x,y,-.69f,.045f,.15f,.19f);
             bool lid=E(x,y,-.12f,.37f,.48f,.14f)||E(x,y,-.12f,.57f,.13f,.15f);
             bool baseBand=R(x,y,-.12f,-.67f,.44f,.09f);
             if (!body&&!spout&&!handle&&!lid&&!baseBand) return Color.clear;
@@ -49,7 +50,11 @@ namespace ArrowSwarm.Modes.Editor
         {
             bool house=T(x,y,-.47f,-.88f,.47f,-.88f,.22f,.52f)||T(x,y,-.47f,-.88f,.22f,.52f,-.22f,.52f);
             bool roof=T(x,y,-.38f,.4f,.38f,.4f,0,.83f);
-            bool blades=C(x,y,-.72f,-.24f,.72f,.82f,.145f)||C(x,y,-.72f,.82f,.72f,-.24f,.145f);
+            // Broad paddle tips and narrow spokes keep the four sails distinct from the roof.
+            float u=.8f*x+.6f*(y-.29f), v=-.6f*x+.8f*(y-.29f);
+            bool spokes=R(u,v,0,0,.9f,.067f)||R(u,v,0,0,.067f,.83f);
+            bool blades=spokes||R(u,v,.64f,.09f,.26f,.115f)||R(u,v,-.64f,-.09f,.26f,.115f)
+                ||R(u,v,-.085f,.6f,.11f,.23f)||R(u,v,.085f,-.6f,.11f,.23f);
             bool hub=E(x,y,0,.29f,.2f,.2f);
             if (!house&&!roof&&!blades&&!hub) return Color.clear;
             if (hub) return H(0xD6AE64);

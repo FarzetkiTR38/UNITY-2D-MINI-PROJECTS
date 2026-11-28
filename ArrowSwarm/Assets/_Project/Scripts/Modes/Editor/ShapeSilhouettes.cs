@@ -32,11 +32,13 @@ namespace ArrowSwarm.Modes.Editor
         {
             float a=Mathf.Abs(x);
             bool body=Ellipse(x,y+.13f,.58f,.71f),head=Ellipse(x,y-.46f,.51f,.43f);
-            bool wings=Ellipse(a-.61f,y+.18f,.24f,.39f),feet=Ellipse(a-.33f,y+.82f,.27f,.16f);
+            // A diagonal flipper stays joined at the shoulder and separates at its tip.
+            bool wings=Ellipse(a-.64f+.32f*y,y+.13f,.15f,.39f);
+            bool feet=Ellipse(a-.33f,y+.82f,.26f,.15f);
             if (!body&&!head&&!wings&&!feet) return Color.clear;
-            if (feet||Ellipse(x,y-.24f,.23f,.16f)) return H(0xE8A139);
-            if (Ellipse(a-.22f,y-.49f,.115f,.13f)) return H(0x253356);
-            if (Ellipse(x,y+.22f,.43f,.51f)||Ellipse(a-.20f,y-.42f,.23f,.27f)) return H(0xA5CFE3);
+            if (feet || (y < .35f && y > .07f && a < (y - .07f)*.76f)) return H(0xE8A139);
+            if (Ellipse(a-.22f,y-.48f,.13f,.15f)) return H(0x253356);
+            if (Ellipse(x,y+.22f,.43f,.51f)||Ellipse(a-.20f,y-.42f,.24f,.29f)) return H(0xB9DCE9);
             return wings?H(0x285F91):H(0x2A4978);
         }
         private static Color Rabbit(float x,float y)
@@ -54,12 +56,14 @@ namespace ArrowSwarm.Modes.Editor
         private static Color Butterfly(float x,float y)
         {
             float a=Mathf.Abs(x);
-            bool upper=Ellipse(a-.46f,y-.31f,.47f,.51f),lower=Ellipse(a-.4f,y+.43f,.39f,.39f);
-            bool bridge=Ellipse(x,y+.08f,.22f,.55f),body=Ellipse(x,y,.11f,.75f);
+            // Splayed upper and lower wings leave a visible waist on each side.
+            float upperX=a-.47f-.29f*(y-.31f), lowerX=a-.35f+.20f*(y+.42f);
+            bool upper=Ellipse(upperX,y-.33f,.45f,.49f),lower=Ellipse(lowerX,y+.41f,.35f,.34f);
+            bool bridge=Ellipse(x,y+.08f,.22f,.55f), body=Ellipse(x,y,.12f,.66f);
             if (!upper&&!lower&&!bridge&&!body) return Color.clear;
             if (body) return H(0x51416C);
-            if (y>.02f) return Ellipse(a-.49f,y-.36f,.27f,.29f)?H(0x3C9DB9):H(0x7768B9);
-            return Ellipse(a-.41f,y+.43f,.23f,.24f)?H(0xE4AB55):H(0xCF658F);
+            if (upper) return Ellipse(upperX-.02f,y-.38f,.25f,.27f)?H(0x3C9DB9):H(0x7768B9);
+            return Ellipse(lowerX,y+.43f,.21f,.22f)?H(0xE4AB55):H(0xCF658F);
         }
         private static Color Rocket(float x,float y)
         {

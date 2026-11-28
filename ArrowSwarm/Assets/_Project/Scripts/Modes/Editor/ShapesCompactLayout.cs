@@ -21,10 +21,12 @@ namespace ArrowSwarm.Modes.Editor
         private static Color[,] Heart()
         {
             string[] rows = {
-                "...RRR...RRR...", "..RPPRR.RRRRS..", ".RPPRRR.RRRRSS.",
-                "RRPRRRRRRRRRRSS", "RRRRRRRRRRRRRSS", ".RRRRRRRRRRRSS.",
-                "..RRRRRRRRRSS..", "...RRRRRRRSS...", "....RRRRRSS....",
-                ".....RRRSS.....", "......RSS......", ".......S......."
+                "....RRRR.....RRRR....", "..RPPPPRR...RRRRRRR..", ".RPPPPPRRR.RRRRRRRRR.",
+                ".RPPPPPRRR.RRRRRRRSS.", "RPPPPPRRRRRRRRRRRRRSS", "RPPPPRRRRRRRRRRRRRRSS",
+                "RRRRRRRRRRRRRRRRRRRSS", "RRRRRRRRRRRRRRRRRRSSS", ".RRRRRRRRRRRRRRRRSSS.",
+                "..RRRRRRRRRRRRRRSSS..", "...RRRRRRRRRRRRSSS...", "....RRRRRRRRRRSSS....",
+                ".....RRRRRRRRSSS.....", "......RRRRRRSSS......", ".......RRRSSSS.......",
+                "........RRSSS........", ".........RSS.........", "..........S.........."
             };
             var cells = new Color[rows[0].Length, rows.Length];
             for (int y = 0; y < rows.Length; y++)
@@ -126,29 +128,40 @@ namespace ArrowSwarm.Modes.Editor
 
         private static int GridLongSide(int index)
         {
-            // Reserve the largest grids for thin appendages and distinctive internal regions.
+            // Keep broad, densely filled faces compact. Slender bodies need more
+            // samples to separate pairs of legs, fins or the holes in a handle.
             switch (index)
             {
                 case 31: // Lily Frog
                 case 32: // Bamboo Panda
-                case 40: // Royal Crown
+                    return 19;
                 case 49: // Royal Peacock
-                    return 16;
-                case 36: // Golden Pineapple
-                    return 17;
-                case 48: // Meadow Windmill
                     return 18;
+                case 11: // Emerald Turtle
+                case 13: // Sunset Crab
+                case 23: // Ruby Ladybug
+                    return 20;
+                case 36: // Golden Pineapple
+                    return 21;
+                case 48: // Meadow Windmill
+                    return 21;
                 case 4:  // Starlight Rocket
                 case 12: // Blue Whale
                 case 17: // Coral Seahorse
-                case 27: // Emerald Dragon
                 case 28: // Coral Flamingo
                 case 38: // Summer Sunflower
                 case 42: // Ocean Anchor
                 case 46: // Triple Scoop
-                    return 21;
+                    return 24;
+                case 16: // Pearl Swan
+                case 24: // Azure Dragonfly
+                case 27: // Emerald Dragon
+                case 40: // Royal Crown
+                case 43: // Sunburst Guitar
+                case 47: // Porcelain Teapot
+                    return 23;
                 default:
-                    return index < 10 ? 16 : index < 30 ? 18 : 19;
+                    return index < 10 ? 19 : 21;
             }
         }
     }
