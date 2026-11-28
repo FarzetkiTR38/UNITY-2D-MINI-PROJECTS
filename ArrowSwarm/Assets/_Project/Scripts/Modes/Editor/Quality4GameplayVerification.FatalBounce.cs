@@ -124,9 +124,9 @@ namespace ArrowSwarm.Modes.Editor
             Status = mode + ": final blocked bounce";
             yield return OpenPuzzle(mode);
             var session = PuzzleSession.Active;
-            var removed = Field<bool[]>(session, "_removed");
+            int[] blocked = PuzzlePlaytestRunner.LoadLossFixture(session);
             var views = Field<PuzzleArrowView[]>(session, "_views");
-            int index = FindPuzzleBlockedArrow(session, removed);
+            int index = blocked[0];
             var view = views[index];
             var hud = UnityEngine.Object.FindFirstObjectByType<PuzzleHUD>();
             var pause = Field<Button>(hud, "_pause");
@@ -134,8 +134,15 @@ namespace ArrowSwarm.Modes.Editor
             var loss = Field<CanvasGroup[]>(popups, "_panels")[2];
             for (int i = 0; i < 2; i++)
             {
-                session.Fire(index);
+                session.Fire(blocked[i + 1]);
                 yield return (Func<bool>)(() => !session.HasActiveShots);
+                if (mode == GameModeId.Shapes)
+                {
+                    int lives = session.Lives;
+                    session.Fire(blocked[i + 1]);
+                    Check(!session.HasActiveShots && session.Lives == lives,
+                        "Shapes: repeat tap on the returned blocked arrow cannot cost another life");
+                }
             }
             Require(session.Lives == 1, mode + ": two blocked bounces leave one life");
 
@@ -169,28 +176,6 @@ namespace ArrowSwarm.Modes.Editor
             yield return (Func<bool>)(() => loss.interactable && loss.alpha > .999f);
             CaptureFatalStage(captureFolder, mode + "-game-over");
             yield return NextFrames(2);
-        }
-
-        private static int FindPuzzleBlockedArrow(PuzzleSession session, bool[] removed)
-        {
-            var level = session.Level;
-            int chosen = -1;
-            float longest = 0f;
-            for (int i = 0; i < removed.Length; i++)
-            {
-                if (PuzzleRules.CanRemove(level, removed, i, session.Orientation)) continue;
-                var arrow = level.Arrows[i];
-                var dir = arrow.Direction;
-                var head = arrow.Head;
-                float wall = dir.x > 0 ? level.Width - 1 - head.x : dir.x < 0 ? head.x :
-                    dir.y > 0 ? level.Height - 1 - head.y : head.y;
-                float travel = Mathf.Min(wall + session.Config.WallOffset, PuzzleRules.ObstacleDistance(level, removed, i));
-                if (travel <= longest) continue;
-                longest = travel;
-                chosen = i;
-            }
-            Require(chosen >= 0, session.Mode + ": the real board has a blocked shot");
-            return chosen;
         }
 
         private static void CaptureFatalStage(string folder, string name)

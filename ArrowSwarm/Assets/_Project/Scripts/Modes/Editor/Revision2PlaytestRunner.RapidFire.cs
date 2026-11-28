@@ -80,10 +80,11 @@ namespace ArrowSwarm.Modes.Editor
                 "Shapes: duplicate collision taps cost exactly one life and restore the blocked arrow");
             // The concurrent legal shot may have removed this arrow's blocker.
             bool stillBlocked = !PuzzleRules.CanRemove(session.Level, Removed(session), blocked, session.Orientation);
-            int expectedLives = session.Lives - (stillBlocked ? 1 : 0);
+            int expectedLives = session.Lives;
             int expectedRemaining = session.Remaining - (stillBlocked ? 0 : 1);
             session.Fire(blocked);
-            Check(ActiveShots(session) == 1, "Shapes: a returned arrow becomes selectable for the next attempt");
+            Check(ActiveShots(session) == (stillBlocked ? 0 : 1),
+                "Shapes: a returned arrow can fire again only after its path clears");
             yield return (Func<bool>)(() => session.Idle);
             Check(session.Lives == expectedLives && session.Remaining == expectedRemaining &&
                 Removed(session)[blocked] != stillBlocked, "Shapes: the retried shot uses current board occupancy");

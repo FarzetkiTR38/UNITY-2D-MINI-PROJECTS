@@ -16,20 +16,25 @@ namespace ArrowSwarm.Puzzle
         {
             if (!Ready || index < 0 || index >= _removed.Length || _removed[index] || _inFlight[index]) return;
             if (index == _lastBlockedArrow) return;
+            float obstacle = PuzzleRules.ObstacleDistance(Level, _removed, index);
+            if (_mode == GameModeId.Shapes && !float.IsPositiveInfinity(obstacle))
+            {
+                if (_knownBlocked[index]) return;
+                _knownBlocked[index] = true;
+            }
             RocketArmed = false;
             ConsumeHintArrow(index);
             for (int i = 0; i < _views.Length; i++) if (!_removed[i] && !_inFlight[i]) _views[i].Highlight(false);
             RestoreHintHighlight();
             _inFlight[index] = true; _activeShots++;
-            StartCoroutine(Shot(index));
+            StartCoroutine(Shot(index, obstacle));
             Notify();
         }
 
-        private IEnumerator Shot(int index)
+        private IEnumerator Shot(int index, float obstacle)
         {
             int version = _version;
             var arrow = Level.Arrows[index]; var view = _views[index];
-            float obstacle = PuzzleRules.ObstacleDistance(Level, _removed, index);
             bool match = PuzzleRules.MatchesWall(Level, index, Orientation);
             bool blocked = !float.IsPositiveInfinity(obstacle) || !match;
             if (_mode == GameModeId.ColorShift) _lastBlockedArrow = blocked ? index : -1;

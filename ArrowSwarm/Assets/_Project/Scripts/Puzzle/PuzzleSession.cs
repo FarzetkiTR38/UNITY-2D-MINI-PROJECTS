@@ -23,6 +23,7 @@ namespace ArrowSwarm.Puzzle
         private readonly Dictionary<Vector2Int, int> _cellOwners = new Dictionary<Vector2Int, int>();
         private Vector2 _boardOrigin;
         private bool[] _removed, _inFlight;
+        private bool[] _knownBlocked;
         private bool _busy, _awarded, _continued;
         private int _version, _activeShots;
         private int _lastBlockedArrow = -1;
@@ -88,6 +89,7 @@ namespace ArrowSwarm.Puzzle
             HintPromptOpen = false;
             ResetRocket();
             _removed = new bool[Remaining]; _inFlight = new bool[Remaining]; _views = new PuzzleArrowView[Remaining];
+            if (_mode == GameModeId.Shapes) _knownBlocked = new bool[Remaining];
             _boardOrigin = new Vector2(-(Level.Width - 1) * .5f, -(Level.Height - 1) * .5f);
             _cellOwners.Clear();
             for (int i = 0; i < _views.Length; i++)

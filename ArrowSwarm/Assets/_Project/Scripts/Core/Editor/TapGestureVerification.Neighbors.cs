@@ -96,8 +96,7 @@ namespace ArrowSwarm.Core.Editor
                 bool[] legal = paths.Select((_, index) => PuzzleRules.CanRemove(session.Level, removed, index, session.Orientation)).ToArray();
                 var views = (PuzzleArrowView[])viewsField.GetValue(session);
                 float finger = NativeFingerTolerance();
-                float radius = mode == GameModeId.ColorShift ? TapGesture.ArrowTargetRadius(1f, finger) :
-                    Mathf.Max(session.Config.HitRadius, Mathf.Min(session.Config.HitRadius + finger, session.Config.MaxTouchRadius));
+                float radius = TapGesture.ArrowTargetRadius(1f, finger);
                 var origin = new Vector2(-(session.Level.Width - 1) * .5f, -(session.Level.Height - 1) * .5f);
                 bool ValidPuzzlePair(Vector2 point, int owner, int neighbor) =>
                     (mode != GameModeId.ColorShift || !PuzzleRules.MatchesWall(session.Level, owner, session.Orientation)) &&
@@ -114,11 +113,33 @@ namespace ArrowSwarm.Core.Editor
             Check(session.Lives == lives - 1 && session.Remaining == remaining,
                 mode + " center tap keeps the blocked shot and costs one life (level " + session.LevelNumber + ")");
             lives = session.Lives;
+            if (mode == GameModeId.Shapes)
+            {
+                yield return NativeTap(pair.Center);
+                yield return WaitFor(() => !session.HasActiveShots);
+                Check(session.Lives == lives && session.Remaining == remaining,
+                    "Shapes repeated center tap on the returned arrow costs no life and fires no neighbor");
+            }
             yield return NativeTap(pair.Edge);
             yield return WaitFor(() => !session.HasActiveShots);
             bool[] after = (bool[])removedField.GetValue(session);
             Check(after[pair.Neighbor] && !after[pair.Owner] && session.Remaining == remaining - 1 && session.Lives == lives,
                 mode + " blocked-side edge tap fires its clear neighbor without costing a life");
+
+            if (mode == GameModeId.Shapes)
+            {
+                var solution = PuzzleSolver.Solve(session.Level, after, session.Orientation, session.Turns);
+                foreach (int step in solution.Steps)
+                {
+                    if (PuzzleRules.CanRemove(session.Level, after, pair.Owner, session.Orientation)) break;
+                    session.Fire(step);
+                }
+                yield return WaitFor(() => session.Idle);
+                yield return NativeTap(pair.Center);
+                yield return WaitFor(() => !session.HasActiveShots);
+                Check(after[pair.Owner] && session.Lives == lives,
+                    "Shapes a previously rejected arrow fires from the same touch point once its path is clear");
+            }
 
             session.Retry();
             yield return NativeTap(pair.Center + (pair.Edge - pair.Center).normalized * .5f);

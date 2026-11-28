@@ -30,8 +30,12 @@ namespace ArrowSwarm.Puzzle
 
             float radius = TapGesture.ArrowTargetRadius(spacing, fingerTolerance);
             int target = -1;
-            if (_cellOwners.TryGetValue(world.WorldToPoint(spacing, _boardOrigin), out int owner) &&
-                !_removed[owner] && !_inFlight[owner]) target = owner;
+            if (_cellOwners.TryGetValue(world.WorldToPoint(spacing, _boardOrigin), out int owner) && !_removed[owner])
+            {
+                // A returning arrow still owns its cells. A repeat tap cannot spill into a neighboring path.
+                if (_inFlight[owner]) return -1;
+                target = owner;
+            }
             if (target < 0) target = FindNearestTouchTarget(world, radius);
             if (target < 0 || RocketArmed || _views[target].ContainsCenteredHead(world)) return target;
 
