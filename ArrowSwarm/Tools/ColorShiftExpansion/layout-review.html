@@ -17,16 +17,21 @@
   figure,.tile{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
   figcaption{padding:10px 13px;font-size:14px;line-height:1.4}.compare strong{display:block}.compare small{color:var(--sub)}
   canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+  .shot{display:block;background:var(--bg)}
+  .shot img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain}
+  .compare.unity{max-width:760px;margin-inline:auto}
+  [hidden]{display:none!important}
   .pages{margin:22px 0 12px}.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
   .tile{padding:0 0 7px;min-width:0;font-size:13px;text-align:center}.tile span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tile[aria-current=true]{border-color:var(--focus);color:var(--focus)}
   .empty{display:none}.empty.visible{display:block}
   @media(max-width:680px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.compare{gap:7px}figcaption{padding:8px}.controls{margin-top:14px}}
 </style>
 <main>
-  <header><div><h1>Color Shift · Önce ve sonra</h1><p>Unity bölüm verisinden çizilmiş 1.000 oynanış planı</p></div>
+  <header><div><h1>Color Shift · Önce ve sonra</h1><p id="summary">Unity bölüm verisinden çizilmiş 1.000 oynanış planı</p></div>
     <div role="group" aria-label="Tema"><button id="light" aria-pressed="true">Açık</button> <button id="dark" aria-pressed="false">Koyu</button></div>
   </header>
   <div class="controls">
+    <div id="view-switch" role="group" aria-label="Görüntü türü" hidden><button id="game" type="button" aria-pressed="true">Oyun içi</button> <button id="plan" type="button" aria-pressed="false">Bölüm planı</button></div>
     <label>Bölüm <input id="level" type="number" min="1" max="1000" value="1"></label>
     <label>Renk <select id="colors"><option value="0">Tümü</option><option>2</option><option>3</option><option>4</option></select></label>
     <button id="early" data-level="1">1</button><button id="three" data-level="101">101</button>
@@ -34,8 +39,16 @@
   </div>
   <h2 id="heading">Bölüm 1</h2>
   <div class="compare">
-    <figure><canvas id="previous" width="720" height="720" aria-label="Önceki bölüm planı"></canvas><figcaption><strong>Önceki</strong><small id="old-info"></small></figcaption></figure>
-    <figure><canvas id="current" width="720" height="720" aria-label="Yeni bölüm planı"></canvas><figcaption><strong>Yeni</strong><small id="new-info"></small></figcaption></figure>
+    <figure>
+      <a id="old-shot" class="shot" target="_blank" rel="noopener" hidden><img width="540" height="960"></a>
+      <canvas id="previous" width="720" height="720" aria-label="Önceki bölüm planı"></canvas>
+      <figcaption><strong>Önceki</strong><small id="old-info"></small></figcaption>
+    </figure>
+    <figure>
+      <a id="new-shot" class="shot" target="_blank" rel="noopener" hidden><img width="540" height="960"></a>
+      <canvas id="current" width="720" height="720" aria-label="Yeni bölüm planı"></canvas>
+      <figcaption><strong>Yeni</strong><small id="new-info"></small></figcaption>
+    </figure>
   </div>
   <div class="pages"><button id="back">← Önceki</button><span id="range" aria-live="polite"></span><button id="next">Sonraki →</button></div>
   <div id="tiles" class="tiles"></div><p id="empty" class="empty">Bu filtrede bölüm yok.</p>
@@ -45,7 +58,7 @@
 const boards = JSON.parse(document.querySelector('#boards').textContent);
 const $ = id => document.getElementById(id);
 const pageSize = 18;
-let theme = 'light', picked = 1, page = 0;
+let theme = 'light', picked = 1, page = 0, source = boards.unity ? 'game' : 'plan';
 const linear = channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
 const srgb = channel => channel <= .0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - .055;
 const luminance = values => values[0] * .2126 + values[1] * .7152 + values[2] * .0722;
@@ -128,11 +141,27 @@ function list() {
 function inspect(n) {
   picked=n;$('level').value=n;$('heading').textContent='Bölüm '+n;
   const old=boards.previous[n-1], now=boards.current[n-1];
-  draw($('previous'),old,true);draw($('current'),now);
+  const game = source === 'game';
+  document.querySelector('.compare').classList.toggle('unity', game);
+  $('old-shot').hidden = $('new-shot').hidden = !game;
+  $('previous').hidden = $('current').hidden = game;
+  if (game) {
+    const suffix = String(n).padStart(4,'0')+'-'+theme+'.jpg';
+    setShot('old-shot',boards.unity.before + suffix,'Önceki');
+    setShot('new-shot',boards.unity.after + suffix,'Yeni');
+  } else {
+    draw($('previous'),old,true);draw($('current'),now);
+  }
   const details=b=>b[0]+' × '+b[1]+' hücre · '+b[4].length+' renk · '+b[5].length+' ok';
   $('old-info').textContent=details(old);
   $('new-info').textContent=details(now)+' · '+boards.turns[n-1]+' dönüş';
   for(const tile of $('tiles').children) tile.setAttribute('aria-current', String(Number(tile.dataset.level)===n));
+}
+function setShot(id, url, version) {
+  const link = $(id), image = link.querySelector('img');
+  link.href = url;
+  image.alt = version + ' bölüm ' + picked + ' · ' + (theme === 'dark' ? 'Koyu' : 'Açık') + ' tema · Unity';
+  image.src = url;
 }
 function render() {
   const levels=list(), offset=page*pageSize;
@@ -166,6 +195,16 @@ for(const value of ['light','dark']) $(value).onclick=()=>{
   for(const t of ['light','dark'])$(t).setAttribute('aria-pressed',String(t===value));
   render();
 };
+if (boards.unity) {
+  $('view-switch').hidden = false;
+  $('summary').textContent = '1.000 bölüm · Açık ve koyu Unity oyun içi çekimleri';
+  for (const view of ['game','plan']) $(view).onclick=()=>{
+    source=view;
+    $('game').setAttribute('aria-pressed',String(view==='game'));
+    $('plan').setAttribute('aria-pressed',String(view==='plan'));
+    inspect(picked);
+  };
+}
 render();
 </script>
 </html>

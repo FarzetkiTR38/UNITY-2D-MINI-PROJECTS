@@ -23,6 +23,9 @@ Yerel galeriye yeni çekim eklemek için 1080 × 1920 Game View ile yalıtılmı
 - [x] Okları kare parçalar yerine hücre hücre çiz. Aday seçimi uzun okları ve ardışık dar zikzakların az olduğu yerleşimleri tercih ediyor. Ortalama yol 7,58 hücreden 13,51'e çıktı. En çok dört hücreli okların oranı %49,8'den %18,7'ye indi.
 - [x] 12 palet, koyu temada daha düşük renk açma eşiği ve palet içindeki renklerin dengeli dağılımı. 101 ve 351. bölümlerdeki renk geçişleri korundu. İlk 100 bölüm ortalama 1,91, son 50 bölüm ortalama 7,44 dönüş gerektiriyor.
 - [x] Yalıtılmış Unity 6.3 Editor kopyasında 1.000 bölümü üret, kaydedilmiş katalogdan çöz ve 18.753 atışı bağımsız yol denetimiyle tekrar yürüt. Geometri, palet, dosya ve tarayıcı karşılaştırmaları geçti.
-- [ ] Windows oturumu açıldığında **Arrow Swarm → Puzzles → Review 1000 Color Shift Levels** ile gerçek Game View turunu kaydet. Plan galerisi Unity'nin kaydedilmiş bölüm verisinden çizilir. Oyun içi yeni çekimler `Captures/ColorShiftFlow/screens` dizinine yazılır.
+- [x] **Arrow Swarm → Puzzles → Review 1000 Color Shift Levels** ile gerçek Game View turunu tamamla. 1.000 bölümün tamamı üç canla ve roket kullanmadan bitti. 2.000 yeni açık/koyu çekim `Captures/ColorShiftFlow/screens` dizininde. Unity başlangıçtaki Edit Mode'a döndü.
+- [x] Aynı galeride gerçek çekimleri varsayılan yap. Önceki ve yeni sürümün her bölümdeki açık/koyu çekimleri yan yana. Bölüm planı ayrı görünümde duruyor. Her dosyanın boyutu, teması ve bölüm kaydı kontrol edildi. Masaüstü ve 360 piksel genişliğindeki tarayıcıda bölüm 1, 101, 351, 999, 1.000 ve filtreler doğrulandı.
 
-Revizyon ölçümleri `Captures/ColorShiftFlow/catalog.csv` ve `layout-metrics.json` dosyalarında. Galeri 1.000 bölümün iki sürümünü aynı temada yan yana gösterir. [Önce/sonra galerisini aç](http://127.0.0.1:8200/#%2Fcaptures%2FColorShiftFlow%2Findex.html)
+Revizyon ölçümleri `Captures/ColorShiftFlow/catalog.csv` ve `layout-metrics.json` dosyalarında. Unity turunun sonucu `runtime-verification.txt` içinde. [Önce/sonra galerisini aç](http://127.0.0.1:8200/#%2Fcaptures%2FColorShiftFlow%2Findex.html)
+
+Sonraki görsel incelemede 101. ve 351. bölümlerin iki temasını karşılaştır. Yeniden çekimden sonra galeriye oyun içi görüntüleri eklemek için `review_layouts.py` komutuna `--unity-before Captures/ColorShift1000` ver.

@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -89,11 +90,44 @@ def audit(levels):
     return {"boards": len(layouts), "arrows": arrows, "averageLength": cells / arrows, "shortShare": shorts / arrows}
 
 
+def verify_game_view(folder, levels, expected_turns):
+    from PIL import Image
+
+    status = (folder / "runtime-verification.txt").read_text(encoding="utf-8-sig").strip()
+    if status != "PASS: native Color Shift playthroughs and screenshots 1–1000":
+        raise ValueError(f"Unity review did not complete in {folder.name}: {status}")
+    fingerprints = set()
+    for number, (_, _, budget, _, palette, paths) in enumerate(levels, start=1):
+        stem = f"{number:04d}"
+        proof = (folder / "proof" / f"{stem}.csv").read_text(encoding="utf-8-sig").strip().split(",")
+        if len(proof) != 5 or not proof[0]:
+            raise ValueError(f"Invalid Unity proof in {folder.name}, level {number}")
+        fingerprints.add(proof[0])
+        level, colors, shots, turns = map(int, proof[1:])
+        if (level, colors, shots) != (number, len(palette), len(paths)) or not 0 < turns <= budget:
+            raise ValueError(f"Unity proof does not match {folder.name}, level {number}")
+        if expected_turns is not None and turns != expected_turns[number - 1]:
+            raise ValueError(f"Unity proof has the wrong turn count at level {number}")
+        for theme in ("light", "dark"):
+            path = folder / "screens" / f"{stem}-{theme}.jpg"
+            with Image.open(path) as image:
+                if image.format != "JPEG" or image.size != (540, 960):
+                    raise ValueError(f"Expected a portrait Game View JPEG at {path}")
+                image.verify()
+            with Image.open(path) as image:
+                edge = sum(image.getpixel((2, image.height // 2)))
+                if (edge > 330) != (theme == "light"):
+                    raise ValueError(f"Theme mismatch at {path}")
+    if len(fingerprints) != 1:
+        raise ValueError(f"Mixed Unity revisions in {folder.name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous", type=Path, required=True)
     parser.add_argument("--current", type=Path, default=PUZZLES)
     parser.add_argument("--output", type=Path, default=ROOT / "Captures/ColorShiftFlow")
+    parser.add_argument("--unity-before", type=Path, help="Add complete Game View runs from this folder and the output folder")
     args = parser.parse_args()
     current, previous = read(args.current), read(args.previous)
     with (args.output / "catalog.csv").open(encoding="utf-8-sig", newline="") as file:
@@ -108,9 +142,17 @@ def main():
             raise ValueError(f"Unity verification differs from the gallery on level {row['level']}")
         turns.append(int(row["required_turns"]))
     stats = {"previous": audit(previous), "current": audit(current)}
-    payload = json.dumps({"current": current, "previous": previous, "turns": turns}, separators=(",", ":"))
+    data = {"current": current, "previous": previous, "turns": turns}
+    if args.unity_before:
+        verify_game_view(args.unity_before, previous, None)
+        verify_game_view(args.output, current, turns)
+        before = Path(os.path.relpath(args.unity_before / "screens", args.output)).as_posix()
+        data["unity"] = {"before": before + "/", "after": "screens/"}
+    payload = json.dumps(data, separators=(",", ":"))
     html = (HERE / "layout-review.html").read_text(encoding="utf-8").replace("__BOARD_DATA__", payload)
-    (args.output / "index.html").write_text(html, encoding="utf-8")
+    pending = args.output / "index.html.tmp"
+    pending.write_text(html, encoding="utf-8")
+    pending.replace(args.output / "index.html")
     (args.output / "layout-metrics.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
     print(stats)
 
