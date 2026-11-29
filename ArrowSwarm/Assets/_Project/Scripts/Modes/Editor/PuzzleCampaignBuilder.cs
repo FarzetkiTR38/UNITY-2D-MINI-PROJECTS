@@ -45,8 +45,8 @@ namespace ArrowSwarm.Modes.Editor
             string path = U.Data + name + ".asset";
             var existing = AssetDatabase.LoadAssetAtPath<PuzzleLevel>(path);
             if (existing == null) { generated.name = name; AssetDatabase.CreateAsset(generated, path); return generated; }
-            existing.Author(generated.Mode, generated.Title, generated.Width, generated.Height, generated.Arrows,
-                generated.WallColors, generated.TurnBudget, generated.SourceImage);
+                existing.Author(generated.Mode, generated.Title, generated.Width, generated.Height, generated.Arrows,
+                    generated.WallColors, generated.TurnBudget, generated.SourceImage, generated.InitialOrientation);
             EditorUtility.SetDirty(existing); UnityEngine.Object.DestroyImmediate(generated); return existing;
         }
 
