@@ -24,7 +24,7 @@ namespace ArrowSwarm.UI.Editor
             rect.localScale = Vector3.one; rect.anchoredPosition = new Vector2(-75, 145); rect.sizeDelta = new Vector2(700, 150);
             var face = input.GetComponent<Image>();
             face.sprite = K.Sprite("light_plate"); face.raycastTarget = true; U.Plate(face);
-            input.targetGraphic = face; input.characterLimit = 14; input.customCaretColor = false;
+            input.targetGraphic = face; input.characterLimit = ProfileSetupModalUI.NicknameCharacterLimit; input.customCaretColor = false;
             input.selectionColor = new Color(.05f, .6f, 1, .3f);
             input.lineType = TMP_InputField.LineType.SingleLine;
             var viewport = input.textViewport;

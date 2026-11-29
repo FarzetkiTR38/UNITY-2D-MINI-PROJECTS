@@ -57,8 +57,9 @@ namespace ArrowSwarm.UI.Editor
             // Metallic badges stay bright in both themes, so their numerals use the same deep ink.
             if (rank <= 3 && !local) K.Theme(values.Rank, Ink, Ink);
             values.Country = RowLabel(values.Root, "CountryCodeText", "TR", -231, 66, 30, local);
-            values.Name = RowLabel(values.Root, "PlayerNameText", "Player", -58, 245, 34, local);
+            values.Name = RowLabel(values.Root, "PlayerNameText", "Player", -58, 270, 34, local);
             values.Name.alignment = TextAlignmentOptions.MidlineLeft;
+            values.Name.fontSizeMin = 16;
             values.Level = RowLabel(values.Root, "LevelText", "Lv.1", 172, 145, 32, local);
             values.Stars = RowLabel(values.Root, "StarsText", "0", 386, 124, 34, local);
             return values;
