@@ -8,7 +8,7 @@ Shader "ArrowSwarm/Puzzles/Shapes Board Inlay"
         [HideInInspector] _Flip ("Sprite Flip", Vector) = (1,1,1,1)
         [HideInInspector][PerRendererData] _BoardGeometry ("Board Size, Margin and Radius", Vector) = (1,1,0.5,0.28)
         [HideInInspector][PerRendererData] _SilhouetteMask ("Occupied Arrow Cells", 2D) = "black" {}
-        [HideInInspector][PerRendererData] _SilhouetteTint ("Silhouette Tint", Color) = (0,0,0,0)
+        [HideInInspector][PerRendererData] _SilhouetteOpacity ("Silhouette Opacity", Float) = 0
         _EdgeTint ("Edge Tint", Color) = (0.24,0.59,0.88,1)
         _RimLight ("Rim Light", Color) = (0.73,0.9,1,1)
         _Shadow ("Soft Shadow", Color) = (0.05,0.11,0.22,0.26)
@@ -33,7 +33,7 @@ Shader "ArrowSwarm/Puzzles/Shapes Board Inlay"
             float4 _BoardGeometry;
             half4 _EdgeTint, _RimLight, _Shadow;
             sampler2D _SilhouetteMask;
-            half4 _SilhouetteTint;
+            half _SilhouetteOpacity;
             half _GridContrast;
 
             struct BoardVaryings
@@ -79,10 +79,13 @@ Shader "ArrowSwarm/Puzzles/Shapes Board Inlay"
                 float2 cell = position + halfSize - _BoardGeometry.z;
                 // One texel per cell plus an empty border. Bilinear coverage joins adjacent cells into a silhouette.
                 float2 maskSize = _BoardGeometry.xy - 2.0 * _BoardGeometry.z + 3.0;
-                half ink = tex2D(_SilhouetteMask, (cell + 1.5) / maskSize).a;
+                half4 paint = tex2D(_SilhouetteMask, (cell + 1.5) / maskSize);
+                half ink = paint.a;
                 half feather = max(0.055h, fwidth(ink));
                 half silhouette = smoothstep(0.47h - feather, 0.47h + feather, ink);
-                surface = lerp(surface, _SilhouetteTint.rgb, silhouette * _SilhouetteTint.a);
+                // Remove the transparent border's contribution to bilinear RGB at the contour.
+                half3 regionColor = paint.rgb / max(ink, 0.001h);
+                surface = lerp(surface, regionColor, silhouette * _SilhouetteOpacity);
                 float dotDistance = length(frac(cell + 0.5) - 0.5);
                 float dotAA = min(0.075, max(length(fwidth(cell)) * 0.5, 0.012));
                 half dot = 1 - smoothstep(0.07 - dotAA, 0.07 + dotAA, dotDistance);

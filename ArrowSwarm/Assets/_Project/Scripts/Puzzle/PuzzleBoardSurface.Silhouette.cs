@@ -4,7 +4,7 @@ namespace ArrowSwarm.Puzzle
     using ArrowSwarm.Modes;
     using UnityEngine;
 
-    /// <summary>Soft single-ink imprint of the complete Shapes puzzle on its existing board material.</summary>
+    /// <summary>Paints the subject's color regions under its arrows on the existing board material.</summary>
     public sealed partial class PuzzleBoardSurface
     {
         [Header("Shapes Silhouette")]
@@ -14,9 +14,11 @@ namespace ArrowSwarm.Puzzle
         [SerializeField, Range(0f, 1f)] private float _shapeInkInfluence;
 
         private static readonly int SilhouetteMask = Shader.PropertyToID("_SilhouetteMask");
-        private static readonly int SilhouetteTint = Shader.PropertyToID("_SilhouetteTint");
+        private static readonly int SilhouetteOpacity = Shader.PropertyToID("_SilhouetteOpacity");
         private Texture2D _silhouetteMask;
-        private Color _levelInk, _previousTint;
+        private ThemeMode _maskTheme;
+        private bool _needsPaint;
+        private float _previousOpacity;
 
         private void PrepareSilhouette(PuzzleLevel level)
         {
@@ -24,7 +26,7 @@ namespace ArrowSwarm.Puzzle
             int width = level.Width + 2, height = level.Height + 2;
             if (_silhouetteMask == null)
             {
-                _silhouetteMask = new Texture2D(width, height, TextureFormat.Alpha8, false, true)
+                _silhouetteMask = new Texture2D(width, height, TextureFormat.RGBA32, false, true)
                 {
                     name = "Shapes occupancy",
                     filterMode = FilterMode.Bilinear,
@@ -35,21 +37,9 @@ namespace ArrowSwarm.Puzzle
             else if (_silhouetteMask.width != width || _silhouetteMask.height != height)
                 _silhouetteMask.Reinitialize(width, height);
 
-            var pixels = _silhouetteMask.GetRawTextureData<byte>();
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = 0;
-            int count = 0;
-            Color sum = Color.clear;
-            foreach (var arrow in level.Arrows)
-            {
-                foreach (var point in arrow.Points)
-                    pixels[(point.y + 1) * width + point.x + 1] = 255;
-                sum += arrow.Color * arrow.Points.Count;
-                count += arrow.Points.Count;
-            }
-            _levelInk = sum / Mathf.Max(1, count);
-            _silhouetteMask.Apply(false, false);
             _cardProperties.SetTexture(SilhouetteMask, _silhouetteMask);
-            _previousTint.a = -1f;
+            _needsPaint = true;
+            _previousOpacity = -1f;
         }
 
         private void UpdateSilhouetteTint(ThemeMode theme)
@@ -57,13 +47,35 @@ namespace ArrowSwarm.Puzzle
             var session = PuzzleSession.Active;
             if (session == null || _displayedLevel == null) return;
             Color tint = theme == ThemeMode.Dark ? _darkSilhouetteTint : _lightSilhouetteTint;
-            Color levelColor = session.Config.ThemeColor(_levelInk, theme);
-            Color ink = Color.Lerp(tint, levelColor, _shapeInkInfluence);
-            ink.a = tint.a * session.Remaining / Mathf.Max(1, _displayedLevel.Arrows.Count);
-            if (_previousTint == ink) return;
-            _previousTint = ink;
-            _cardProperties.SetColor(SilhouetteTint, ink);
+            if (_needsPaint || _maskTheme != theme)
+            {
+                PaintSilhouette(session.Config, theme, tint);
+                _needsPaint = false;
+                _maskTheme = theme;
+            }
+            float opacity = tint.a * session.Remaining / Mathf.Max(1, _displayedLevel.Arrows.Count);
+            if (_previousOpacity == opacity) return;
+            _previousOpacity = opacity;
+            _cardProperties.SetFloat(SilhouetteOpacity, opacity);
             _innerCard.SetPropertyBlock(_cardProperties);
+        }
+
+        private void PaintSilhouette(PuzzleConfig config, ThemeMode theme, Color tint)
+        {
+            var pixels = _silhouetteMask.GetRawTextureData<Color32>();
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = default;
+            int width = _silhouetteMask.width;
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            foreach (var arrow in _displayedLevel.Arrows)
+            {
+                var ink = Color.Lerp(tint, config.ThemeColor(arrow.Color, theme), _shapeInkInfluence);
+                if (linear) ink = ink.linear;
+                ink.a = 1f;
+                Color32 pixel = ink;
+                foreach (var point in arrow.Points)
+                    pixels[(point.y + 1) * width + point.x + 1] = pixel;
+            }
+            _silhouetteMask.Apply(false, false);
         }
 
         private void OnDestroy()

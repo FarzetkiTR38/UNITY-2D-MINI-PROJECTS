@@ -13,3 +13,20 @@
 **İnceleme** Galeride ilk bölümün eski ve yeni görüntüsü yan yana. Sonraki adım kullanıcının kalbi ve diğer silüetleri incelemesi.
 
 [Önce/sonra galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FShapesClarity%2Findex.html)
+
+## 30–40 oklu bölümler
+
+- [x] Onaylı 19–36 oklu sürümü `40297eb7` commitinde yedekle. 50 bölümün başlangıç verileri `Captures/ShapesDetail/baseline.json` dosyasında.
+- [x] 50 bölümün her birinde ok sayısını artır. Toplam 1.381'den 1.816'ya çıktı. Bölüm başına 30–40 ok düşüyor. Katalog sırası ve bölüm kimlikleri korundu. Bölümler `9a206365` commitinde.
+- [x] Kalbi 15 × 12 hücre ve 20 oktan 21 × 18 hücre ve 30 oka taşı. Penguenin gagası ve kanatları, kelebeğin beli, çaydanlığın sap boşluğu ve yel değirmeninin kanatları yeniden çizildi.
+- [x] Şeklin altındaki renkleri okların paletinden al. Uzun telefonda 50 bölümün iki temasında da boyalı hücreleri ve saydam kenarları kontrol et. Kalpte 30, 15 ve 0 ok kalırken açık tema opaklığı sırasıyla 0,24, 0,12 ve 0 ölçüldü.
+- [x] Unity oyun döngüsünde 50 bölümün tamamını 1.816 normal okla, üç canla ve roket kullanmadan bitir. Ok ve ipucu geometrisinde 49.308 kontrol geçti. Gerçek dokunma girişinde komşu ok seçimi, tekrar dokunmada canın korunması ve yolu açılan okun yeniden seçilmesi doğrulandı.
+- [x] 1080 × 1920'de her bölümün açık ve koyu tema görüntüsünü al. Oyun sahası ile HUD arasındaki en küçük boşluk 28,8 piksel. 1080 × 2400'de aynı 100 yerleşimde en küçük boşluk 184,7 piksel.
+- [x] Son can testinde isabet, dönüş ve kayıp ekranını üç modda kontrol et. İlk ölçümde editör kısa dönüş animasyonunun ara karelerini kaçırdı. 1/120 saniyelik adımla tekrarda üç modda da ok yuvasına döndükten sonra kayıp ekranı açıldı. Ayrıntılar `Captures/QualityPass4/shapes-detail-bounce-sampled.txt` içinde.
+- [x] 50 bölüm için karşılaştırmalı galeriyi yayınla. Masaüstü ve 360 piksel mobil görünümünde bölüm ve tema seçimi, orijinal ekran görüntüleri ve 500 görsel bağlantısı doğrulandı.
+
+**İnceleme kayıtları** `Captures/ShapesDetail` altında. Bölüm bazında ölçümler `level-metrics.csv`, oynanış sonuçları `runtime-verification.txt`, giriş sonuçları `touches.txt` ve uzun telefon ölçümleri `tall-phones.txt` içinde.
+
+**Sonraki adım** Galeride önce kalbin çentiğini, sonra penguen ve çaydanlıktaki renk ve boşluk ayrımını önceki sürümle karşılaştır. Bir bölüm için yeni rötuş istenirse bölüm numarası ve aynı temadaki eski/yeni Unity çekimleri üzerinden ilerle.
+
+[50 bölümün açık/koyu karşılaştırması](http://127.0.0.1:8200/#%2Fcaptures%2FShapesDetail%2Findex.html)
