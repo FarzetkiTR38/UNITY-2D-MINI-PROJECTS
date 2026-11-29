@@ -85,7 +85,8 @@ namespace ArrowSwarm.Puzzle
             LevelNumber = number; Level = _catalog.Get(number);
             var solution = PuzzleSolver.Solve(Level);
             if (!solution.Solvable) { Level = null; SetMessage("", solution.Error); Debug.LogError("[ArrowSwarm] Invalid puzzle: " + Message); Notify(); return; }
-            Lives = _config.Lives; Turns = Level.TurnBudget; Orientation = Level.InitialOrientation;
+            Lives = _config.Lives; Turns = Level.TurnBudget;
+            Orientation = Level.InitialOrientation & (PuzzleRules.RotationPeriod(Level) - 1);
             Remaining = Level.Arrows.Count; Won = Lost = Paused = _busy = _awarded = _continued = false;
             HintPromptOpen = false;
             ResetRocket();
@@ -97,7 +98,7 @@ namespace ArrowSwarm.Puzzle
             {
                 var arrow = Level.Arrows[i];
                 _views[i] = _pool.Get();
-                _views[i].Bind(arrow, i, _boardOrigin, _config);
+                _views[i].Bind(arrow, i, _boardOrigin, _config, _mode == GameModeId.ColorShift);
                 foreach (var cell in arrow.Points) _cellOwners[cell] = i;
             }
             _frame.Setup(Level, _config);

@@ -67,7 +67,7 @@ namespace ArrowSwarm.Modes.Editor
             if (session.Mode != GameModeId.ColorShift) return;
             var frame = Field<PuzzleFrame>(session, "_frame");
             Require(frame != null && frame.gameObject.activeInHierarchy && !frame.IsAnimating &&
-                frame.VisualOrientation == (session.Orientation & 1), "frame visual/logical orientation differs while idle");
+                frame.VisualOrientation == session.Orientation, "frame visual/logical orientation differs while idle");
         }
 
         private static void ReleaseConfig()

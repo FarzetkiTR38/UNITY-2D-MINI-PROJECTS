@@ -18,6 +18,8 @@ namespace ArrowSwarm.Puzzle
         private Vector3[] _path;
         private float _length;
         private bool _usingFilledHead;
+        private bool _showWallMark;
+        private SpriteRenderer _wallMark;
         private Transform _filledHeadTransform;
         private Vector3 _filledHeadBaseScale, _filledHeadTipOffset;
         private float _filledHeadDepth, _headScale = 1f, _travel, _headForwardOffset, _headRearExtent;
@@ -41,10 +43,11 @@ namespace ArrowSwarm.Puzzle
             _body.startColor = _body.endColor = color;
             if (_head != null) _head.startColor = _head.endColor = color;
             if (_filledHead != null) _filledHead.color = color;
+            if (_showWallMark && _wallMark != null) UpdateWallMark(color);
         }
 
         /// <summary>Assigns path data and color when acquired from the pool.</summary>
-        public void Bind(PuzzleArrowData data, int index, Vector3 origin, PuzzleConfig config)
+        public void Bind(PuzzleArrowData data, int index, Vector3 origin, PuzzleConfig config, bool showWallMark = false)
         {
             if (!PuzzleRules.HasNaturalNeck(data))
                 throw new System.ArgumentException("Puzzle arrow requires an aligned unit neck behind its head.", nameof(data));
@@ -56,6 +59,10 @@ namespace ArrowSwarm.Puzzle
             _headScale = 1f;
             transform.localScale = Vector3.one;
             BindHead(config.ThemeColor(data.Color, ThemeManager.CurrentTheme));
+            _showWallMark = showWallMark && _usingFilledHead;
+            if (_showWallMark && _wallMark == null)
+                _wallMark = PuzzleColorMark.Create(transform, _filledHead.sortingOrder + 1);
+            if (_wallMark != null) _wallMark.enabled = _showWallMark;
             PrepareStroke();
             ApplyTheme(ThemeManager.CurrentTheme);
             RenderTravel(0);
@@ -103,6 +110,8 @@ namespace ArrowSwarm.Puzzle
                 Vector3 position = tip - rotation * (_filledHeadTipOffset * _headScale);
                 position.z += _filledHeadDepth;
                 _filledHeadTransform.SetPositionAndRotation(position, rotation);
+                if (_showWallMark)
+                    _wallMark.transform.position = tip - direction * (_config.HeadSize * .63f * _headScale);
                 return;
             }
             if (_head == null) return;
@@ -153,8 +162,12 @@ namespace ArrowSwarm.Puzzle
                 _filledHeadTransform.localScale = new Vector3(
                     _filledHeadBaseScale.x * _headScale, _filledHeadBaseScale.y * _headScale, _filledHeadBaseScale.z);
             }
+            if (_showWallMark) UpdateWallMark(_filledHead.color);
             PrepareStroke();
             RenderTravel(_travel);
         }
+
+        private void UpdateWallMark(Color onColor) =>
+            PuzzleColorMark.Paint(_wallMark, _data.ColorId, onColor, _config.HeadSize * .37f * _headScale);
     }
 }

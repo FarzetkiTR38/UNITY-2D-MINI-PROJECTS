@@ -142,7 +142,7 @@ namespace ArrowSwarm.Marketing.Editor
                 if (_frame >= nextShot && session.Ready && firstShotFinished && step < solution.Steps.Count)
                 {
                     int action = solution.Steps[step++];
-                    if (action < 0) session.Rotate(1); else session.Fire(action);
+                    if (action < 0) session.Rotate(PuzzleSolver.TurnDirection(action)); else session.Fire(action);
                     Events.Add(_frame + "," + (_frame / 30f).ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "," +
                         (action < 0 ? "rotate" : "fire") + "," + action + "," + session.Remaining + "," + session.Lives);
                     nextShot = _frame + (step == 1 && _firstShotHoldFrames > 0 ? _firstShotHoldFrames : cadence);

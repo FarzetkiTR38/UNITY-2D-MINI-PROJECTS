@@ -10,6 +10,16 @@ namespace ArrowSwarm.Puzzle
         private int _hintVersion = -1;
         private int _hintOrientation;
 
+        /// <summary>Whether the current hint recommends turning the frame rather than shooting.</summary>
+        public bool HasRotationHint => _hintAction < 0 && HasPendingHint;
+
+        private string HintMessage(int action)
+        {
+            if (action >= 0) return "puzzle_hint_arrow";
+            if (PuzzleRules.RotationPeriod(Level) == 2) return "puzzle_hint_rotate";
+            return PuzzleSolver.TurnDirection(action) > 0 ? "puzzle_hint_turn_right" : "puzzle_hint_turn_left";
+        }
+
         /// <summary>Whether the current attempt already has an unused paid hint.</summary>
         public bool HasPendingHint
         {
@@ -30,7 +40,7 @@ namespace ArrowSwarm.Puzzle
         {
             if (!HasPendingHint) return false;
             RocketArmed = false; RestoreHintHighlight();
-            SetMessage(_hintAction < 0 ? "puzzle_hint_rotate" : "puzzle_hint_arrow");
+            SetMessage(HintMessage(_hintAction));
             Notify(); return true;
         }
 

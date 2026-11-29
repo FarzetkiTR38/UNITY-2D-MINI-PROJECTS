@@ -70,7 +70,8 @@ namespace ArrowSwarm.Puzzle
             _lastBlockedArrow = -1;
             ConsumeHintRotation();
             RocketArmed = false;
-            _busy = true; Turns--; Orientation ^= 1; Notify();
+            _busy = true; Turns--; Orientation = PuzzleRules.Rotate(Level, Orientation, direction); Notify();
+            HapticManager.TriggerLight();
             StartCoroutine(Turn(direction));
         }
         private IEnumerator Turn(int direction)
@@ -126,7 +127,7 @@ namespace ArrowSwarm.Puzzle
             int action = solution.Steps[0];
             RememberHintSuggestion(action);
             if (CanUseRewards) DataManager.Instance.ModifyTipCount(-1);
-            SetMessage(action < 0 ? "puzzle_hint_rotate" : "puzzle_hint_arrow");
+            SetMessage(HintMessage(action));
             if (action >= 0) _views[action].Highlight(true);
             AudioManager.Instance?.PlaySkillTips(); Notify();
         }

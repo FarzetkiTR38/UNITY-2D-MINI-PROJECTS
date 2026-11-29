@@ -9,14 +9,21 @@ namespace ArrowSwarm.Modes
     {
         [SerializeField] private PuzzleLevel[] _levels;
         [SerializeField] private TextAsset _shapesExpansion;
-        private PackedShapesReader _pack;
+        [SerializeField] private TextAsset _colorShiftExpansion;
+        private PackedPuzzleReader _pack;
         private readonly Dictionary<int, PuzzleLevel> _decoded = new Dictionary<int, PuzzleLevel>();
 
         /// <summary>Number of individually referenced ScriptableObjects at the start of this campaign.</summary>
         public int AuthoredCount => _levels?.Length ?? 0;
         public int Count => AuthoredCount + (Expansion?.Count ?? 0);
-        private PackedShapesReader Expansion => _shapesExpansion == null ? null :
-            _pack ?? (_pack = new PackedShapesReader(_shapesExpansion.bytes));
+        private PackedPuzzleReader Expansion
+        {
+            get
+            {
+                var packed = _shapesExpansion != null ? _shapesExpansion : _colorShiftExpansion;
+                return packed == null ? null : _pack ?? (_pack = new PackedPuzzleReader(packed.bytes));
+            }
+        }
 
         /// <summary>Loads only the requested puzzle. Level numbers are one based.</summary>
         public PuzzleLevel Get(int level)
@@ -31,7 +38,7 @@ namespace ArrowSwarm.Modes
             return puzzle;
         }
 
-        /// <summary>Reclaims the transient shape after gameplay or an editor inspection leaves it.</summary>
+        /// <summary>Reclaims a transient puzzle after gameplay or an editor inspection leaves it.</summary>
         public void ReleaseExpanded(int level)
         {
             if (!_decoded.TryGetValue(level, out var puzzle)) return;

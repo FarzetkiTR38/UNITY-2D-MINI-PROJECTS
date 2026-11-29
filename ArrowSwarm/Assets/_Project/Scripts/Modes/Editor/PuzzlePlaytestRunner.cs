@@ -154,7 +154,7 @@ namespace ArrowSwarm.Modes.Editor
                 if (_step >= _solution.Steps.Count && session.HasActiveShots) return;
                 Require(_step < _solution.Steps.Count, "witness exhausted before runtime win");
                 int action = _solution.Steps[_step++];
-                if (action < 0) session.Rotate(1); else session.Fire(action);
+                if (action < 0) session.Rotate(PuzzleSolver.TurnDirection(action)); else session.Fire(action);
                 if (_stage == 0) { _stage = 1; session.Pause(true); _pauseUntil = now + .2; }
             }
             catch (Exception exception) { Finish("FAIL: " + exception.Message); Debug.LogException(exception); }

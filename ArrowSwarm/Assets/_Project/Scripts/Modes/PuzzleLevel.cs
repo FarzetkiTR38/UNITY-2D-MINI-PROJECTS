@@ -34,7 +34,7 @@ namespace ArrowSwarm.Modes
         [SerializeField] private List<PuzzleArrowData> _arrows = new List<PuzzleArrowData>();
         [SerializeField] private Color[] _wallColors = { new Color(.1f,.7f,.75f), new Color(.95f,.62f,.2f) };
         [SerializeField, Min(0)] private int _turnBudget = 5;
-        [SerializeField, Range(0, 1)] private int _initialOrientation;
+        [SerializeField, Range(0, 3)] private int _initialOrientation;
         [SerializeField] private Texture2D _sourceImage;
         [SerializeField] private List<Vector2Int> _coverageMask;
         public GameModeId Mode => _mode;
@@ -50,11 +50,11 @@ namespace ArrowSwarm.Modes
 
         /// <summary>Sets generated content; editor owns all authored assets.</summary>
         public void Author(GameModeId mode, string title, int width, int height, List<PuzzleArrowData> arrows,
-            Color[] palette = null, int turns = 5, Texture2D source = null)
+            Color[] palette = null, int turns = 5, Texture2D source = null, int orientation = 0)
         {
             _mode = mode; _title = title; _width = width; _height = height; _arrows = arrows;
             if (palette != null) _wallColors = palette;
-            _turnBudget = turns; _initialOrientation = 0; _sourceImage = source;
+            _turnBudget = turns; _initialOrientation = orientation; _sourceImage = source;
             _coverageMask = null; CaptureCoverageIfMissing();
         }
 
