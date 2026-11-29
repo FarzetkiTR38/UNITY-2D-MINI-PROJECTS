@@ -13,14 +13,14 @@ namespace ArrowSwarm.UI
         [SerializeField] private TextMeshProUGUI _lockedLevelText;
         [SerializeField] private GameObject[] _earnedStarStates;
         [SerializeField] private GameObject[] _emptyStarStates;
+        private Vector4? _numberMargin, _lockedNumberMargin;
 
-        private bool ApplyAuthoredStates(int level, bool unlocked, int stars)
+        private bool ApplyAuthoredStates(bool unlocked, int stars)
         {
             if (_unlockedState == null || _lockedState == null) return false;
             _unlockedState.SetActive(unlocked); _lockedState.SetActive(!unlocked);
-            string number = level.ToString();
-            if (_levelText != null) { _levelText.text = number; _levelText.gameObject.SetActive(true); }
-            if (_lockedLevelText != null) { _lockedLevelText.text = number; _lockedLevelText.gameObject.SetActive(true); }
+            if (_levelText != null) _levelText.gameObject.SetActive(true);
+            if (_lockedLevelText != null) _lockedLevelText.gameObject.SetActive(true);
             if (_button != null) _button.interactable = unlocked;
             if (_lockIcon != null) _lockIcon.SetActive(!unlocked);
             if (_starsContainer != null) _starsContainer.SetActive(unlocked);
@@ -33,6 +33,22 @@ namespace ArrowSwarm.UI
                     _emptyStarStates[i].SetActive(unlocked && i >= earned);
             }
             return true;
+        }
+
+        private static void SetLevelNumber(TextMeshProUGUI label, string number, ref Vector4? originalMargin)
+        {
+            if (label == null) return;
+            originalMargin ??= label.margin;
+            var margin = originalMargin.Value;
+            // Leave space for the rendered glyph edges when TMP scales a long number to the tile.
+            if (label.enableAutoSizing && number.Length > 3)
+            {
+                float padding = label.rectTransform.rect.width * .05f;
+                margin.x += padding;
+                margin.z += padding;
+            }
+            label.margin = margin;
+            label.text = number;
         }
 
         /// <summary>
@@ -48,11 +64,13 @@ namespace ArrowSwarm.UI
 
             _level = level;
             _onClickCallback = onClickCallback;
-            if (ApplyAuthoredStates(level, isUnlocked, starsEarned)) return;
+            string number = level.ToString();
+            SetLevelNumber(_levelText, number, ref _numberMargin);
+            SetLevelNumber(_lockedLevelText, number, ref _lockedNumberMargin);
+            if (ApplyAuthoredStates(isUnlocked, starsEarned)) return;
 
             if (_levelText != null)
             {
-                _levelText.text = level.ToString();
                 _levelText.gameObject.SetActive(isUnlocked);
             }
 
