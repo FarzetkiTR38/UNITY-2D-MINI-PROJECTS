@@ -26,3 +26,11 @@ Yerel MP4 dosyaları ve çekim özeti `Captures/DefenseSceneryApproval/native/hi
 - [x] Unity MCP ile 1080×1920 Game View’da 32, 6, 11, 61 ve 151. bölümlerde geçerli oklar ateşlendi. Her bölümde kırmızı düşman parlaması ve yükselen hasar sayısı aynı karede görüldü. Arka plan parçacığı oluşmadı. Oyuncu verileri ve ayarlar test sonunda geri yüklendi.
 
 Beş oyun içi görüntü ve doğrulama raporu `Captures/DefenseSceneryApproval/native/hit-feedback-only/` altında. [Bambu Vadisi’nde vuruş anını aç](http://127.0.0.1:8200/captures/DefenseSceneryApproval/native/hit-feedback-only/level-032-bamboo-hit.png)
+
+## Arka plan netliği
+
+- [x] Onaylanan 31 dokuyu 864 × 1536 boyutuyla içe aktar. Sprite kimlikleri, bilinear filtre ve Android ASTC 8×8 biçimi korundu. Doku boyut sınırı 2048.
+- [x] Unity MCP ile her temayı 1080 × 1920 Açık ve 1080 × 2400 Koyu tercihlerinde çek. 62 karenin ölçülen grid alanı önceki kayıtlarla piksel piksel eşleşti. 1–161. bölüm taraması geçti.
+- [x] Galeride önceki kare, yeni Unity karesi ve onaylanan simülasyonu aç. [Arka plan netliği galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FDefenseBackdropClarity%2Findex.html)
+
+Android ASTC bloklarının toplam artışı 7,36 MiB. AAB indirme boyutu ölçülmedi. Bir sonraki arka plan revizyonunda `DefenseThemeArtImport` ayarlarını ve `DefenseThemesVerification.BeginTextReview` ile alınan iki çözünürlüğü kontrol et.
