@@ -35,13 +35,14 @@ namespace ArrowSwarm.Modes.Editor
                     Check(Field<int>(levels, "_currentPage") == 2 && label.text == localization.GetText("menu_levels") + " 21-40",
                         mode + "/" + language.code + ": language change translates the range without resetting pagination");
                     next.onClick.Invoke();
-                    int last = mode == GameModeId.Defense ? 60 : 50;
+                    int last = mode == GameModeId.Defense ? 60 : Mathf.Min(60,
+                        Field<PuzzleCatalog>(levels, mode == GameModeId.Shapes ? "_shapesCatalog" : "_colorShiftCatalog").Count);
                     Check(Field<int>(levels, "_currentPage") == 3 && label.text == localization.GetText("menu_levels") + " 41-" + last,
                         mode + "/" + language.code + ": actual Next button shows the correct independent campaign edge");
                     Check(previous.interactable && !next.interactable, mode + "/" + language.code + ": last-page navigation stays correct");
                     var grid = Field<Transform>(levels, "_levelGridContainer"); int active = 0;
                     foreach (var button in grid.GetComponentsInChildren<LevelButtonUI>(true)) if (button.gameObject.activeSelf) active++;
-                    Check(active == (mode == GameModeId.Defense ? 20 : 10),
+                    Check(active == last - 40,
                         mode + "/" + language.code + ": catalog ends keep the correct number of authored level controls visible");
                     Check(style.Matches(label), mode + "/" + language.code + ": localized range retains Inspector-owned text styling");
                     RecordFit(label, mode + "/" + language.code + "/Levels/LastPage");

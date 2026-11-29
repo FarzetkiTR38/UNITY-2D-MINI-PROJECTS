@@ -65,9 +65,10 @@
                     yield return Press04Disabled(mouse, Field<Button>(pool[2], "_button"), "Locked level103");
                 else
                 {
-                    Check(Field<TMP_Text>(levels, "_pageText").text.EndsWith("41-50"), "Finite Shapes range ends at50");
-                    Check(pool.Count(item => item.gameObject.activeSelf) == 10 && pool.Skip(10).All(item => !item.gameObject.activeSelf),
-                        "Shapes final page shows41 through50 and hides51 through60");
+                    int end = Mathf.Min(60, Field<PuzzleCatalog>(levels, "_shapesCatalog").Count);
+                    Check(Field<TMP_Text>(levels, "_pageText").text.EndsWith("41-" + end), "Shapes reflects its catalog on page three");
+                    Check(pool.Count(item => item.gameObject.activeSelf) == end - 40,
+                        "Shapes page three includes every existing level in its range");
                 }
                 Check(identity.SequenceEqual(pool), "Paging and language changes reuse the same twenty object identities / " + mode);
                 Check(JsonUtility.ToJson(player) == prepared, "Paging, locked input and languages preserve all prepared progress and inventory / " + mode);

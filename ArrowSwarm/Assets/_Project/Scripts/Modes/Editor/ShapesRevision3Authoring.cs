@@ -28,7 +28,7 @@ namespace ArrowSwarm.Modes.Editor
             try
             {
                 var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(U.Data + "ShapesCatalog.asset");
-                if (catalog == null || catalog.Count != 50) throw new InvalidOperationException("Expected the existing 50-level Shapes catalog.");
+                if (catalog == null || catalog.AuthoredCount != 50) throw new InvalidOperationException("Expected the existing 50-level Shapes catalog.");
                 for (int i = 0; i < 50; i++)
                 {
                     EditorUtility.DisplayProgressBar("Shapes " + (balanced ? "Revision 4" : "Revision 3"), "Validating " + (i + 1) + "/50", i / 50f);

@@ -30,3 +30,9 @@
 **Sonraki adım** Galeride önce kalbin çentiğini, sonra penguen ve çaydanlıktaki renk ve boşluk ayrımını önceki sürümle karşılaştır. Bir bölüm için yeni rötuş istenirse bölüm numarası ve aynı temadaki eski/yeni Unity çekimleri üzerinden ilerle.
 
 [50 bölümün açık/koyu karşılaştırması](http://127.0.0.1:8200/#%2Fcaptures%2FShapesDetail%2Findex.html)
+
+## 1.000 bölümlük Şekiller kampanyası
+
+- [x] İlk 50 bölümü ve önceki galeriyi koru. Genişlemeden önceki dal ucu `48b28b47`. Katalog, ek bölümleri sıra numarasıyla açar. Oyuncu ilerlemesi için 50 → 51 geçişi, 1.000 sınırı ve mevcut yıldızlar Unity'de kontrol edildi.
+- [ ] 950 yeni şekli oluştur. Kaynak silüeti, oklarla tam kaplama, geometrik tekrar, çözüm ve yüz bölümde bir zorluk ölçümlerini kontrol et.
+- [ ] Unity'de 1.000 bölümü normal oklarla bitir. Açık ve koyu tema görüntülerini bölüm numarasıyla galeriye ekle ve galerinin bağlantılarını doğrula.

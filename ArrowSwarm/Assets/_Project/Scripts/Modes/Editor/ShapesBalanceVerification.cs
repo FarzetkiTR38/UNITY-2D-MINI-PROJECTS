@@ -48,7 +48,7 @@ namespace ArrowSwarm.Modes.Editor
         {
             VerifyMetricFixtures(); LoadBaseline();
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(ModeAuthoringUtility.Data + "ShapesCatalog.asset");
-            Require(catalog != null && catalog.Count == 50, "expected the existing fifty-level catalog");
+            Require(catalog != null && catalog.AuthoredCount == 50, "expected the existing fifty-level catalog");
             var levels = new PuzzleLevel[50]; var metrics = new ShapesDifficultyResult[50];
             var signatures = new HashSet<string>();
             for (int i = 0; i < 50; i++)

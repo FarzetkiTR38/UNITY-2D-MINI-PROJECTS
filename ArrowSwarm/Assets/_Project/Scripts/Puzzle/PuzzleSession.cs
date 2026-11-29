@@ -81,6 +81,7 @@ namespace ArrowSwarm.Puzzle
             _lastBlockedArrow = -1;
             StopAllCoroutines(); _activeShots = 0; _version++; Time.timeScale = 1f;
             if (_views != null) foreach (var view in _views) if (view != null && view.gameObject.activeSelf) _pool.Release(view);
+            if (number != LevelNumber) _catalog.ReleaseExpanded(LevelNumber);
             LevelNumber = number; Level = _catalog.Get(number);
             var solution = PuzzleSolver.Solve(Level);
             if (!solution.Solvable) { Level = null; SetMessage("", solution.Error); Debug.LogError("[ArrowSwarm] Invalid puzzle: " + Message); Notify(); return; }
@@ -158,6 +159,7 @@ namespace ArrowSwarm.Puzzle
         private void OnDestroy()
         {
             ResetHintSuggestion();
+            if (_catalog != null) _catalog.ReleaseExpanded(LevelNumber);
             _version++; Time.timeScale = 1f;
             if (Active == this) Active = null;
         }

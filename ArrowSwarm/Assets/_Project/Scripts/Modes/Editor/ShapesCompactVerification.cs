@@ -53,12 +53,12 @@ namespace ArrowSwarm.Modes.Editor
         private static JArray MeasureCatalog()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(ModeAuthoringUtility.Data + "ShapesCatalog.asset");
-            if (catalog == null || catalog.Count != DenseShapeLibrary.Count)
+            if (catalog == null || catalog.AuthoredCount != DenseShapeLibrary.Count)
                 throw new InvalidOperationException("Expected the existing fifty-level Shapes catalog.");
 
             var rows = new JArray();
             var signatures = new HashSet<string>();
-            for (int number = 1; number <= catalog.Count; number++)
+            for (int number = 1; number <= catalog.AuthoredCount; number++)
             {
                 string assetPath = ModeAuthoringUtility.Data + "Shapes_" + number + ".asset";
                 var level = catalog.Get(number);
