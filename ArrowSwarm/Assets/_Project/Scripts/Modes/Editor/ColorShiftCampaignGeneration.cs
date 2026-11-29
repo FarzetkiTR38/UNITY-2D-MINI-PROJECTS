@@ -11,33 +11,23 @@ namespace ArrowSwarm.Modes.Editor
         internal const int ThreeColorIntro = 101;
         internal const int FourColorIntro = 351;
 
-        private static readonly Color32[][] Palettes =
-        {
-            new Color32[] { new Color32(24, 128, 182, 255), new Color32(218, 66, 106, 255), new Color32(208, 142, 24, 255), new Color32(126, 83, 196, 255) },
-            new Color32[] { new Color32(32, 151, 127, 255), new Color32(192, 64, 114, 255), new Color32(215, 144, 38, 255), new Color32(79, 97, 209, 255) },
-            new Color32[] { new Color32(37, 133, 169, 255), new Color32(207, 82, 82, 255), new Color32(188, 143, 32, 255), new Color32(132, 73, 178, 255) },
-            new Color32[] { new Color32(39, 147, 131, 255), new Color32(202, 74, 111, 255), new Color32(206, 151, 33, 255), new Color32(102, 85, 181, 255) },
-        };
-
         internal static PuzzleLevel Create(int number, string title, HashSet<string> used = null)
         {
             int paletteSize = ColorCount(number);
-            var palette = new Color[paletteSize];
-            for (int i = 0; i < paletteSize; i++) palette[i] = Palettes[(number / 25) % Palettes.Length][i];
+            var palette = ColorShiftBoardStyle.Palette(number, paletteSize);
             Dimensions(number, out int width, out int height);
-            var mask = new bool[width, height];
-            for (int x = 0; x < width; x++) for (int y = 0; y < height; y++) mask[x, y] = true;
+            var canvas = new Color[width, height];
+            for (int x = 0; x < width; x++) for (int y = 0; y < height; y++) canvas[x, y] = Color.white;
             int desiredTurns = number < 10 ? 1 : 2 + number / 145;
             int initial = number <= ThreeColorIntro ? 0 : number % (paletteSize == 2 ? 2 : 4);
-            int arrowsTarget = Mathf.Min(41, 10 + width * height / 11);
+            int arrowsTarget = Mathf.Clamp(Mathf.RoundToInt(width * height / (number < 100 ? 10f : 12f)), 10, 30);
             PuzzleLevel best = null;
             float score = float.NegativeInfinity;
-            for (int attempt = 0; attempt < 36; attempt++)
+            for (int attempt = 0; attempt < 80 && (attempt < 16 || best == null); attempt++)
             {
                 int seed = 24171 + number * 6151 + attempt * 104729;
-                int maxLength = width * height <= 100 ? 8 : width * height <= 195 ? 12 : 16;
-                var paths = DenseTilePaths.Generate(width, height, mask, (x, y) => Color.white, seed, 4, maxLength);
-                if (paths.Count > 52) continue;
+                var paths = ColorShiftBoardStyle.Draw(canvas, number, attempt, seed);
+                if (paths == null || paths.Count > 43) continue;
                 var graph = DenseDependencyGraph.Analyze(paths, width, height);
                 if (!graph.Solvable || graph.DirectionCount < 4 || graph.InwardHeads == 0) continue;
                 var level = ScriptableObject.CreateInstance<PuzzleLevel>();
@@ -45,31 +35,36 @@ namespace ArrowSwarm.Modes.Editor
                 {
                     level.Author(GameModeId.ColorShift, title, width, height, paths, palette, 20, orientation: initial);
                     int phases = Mathf.Min(graph.MaximumDepth, desiredTurns + 1);
-                    int direction = number % 4 < 2 ? 1 : -1, colorsUsed = 0;
+                    // A later phase may require a half-turn. This keeps longer, less crowded
+                    // routes challenging when their geometry needs fewer dependency layers.
+                    int halfTurns = paletteSize > 2 ? Mathf.Clamp(desiredTurns - phases + 1, 0, phases - 1) : 0;
+                    int direction = (number + attempt / 4) % 4 < 2 ? 1 : -1;
+                    var painted = new int[paletteSize];
                     for (int i = 0; i < paths.Count; i++)
                     {
                         var path = paths[i];
                         int phase = (graph.Depths[i] - 1) * phases / graph.MaximumDepth;
-                        int color = PuzzleRules.WallId(level, PuzzleRules.WallSide(path.Direction), initial + direction * phase);
+                        int quarterTurns = phase + phase * halfTurns / Mathf.Max(1, phases - 1);
+                        int color = PuzzleRules.WallId(level, PuzzleRules.WallSide(path.Direction), initial + direction * quarterTurns);
                         paths[i] = new PuzzleArrowData(path.Points, path.Direction, palette[color], color);
-                        colorsUsed |= 1 << color;
+                        painted[color] += path.Points.Count;
                     }
-                    if (colorsUsed != (1 << paletteSize) - 1) continue;
+                    float balance = ColorShiftBoardStyle.PaintBalance(painted, width * height);
+                    if (balance < 0f) continue;
                     var solution = PuzzleSolver.Solve(level);
                     if (!solution.Solvable || solution.RequiredTurns == 0) continue;
                     int opening = Opening(level);
                     if (opening == 0) continue;
                     float value = -Mathf.Abs(desiredTurns - solution.RequiredTurns) * 14f -
-                        Mathf.Abs(arrowsTarget - paths.Count) * .9f + graph.MaximumDepth * .85f +
-                        graph.InwardHeads * .13f - Mathf.Abs(.35f - opening / (float)paths.Count) * 8f;
+                        Mathf.Abs(arrowsTarget - paths.Count) * 1.1f + graph.MaximumDepth * .35f +
+                        Mathf.Abs(.32f - opening / (float)paths.Count) * -7f + balance * 12f +
+                        ColorShiftBoardStyle.FlowScore(paths) * 18f;
                     if (value <= score || (used != null && used.Contains(DenseCampaignVerification.GeometrySignature(level)))) continue;
                     int slack = number <= 10 ? 2 : number <= 350 ? 1 : 0;
                     level.Author(GameModeId.ColorShift, title, width, height, paths, palette,
                         solution.RequiredTurns + slack, orientation: initial);
                     if (best != null) UnityEngine.Object.DestroyImmediate(best);
                     best = level; score = value;
-                    if (attempt >= 4 && solution.RequiredTurns >= desiredTurns && Mathf.Abs(paths.Count - arrowsTarget) <= 5) break;
-                    if (attempt >= 7 && desiredTurns <= 2) break;
                 }
                 finally { if (best != level) UnityEngine.Object.DestroyImmediate(level); }
             }
@@ -94,13 +89,11 @@ namespace ArrowSwarm.Modes.Editor
 
         private static void Dimensions(int number, out int width, out int height)
         {
-            if (number <= 18) { width = 8; height = number <= 5 ? 8 : 10; }
-            else if (number <= 100) { width = 10; height = number % 3 == 1 ? 10 : 12; }
-            else if (number <= 220) { width = 12; height = number % 3 == 1 ? 12 : 14; }
-            else if (number <= 425) { width = 14; height = number % 3 == 1 ? 12 : 16; }
-            else if (number <= 625) { width = 16; height = number % 3 == 1 ? 14 : 16; }
-            else { width = 18; height = number % 3 == 1 ? 16 : 18; }
-            if (number > 18 && number % 3 == 0) (width, height) = (height, width);
+            int band = (number - 1) % 7;
+            width = number <= 12 ? 10 : number <= 100 ? 11 + band % 3 :
+                number <= 300 ? 13 + band % 3 : number <= 600 ? 15 + band % 3 : 17 + band % 3;
+            height = number <= 5 ? 10 : width + (band < 2 ? 0 : band < 5 ? 1 : -2);
+            if (band >= 5) (width, height) = (height, width);
         }
     }
 }

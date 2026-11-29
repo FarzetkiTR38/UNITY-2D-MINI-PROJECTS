@@ -48,6 +48,11 @@ namespace ArrowSwarm.Modes
 
         private void OnDisable()
         {
+            ClearPackedLevels();
+        }
+
+        private void ClearPackedLevels()
+        {
             foreach (var puzzle in _decoded.Values) DisposePuzzle(puzzle);
             _decoded.Clear();
             _pack = null;
@@ -62,5 +67,12 @@ namespace ArrowSwarm.Modes
 
         /// <summary>Assigns authored campaign order.</summary>
         public void Author(PuzzleLevel[] levels) => _levels = levels;
+
+        /// <summary>Assigns the Color Shift extension and invalidates decoded levels after a rebake.</summary>
+        public void AuthorColorShiftExpansion(TextAsset packedLevels)
+        {
+            ClearPackedLevels();
+            _colorShiftExpansion = packedLevels;
+        }
     }
 }

@@ -12,7 +12,7 @@ namespace ArrowSwarm.Modes.Editor
     {
         private const string CatalogPath = ModeAuthoringUtility.Data + "ColorShiftCatalog.asset";
         private const string PackPath = ModeAuthoringUtility.Data + "ColorShiftExpansion.bytes";
-        private const string Report = "Captures/ColorShift1000";
+        private const string Report = "Captures/ColorShiftFlow";
         private static int _number;
         private static PuzzleLevel[] _originals, _intro;
         private static byte[][] _records;
@@ -80,6 +80,7 @@ namespace ArrowSwarm.Modes.Editor
             byte[] previous = File.Exists(PackPath) ? File.ReadAllBytes(PackPath) : null;
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(CatalogPath);
             string catalogBackup = EditorJsonUtility.ToJson(catalog);
+            var previousPack = AssetDatabase.LoadAssetAtPath<TextAsset>(PackPath);
             int edited = 0;
             try
             {
@@ -94,9 +95,8 @@ namespace ArrowSwarm.Modes.Editor
                     EditorUtility.SetDirty(old);
                     AssetDatabase.SaveAssetIfDirty(old);
                 }
-                var props = new SerializedObject(catalog);
-                props.FindProperty("_colorShiftExpansion").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(PackPath);
-                props.ApplyModifiedPropertiesWithoutUndo();
+                catalog.AuthorColorShiftExpansion(AssetDatabase.LoadAssetAtPath<TextAsset>(PackPath));
+                EditorUtility.SetDirty(catalog);
                 AssetDatabase.SaveAssetIfDirty(catalog);
             }
             catch
@@ -109,6 +109,7 @@ namespace ArrowSwarm.Modes.Editor
                     EditorUtility.SetDirty(_originals[i]); AssetDatabase.SaveAssetIfDirty(_originals[i]);
                 }
                 EditorJsonUtility.FromJsonOverwrite(catalogBackup, catalog);
+                catalog.AuthorColorShiftExpansion(previousPack);
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssetIfDirty(catalog);
                 throw;
             }

@@ -13,14 +13,19 @@ namespace ArrowSwarm.Modes.Editor
         private readonly bool[,] _free;
         private readonly int _width, _height;
         private readonly Random _random;
+        private readonly float _straightBias;
+        private readonly int _bendLimit, _minimumRun;
 
-        internal ShapesBrushPaths(Color[,] ink, int seed)
+        internal ShapesBrushPaths(Color[,] ink, int seed, float straightBias = .65f, int bendLimit = 3, int minimumRun = 0)
         {
             _ink = ink;
             _width = ink.GetLength(0);
             _height = ink.GetLength(1);
             _free = new bool[_width, _height];
             _random = new Random(seed);
+            _straightBias = straightBias;
+            _bendLimit = bendLimit;
+            _minimumRun = minimumRun;
         }
 
         internal List<PuzzleArrowData> Draw(int idealLength)
@@ -83,7 +88,7 @@ namespace ArrowSwarm.Modes.Editor
             var last = -direction;
             var ink = _ink[head.x, head.y];
             inkError = InkDistance(ink, _ink[points[1].x, points[1].y]);
-            int bends = 0;
+            int bends = 0, run = 1;
             while (points.Count < length)
             {
                 float best = float.NegativeInfinity;
@@ -92,10 +97,11 @@ namespace ArrowSwarm.Modes.Editor
                 foreach (var candidate in Directions)
                 {
                     var next = end + candidate;
-                    if (!Available(next) || bends == 3 && candidate != last) continue;
+                    if (!Available(next) || bends == _bendLimit && candidate != last) continue;
                     float difference = InkDistance(ink, _ink[next.x, next.y]);
                     if (difference > .28f && points.Count >= 3) continue;
-                    float score = (float)_random.NextDouble() + (last == candidate ? .65f : 0f) - difference * 3;
+                    float bias = candidate == last ? _straightBias + (run < _minimumRun ? .38f : 0f) : 0f;
+                    float score = (float)_random.NextDouble() + bias - difference * 3;
                     if (score > best) { best = score; step = candidate; }
                 }
                 if (step == Vector2Int.zero) break;
@@ -103,7 +109,8 @@ namespace ArrowSwarm.Modes.Editor
                 points.Add(point);
                 _free[point.x, point.y] = false;
                 inkError += InkDistance(ink, _ink[point.x, point.y]);
-                if (step != last) bends++;
+                if (step != last) { bends++; run = 1; }
+                else run++;
                 last = step;
             }
             return points;
