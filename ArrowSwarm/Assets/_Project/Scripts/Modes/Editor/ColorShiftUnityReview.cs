@@ -14,7 +14,7 @@ namespace ArrowSwarm.Modes.Editor
     /// <summary>Exercises actual frame turns and taps in ColorShiftScene with an isolated player record.</summary>
     public static partial class ColorShiftUnityReview
     {
-        private const string Folder = "Captures/ColorShift1000";
+        private const string Folder = "Captures/ColorShiftFlow";
         private static readonly WaitForEndOfFrame GameViewRendered = new WaitForEndOfFrame();
         private static QualityUIVerificationState _scope;
         private static Coroutine _job;

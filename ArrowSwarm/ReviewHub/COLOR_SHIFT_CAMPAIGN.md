@@ -16,3 +16,13 @@ Mekanik ve görünüm `d3355efe`, bölüm kataloğu `d891e0cc` commitinde.
 Yerel galeriye yeni çekim eklemek için 1080 × 1920 Game View ile yalıtılmış önizlemede `ColorShiftUnityReview.Begin()` çalıştır. Ardından `Tools/ColorShiftExpansion/review_gallery.py` ile galeriyi ve aramayı yeniden üret. Sonraki incelemede galeride işaretlenen bölüm numarasını aynı temanın Unity kaydıyla karşılaştır.
 
 [1.000 bölümün Unity galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FColorShift1000%2Findex.html)
+
+## Uzun ok yolları ve canlı renkler
+
+- [x] Revizyon öncesi sürümü `27716131` ile sakla. İlk 50 bölümün varlık kimlikleri ve kataloğun 1.000 bölüm sırası aynı kaldı.
+- [x] Okları kare parçalar yerine hücre hücre çiz. Aday seçimi uzun okları ve ardışık dar zikzakların az olduğu yerleşimleri tercih ediyor. Ortalama yol 7,58 hücreden 13,51'e çıktı. En çok dört hücreli okların oranı %49,8'den %18,7'ye indi.
+- [x] 12 palet, koyu temada daha düşük renk açma eşiği ve palet içindeki renklerin dengeli dağılımı. 101 ve 351. bölümlerdeki renk geçişleri korundu. İlk 100 bölüm ortalama 1,91, son 50 bölüm ortalama 7,44 dönüş gerektiriyor.
+- [x] Yalıtılmış Unity 6.3 Editor kopyasında 1.000 bölümü üret, kaydedilmiş katalogdan çöz ve 18.753 atışı bağımsız yol denetimiyle tekrar yürüt. Geometri, palet, dosya ve tarayıcı karşılaştırmaları geçti.
+- [ ] Windows oturumu açıldığında **Arrow Swarm → Puzzles → Review 1000 Color Shift Levels** ile gerçek Game View turunu kaydet. Plan galerisi Unity'nin kaydedilmiş bölüm verisinden çizilir. Oyun içi yeni çekimler `Captures/ColorShiftFlow/screens` dizinine yazılır.
+
+Revizyon ölçümleri `Captures/ColorShiftFlow/catalog.csv` ve `layout-metrics.json` dosyalarında. Galeri 1.000 bölümün iki sürümünü aynı temada yan yana gösterir. [Önce/sonra galerisini aç](http://127.0.0.1:8200/#%2Fcaptures%2FColorShiftFlow%2Findex.html)
