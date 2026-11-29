@@ -34,5 +34,13 @@
 ## 1.000 bölümlük Şekiller kampanyası
 
 - [x] İlk 50 bölümü ve önceki galeriyi koru. Genişlemeden önceki dal ucu `48b28b47`. Katalog, ek bölümleri sıra numarasıyla açar. Oyuncu ilerlemesi için 50 → 51 geçişi, 1.000 sınırı ve mevcut yıldızlar Unity'de kontrol edildi.
-- [ ] 950 yeni şekli oluştur. Kaynak silüeti, oklarla tam kaplama, geometrik tekrar, çözüm ve yüz bölümde bir zorluk ölçümlerini kontrol et.
-- [ ] Unity'de 1.000 bölümü normal oklarla bitir. Açık ve koyu tema görüntülerini bölüm numarasıyla galeriye ekle ve galerinin bağlantılarını doğrula.
+- [x] 950 yeni şekli oluştur. Tam silüet kaplaması, benzersiz geometri, dört çıkış yönü ve çözüm bağımsız araçlarla doğrulandı. Her yeni bölüm 30–40 ok içeriyor. İlk 100 yeni bölümden son 50 bölüme başlangıçta açık ok oranı %40,3'ten %23,0'a düştü. Ortalama çözüm katmanı 5,46'dan 12,66'ya çıktı. Oyun paketi 291.465 bayt. Kaynak çizim atıfları dağıtımda yer alıyor. İçerik commit'i `de40cd24`.
+- [x] Unity MCP'de 1.000 bölümü 37.024 normal okla, üç canla ve roket kullanmadan bitir. Açık ve koyu temada 2.000 gerçek ekran görüntüsü ve 40 atlas üretildi. Her bölümün ekrandaki alanı ve iki temanın doğru işlenmesi kontrol edildi.
+- [x] Dört haneli bölüm sayısının HUD yıldızlarına ve bölüm kartına sığdığını doğrula. 1080 × 1920 ve 1080 × 2400'de 360 bölüm/tema/dil yerleşimi geçti. Menüde 981–1000 aralığı ve 1000 kartından normal oyuna giriş kontrol edildi. Son bölüm tamamlanınca İleri oyunun bölüm listesine döndü. Yerleşim commit'i `59b1ee2a`.
+- [x] Galeriyi 1.000 bölümle yayınla. 4.041 yerel adres, masaüstü ve telefon genişliğinde arama, tema, bölüm seçimi ve inceleme işaretleri doğrulandı.
+
+**Unity kayıtları** `Captures/Shapes1000` dizininde. `catalog.json` tüm bölüm verisini ve çözüm ölçülerini, `records` oyun içi galibiyetleri, `responsive.txt` yerleşim ve menü kontrollerini içerir. `expansion-metrics.csv` yeni bölümlerin bağımsız denetimidir.
+
+**Sonraki adım** Kullanıcının galeride işaretlediği bölüm numaralarını incele. Bir bölümün şekli değişirse `Tools/ShapesExpansion/subjects.json` içindeki sırasını koru, yalnız o kaydı yeniden üret, katalog denetimini tekrarla ve ilgili Unity görüntülerini yenile.
+
+[1.000 bölümün açık/koyu Unity galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FShapes1000%2Findex.html)
