@@ -6,8 +6,10 @@ Arrow Swarm opens one Saved Games snapshot for the active Google Play Games prof
 
 - [x] Linked the Arrow Swarm Cloud project in Play Console and verified that **Saved Games** is enabled in the draft.
 - [x] Set the Play Games project ID `244101825267` in `Assets/Plugins/Android/ArrowSwarmPlayGames.androidlib/res/values/arrowswarm_play_games.xml`.
-- [ ] Configure the Google OAuth consent screen. Link the Android credential for `com.farzetkigames.arrowswarm` using the certificate SHA-1 of the build used for testing. Use the Play App Signing certificate for a Play-distributed build.
-- [ ] Confirm the Google account on both devices has Play Games Services test access. Update the phone in place and run the checks below.
+- [x] Saved and verified the Google OAuth consent configuration with the `games`, `games_lite`, and `drive.appdata` scopes.
+- [x] Linked three Android OAuth clients for `com.farzetkigames.arrowswarm` in the Play Games draft. They match the current classical, legacy, and post-quantum Play App Signing certificates.
+- [x] Verified that the existing developer test account is listed in Play Games Services and added it to the Google Auth Platform Testing audience.
+- [ ] Install a new Play-signed test build containing the sync integration on both devices. Update the phone in place and run the checks below with the authorized Play Games profile.
 
 See [Play Games Services configuration](https://developer.android.com/games/pgs/console/setup) and [Saved Games](https://developer.android.com/games/pgs/savedgames).
 
@@ -20,4 +22,4 @@ Use the same Play Games profile on both Android devices. Keep the older installa
 3. Play a different level offline on each device. Reconnect and foreground both, then verify both results appear on both devices. Replaying a level with fewer stars must preserve its previous best.
 4. Confirm the game remains playable without a connected profile. On a test device with a disposable copy of the local save, switch the Play Games profile and verify the first profile’s progress is not sent to the second profile.
 
-Unity MCP verified the merge with two isolated save models, including an older save, offline changes, a repeated merge, invalid snapshot rejection and preservation of device-local data. A configured Play Games project and two connected Android devices are required for live verification.
+Unity MCP verified the merge with two isolated save models, including an older save, offline changes, a repeated merge, invalid snapshot rejection and preservation of device-local data. The Play Games configuration is ready for draft testing. Live verification awaits a Play-signed update containing this integration and two connected Android devices.
