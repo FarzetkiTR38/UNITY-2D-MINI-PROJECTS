@@ -2,11 +2,12 @@
 
 Arrow Swarm opens one Saved Games snapshot for the active Google Play Games profile when the game starts, returns to the foreground or records new campaign progress. It imports existing local progress on the first successful connection. Each mode keeps the highest unlock and best stars per level from every available copy. Tutorial completion is also combined. Settings, consumables, nicknames and the existing Unity leaderboard identity remain device-local. Offline play continues with the usual local save and backup. A local save already linked to a different Play Games profile stays local when the selected profile changes.
 
-## Enable the Android service
+## Android service setup
 
-1. In Play Console, open Arrow Swarm’s **Play Games Services → Setup and management → Configuration**. Link the Android credential for `com.farzetkigames.arrowswarm` using the certificate SHA-1 of the build used for testing. Use the Play App Signing certificate for a Play-distributed build.
-2. Enable **Saved Games** and allow the test Google profile.
-3. Put the numeric Play Games project ID in `Assets/Plugins/Android/ArrowSwarmPlayGames.androidlib/res/values/arrowswarm_play_games.xml`. The default value `0` keeps synchronization disabled until the project is configured.
+- [x] Linked the Arrow Swarm Cloud project in Play Console and verified that **Saved Games** is enabled in the draft.
+- [x] Set the Play Games project ID `244101825267` in `Assets/Plugins/Android/ArrowSwarmPlayGames.androidlib/res/values/arrowswarm_play_games.xml`.
+- [ ] Configure the Google OAuth consent screen. Link the Android credential for `com.farzetkigames.arrowswarm` using the certificate SHA-1 of the build used for testing. Use the Play App Signing certificate for a Play-distributed build.
+- [ ] Confirm the Google account on both devices has Play Games Services test access. Update the phone in place and run the checks below.
 
 See [Play Games Services configuration](https://developer.android.com/games/pgs/console/setup) and [Saved Games](https://developer.android.com/games/pgs/savedgames).
 
