@@ -44,3 +44,19 @@
 **Sonraki adım** Kullanıcının galeride işaretlediği bölüm numaralarını incele. Bir bölümün şekli değişirse `Tools/ShapesExpansion/subjects.json` içindeki sırasını koru, yalnız o kaydı yeniden üret, katalog denetimini tekrarla ve ilgili Unity görüntülerini yenile.
 
 [1.000 bölümün açık/koyu Unity galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FShapes1000%2Findex.html)
+
+## 51–1000 silüet onayı
+
+- [x] 19 Unity atlasında 51–1000 aralığını taradık. Kullanıcının belirttiği 21 zor örneği ayrı ayrı inceledik. 51, 55, 60, 67, 83, 85, 92 ve 100. bölümler karşılaştırma referansı olarak korundu.
+- [x] Timsahın çenesini, dönme dolabın çemberini, cupcake'in kremasını ve koalanın yüz bölgelerini büyüttük. Belirgin bir şekle dönüşmeyen nesneler için yeni konular seçtik. Kampanya boyunca 104 yeni nesne, 9 yeniden çizim ve 154 renk ayrımı revizyonu hazırlandı. 683 bölüm mevcut hâliyle gösteriliyor.
+- [x] Öneri verisindeki 950 benzersiz yerleşimi mevcut çözüm denetimiyle kontrol ettik. 35.289 ok, bölüm başına 30–40 ok. Ortalama çözüm derinliği ilk 100 ve son 50 bölümde sırasıyla 5,47 ve 12,62.
+- [x] Yerel galeride özgün Unity çekimleriyle önerilen ok yolları yan yana. Açık ve koyu tema, masaüstü ve dar ekran, bölüm arama, örnek filtresi, isimleri gizleme ve inceleme işaretleri doğrulandı.
+- [ ] Kullanıcı tasarımları onayladıktan sonra `Captures/ShapesReadability/work/approved-candidate-subjects.json` ve `proposal-verification.json` ile onaylanan bölüm verisini doğrula. Katalogdaki aynı bölüm numaralarına uygula ve Unity'de gerçek açık/koyu çekimleri yenile.
+
+Öneri aşaması için `Tools/ShapesExpansion/readable_proposal.py` kullanılır. Çıktılar `Captures/ShapesReadability` altında, kaynak çizimler ve inceleme notları `Tools/ShapesExpansion` altında. Yürürlükteki oyun paketinin SHA-256 değeri `9139fec9c3efefc2455213b7c16a1c6a2efdae5d4e91eb71b4beee0508618cb8`.
+
+Bu önizlemenin SHA-256 kayıtları `approved-candidate-subjects.json` için `6843e3a13a01cdaab3fde1728196e03f2fd586e48072ce1823dea8b924a4cc0a` ve `proposal-verification.json` için `5ffe5ae032f300fc0b6b007288c6f46e0d8ee50e8d56486fadf3f8618f9a2c3e`.
+
+Öneriyi yeniden üretmek için [ARTWORK](../Tools/ShapesExpansion/ARTWORK.md) belgesindeki yerel kaynak JSON'larını `Captures/ShapesReadability/work` dizinine kopyala. Python ile `readable_proposal.py artwork` çalıştır, dizini mevcut `render_subjects.cjs` betiğine ver, ardından `readable_proposal.py stage` çalıştır. `build_boards.ps1` için `-Subjects Captures/ShapesReadability/work/new-layouts.json -Work Captures/ShapesReadability/work/parts` kullan. `readable_proposal.py publish` karşılaştırma sayfasını hazırlar.
+
+[Silüet karşılaştırmasını aç](http://127.0.0.1:8200/#%2Fcaptures%2FShapesReadability%2Findex.html)
