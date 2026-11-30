@@ -29,6 +29,16 @@ namespace ArrowSwarm.Modes
         /// <summary>Selects an already unlocked level without unlocking any other level.</summary>
         public void Select(int level) => _currentLevel = Mathf.Clamp(level, 1, HighestLevel);
 
+        internal PlayGamesProgress.Campaign CaptureForCloud() =>
+            PlayGamesProgress.Campaign.Merge(new PlayGamesProgress.Campaign { highest = HighestLevel, stars = _stars }, null);
+
+        internal void ApplyFromCloud(PlayGamesProgress.Campaign campaign)
+        {
+            if (campaign.highest > HighestLevel) _currentLevel = campaign.highest;
+            _highestLevel = campaign.highest;
+            _stars = campaign.stars;
+        }
+
         /// <summary>Unlocks newly appended entries only after the contiguous completed prefix; preserves best stars and valid selection.</summary>
         public bool ExpandCatalog(int levelCount)
         {

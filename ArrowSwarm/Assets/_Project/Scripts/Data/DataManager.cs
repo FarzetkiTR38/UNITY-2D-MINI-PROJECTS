@@ -72,6 +72,24 @@ namespace ArrowSwarm.Data
             LogDebug("Player data saved (and backed up).");
         }
 
+        internal bool CanSyncPlayGamesProgress => !_mapTestSession && _autoSaveOnChange && _playerData != null;
+
+        internal bool AcceptPlayGamesProgress(string owner, PlayGamesProgress progress)
+        {
+            if (!CanSyncPlayGamesProgress || string.IsNullOrEmpty(owner)) return false;
+            bool newOwner = string.IsNullOrEmpty(_playerData.playGamesProgressOwner);
+            if (!newOwner && _playerData.playGamesProgressOwner != owner) return false;
+            _playerData.playGamesProgressOwner = owner;
+            bool changed = JsonUtility.ToJson(PlayGamesProgress.Capture(_playerData)) != JsonUtility.ToJson(progress);
+            if (changed)
+            {
+                progress.Apply(_playerData);
+                NotifyAndSave(false);
+            }
+            else if (newOwner) Save();
+            return true;
+        }
+
         /// <summary>
         /// Loads player data from local storage. Recovers from backup if primary save was damaged.
         /// </summary>

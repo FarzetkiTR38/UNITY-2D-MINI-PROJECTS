@@ -35,6 +35,10 @@ namespace ArrowSwarm.Core
                 _loadingUI = Object.FindFirstObjectByType<BootLoadingUI>();
             }
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+            _ = Data.PlayGamesProgressSync.Instance;
+#endif
+
             if (_splashOverlay != null && _splashOverlay.isActiveAndEnabled)
             {
                 _splashOverlay.Play(BeginLoading);
@@ -58,6 +62,7 @@ namespace ArrowSwarm.Core
         }
 
         private const float MaxInitialUpdateWaitSeconds = 2.5f;
+        private const float MaxInitialRestoreWaitSeconds = 3f;
 
         private void OnLoadingCompleted()
         {
@@ -80,6 +85,15 @@ namespace ArrowSwarm.Core
                 {
                     yield return null;
                 }
+            }
+
+            float restoreWait = 0f;
+            while (Data.PlayGamesProgressSync.HasInstance &&
+                   !Data.PlayGamesProgressSync.Instance.InitialAttemptComplete &&
+                   restoreWait < MaxInitialRestoreWaitSeconds)
+            {
+                restoreWait += Time.unscaledDeltaTime;
+                yield return null;
             }
 
             TransitionToNextScene();

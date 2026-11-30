@@ -60,6 +60,9 @@ namespace ArrowSwarm.Data
         /// <summary>Unique player identifier.</summary>
         public string playerId = "";
 
+        // Empty on legacy saves. Ownership is persisted with the local campaign data.
+        [UnityEngine.SerializeField] internal string playGamesProgressOwner = "";
+
         /// <summary>Whether the interactive tutorial (Level 0) has been completed.</summary>
         public bool isTutorialCompleted = false;
 
