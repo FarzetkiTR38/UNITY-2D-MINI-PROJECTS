@@ -12,7 +12,7 @@ namespace ArrowSwarm.Modes.Editor
     public static partial class ShapesRevision3Verification
     {
         /// <summary>Verifies geometry, natural head direction, occupancy and two independent solvers for the full catalog.</summary>
-        public static string VerifyExpansionCatalog()
+        public static string VerifyExpansionCatalog(string evidence = ExpansionFolder)
         {
             if (Application.isPlaying) throw new InvalidOperationException("Verify the catalog in Edit Mode.");
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(ShapesCatalogPath);
@@ -51,8 +51,8 @@ namespace ArrowSwarm.Modes.Editor
                 }
                 finally { if (number > catalog.AuthoredCount) catalog.ReleaseExpanded(number); }
             }
-            Directory.CreateDirectory(ExpansionFolder);
-            File.WriteAllText(ExpansionFolder + "/catalog.json", rows.ToString(Formatting.None));
+            Directory.CreateDirectory(evidence);
+            File.WriteAllText(evidence + "/catalog.json", rows.ToString(Formatting.None));
             return "PASS: independently solved " + rows.Count + " catalog levels, " + tapCount + " normal arrows.";
         }
     }

@@ -12,13 +12,13 @@ ROOT = PROJECT / "Captures/Shapes1000"
 THEMES = ("light", "dark")
 
 
-def read_records(preview):
-    rows = [json.loads(p.read_text(encoding="utf-8-sig")) for p in sorted((ROOT / "records").glob("*.json"))]
+def read_records(preview, root=ROOT):
+    rows = [json.loads(p.read_text(encoding="utf-8-sig")) for p in sorted((root / "records").glob("*.json"))]
     if not rows or (not preview and [r["level"] for r in rows] != list(range(1, 1001))):
         raise ValueError("Expected all 1,000 completed Unity records. Use --preview for a partial run.")
     if len({r["proof"] for r in rows}) != 1:
         raise ValueError("The records belong to different catalog, scene, device or verification versions.")
-    manifest_path = ROOT / "catalog.json"
+    manifest_path = root / "catalog.json"
     if not manifest_path.exists() and not preview:
         raise ValueError("Missing Unity catalog verification")
     manifest = {r["level"]: r for r in json.loads(manifest_path.read_text(encoding="utf-8-sig"))} if manifest_path.exists() else {}
@@ -34,12 +34,12 @@ def read_records(preview):
     return rows
 
 
-def make_previews(row):
+def make_previews(row, root=ROOT, exact_size=False):
     n = row["level"]
     brightness = []
     for theme in THEMES:
-        path = ROOT / row[theme + "_capture"]
-        expected = ROOT / "screens" / f"{n:04}-{theme}.jpg"
+        path = root / row[theme + "_capture"]
+        expected = root / "screens" / f"{n:04}-{theme}.jpg"
         if path.resolve() != expected.resolve():
             raise ValueError(f"Unexpected capture {path}")
         with Image.open(path) as full:
@@ -47,13 +47,17 @@ def make_previews(row):
             w, h = full.size
             if w < 320 or w >= h or abs(w / h - row["capture_width"] / row["capture_height"]) > .002:
                 raise ValueError(f"Unexpected screenshot dimensions at {path}")
+            expected_width = min(540, row["capture_width"])
+            expected_height = round(expected_width * row["capture_height"] / row["capture_width"])
+            if exact_size and ((w, h) != (expected_width, expected_height) or full.format != "JPEG"):
+                raise ValueError(f"Unexpected Unity screenshot format or size at {path}")
             brightness.append(ImageStat.Stat(full.crop((1, h // 2 - 5, 4, h // 2 + 6)).convert("L")).mean[0])
             height = (row["board_width_fraction"] * row["capture_width"] +
                       (row["grid_height"] - row["grid_width"]) * row["cell_pixels"]) * w / row["capture_width"]
             half = min(h // 2, math.ceil(height / 2 + w * .018))
             board = full.crop((0, h // 2 - half, w, h // 2 + half))
             board.thumbnail((228, 192), Image.Resampling.LANCZOS)
-            thumb = ROOT / "thumbs" / path.with_suffix(".webp").name
+            thumb = root / "thumbs" / path.with_suffix(".webp").name
             if not thumb.exists() or thumb.stat().st_mtime_ns < path.stat().st_mtime_ns:
                 board.save(thumb, quality=86, method=4)
     if brightness[0] - brightness[1] < 55:
@@ -89,14 +93,8 @@ def atlas(group, page, theme):
     sheet.save(ROOT / "atlases" / f"{first:04}-{theme}.webp", quality=92, method=4)
 
 
-def run(preview):
-    records = read_records(preview)
-    for name in ("thumbs", "atlases"):
-        (ROOT / name).mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        list(pool.map(make_previews, records))
+def review_names(labels_path=HERE / "review_names_tr.json"):
     translations = {}
-    labels_path = HERE / "review_names_tr.json"
     if labels_path.exists():
         translations = json.loads(labels_path.read_text(encoding="utf-8-sig"))
     first_labels = ("Kalp,Penguen,Tavşan,Kelebek,Roket,Kedi,Köpek,Yavru ayı,Tilki,Baykuş,Balık,Kaplumbağa,Balina,"
@@ -105,6 +103,17 @@ def run(preview):
                     "Ayçiçeği,Lale,Taç,Şato,Çapa,Gitar,Uçan balon,Yelkenli,Dondurma,Çaydanlık,Yel değirmeni,Tavus kuşu")
     for n, label in enumerate(first_labels.split(","), start=1):
         translations.setdefault(str(n), label)
+    return translations
+
+
+def run(preview):
+    records = read_records(preview)
+    for name in ("thumbs", "atlases"):
+        (ROOT / name).mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        list(pool.map(make_previews, records))
+    archived_labels = PROJECT / "Captures/ShapesReadability/work/baseline-review-names.json"
+    translations = review_names(archived_labels) if archived_labels.is_file() else review_names()
     library = []
     for row in records:
         item = [row[key] for key in ("level", "title", "arrows", "grid_width", "grid_height",

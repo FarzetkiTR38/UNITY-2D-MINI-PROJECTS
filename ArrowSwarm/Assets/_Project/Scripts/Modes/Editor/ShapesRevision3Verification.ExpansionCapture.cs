@@ -3,6 +3,7 @@ namespace ArrowSwarm.Modes.Editor
     using System;
     using System.Collections;
     using System.IO;
+    using System.Security.Cryptography;
     using ArrowSwarm.Core;
     using ArrowSwarm.Data;
     using ArrowSwarm.Puzzle;
@@ -77,7 +78,7 @@ namespace ArrowSwarm.Modes.Editor
                 float ground = _reviewPixels.GetPixel(2, height / 2).grayscale;
                 Require(theme == ThemeMode.Light ? ground > .48f : ground < .38f,
                     "rendered background does not match " + theme + " (" + ground + ")");
-                string path = ExpansionFolder + "/" + ScreenPath(_level, theme == ThemeMode.Light ? "light" : "dark");
+                string path = _expansionEvidence + "/" + ScreenPath(_level, theme == ThemeMode.Light ? "light" : "dark");
                 File.WriteAllBytes(path, _reviewPixels.EncodeToJPG(89));
             }
             finally { UnityEngine.Object.DestroyImmediate(frame); }
@@ -90,9 +91,16 @@ namespace ArrowSwarm.Modes.Editor
         }
 
         private static string ScreenPath(int number, string theme) => "screens/" + number.ToString("D4") + "-" + theme + ".jpg";
-        private static string RecordPath(int number) => ExpansionFolder + "/records/" + number.ToString("D4") + ".json";
-        private static string ExpansionFingerprint() => "unity-review-2/" + AssetDatabase.GetAssetDependencyHash(
-            "Assets/_Project/Scenes/ShapesScene.unity") + "/" + Screen.width + "x" + Screen.height + "/" + Application.unityVersion;
+        private static string RecordPath(int number) => _expansionEvidence + "/records/" + number.ToString("D4") + ".json";
+        private static string ExpansionFingerprint() => "unity-review-3/" + AssetDatabase.GetAssetDependencyHash(
+            "Assets/_Project/Scenes/ShapesScene.unity") + "/" + Screen.width + "x" + Screen.height + "/" +
+            Application.unityVersion + "/" + ExpansionPackageHash() + "/" + (_verifyBothThemes ? "light-dark" : "dark");
+        internal static string ExpansionPackageHash()
+        {
+            using var sha = SHA256.Create();
+            using var package = File.OpenRead("Assets/_Project/ScriptableObjects/Puzzles/ShapesExpansion.bytes");
+            return BitConverter.ToString(sha.ComputeHash(package)).Replace("-", "").ToLowerInvariant();
+        }
         private static void SaveRecord(int number, JObject row)
         {
             string path = RecordPath(number);
@@ -117,7 +125,7 @@ namespace ArrowSwarm.Modes.Editor
 
         private static bool ExistsScreen(int number, string theme)
         {
-            var file = new FileInfo(ExpansionFolder + "/" + ScreenPath(number, theme));
+            var file = new FileInfo(_expansionEvidence + "/" + ScreenPath(number, theme));
             return file.Exists && file.Length > 1024;
         }
     }

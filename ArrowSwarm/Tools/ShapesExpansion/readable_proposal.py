@@ -49,6 +49,11 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def baseline_source(archived, current):
+    path = WORK / archived
+    return path if path.is_file() else HERE / current
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".tmp")
@@ -193,7 +198,7 @@ def candidates(old):
 
 
 def stage():
-    previous = read(HERE / "subjects.json")["levels"]
+    previous = read(baseline_source("baseline-subjects.json", "subjects.json"))["levels"]
     choices = candidates(previous)
     data = {"version":1,"levels":[choices.get(s['level'], (s, 'keep'))[0] for s in previous]}
     write(WORK / "proposed-subjects.json", data)
@@ -277,11 +282,32 @@ def board(data, subject):
     return [width, height, palette, arrows]
 
 
+def review_row(before, active, mode, names, raw):
+    level = before['level']
+    label = names.get(str(level), before['title'])
+    note = ' '.join(filter(None, [FOCUS_NOTES.get(level), EARLY_REASONS[mode]]))
+    result = dict(id=level, name=active.get('title_tr', label), old=label, note=note,
+                  focus=level in REPLACEMENTS or level in ANCHORS and level <= 100, mode=mode)
+    if mode != 'keep':
+        result['board'] = board(raw, active)
+    return result
+
+
+def render_review(rows, output, capture=None):
+    payload = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    template = (HERE / "readable-review.html").read_text(encoding='utf-8')
+    html = template.replace('__READABLE_CATALOG__', payload)
+    html = html.replace('__READABLE_CAPTURE_METADATA__', json.dumps(capture))
+    temp = output.with_suffix('.tmp')
+    temp.write_text(html, encoding='utf-8')
+    temp.replace(output)
+
+
 def publish():
-    old = read(HERE / "subjects.json")["levels"]
+    old = read(baseline_source("baseline-subjects.json", "subjects.json"))["levels"]
     staged = read(WORK / "proposed-subjects.json")["levels"]
     modes = read(WORK / "changes.json")
-    names = read(HERE / "review_names_tr.json")
+    names = read(baseline_source("baseline-review-names.json", "review_names_tr.json"))
     parts = WORK / "parts"
     effective, gallery_rows, stats = [], [], []
     used_geometry, titles = set(), set()
@@ -300,24 +326,15 @@ def publish():
         used_geometry.add(result['geometry'])
         titles.add(active['title'].casefold())
         effective.append(active)
-        label = names.get(str(level), before['title'])
-        note = ' '.join(filter(None, [FOCUS_NOTES.get(level), EARLY_REASONS[mode]]))
-        record = dict(id=level, name=active.get('title_tr',label), old=label, note=note,
-                      focus=level in REPLACEMENTS or level in ANCHORS and level <= 100, mode=mode)
-        if mode != 'keep':
-            record['board'] = board(raw, active)
-        gallery_rows.append(record)
+        gallery_rows.append(review_row(before, active, mode, names, raw))
         stats.append({**result, 'mode':mode, 'partSha256':hashlib.sha256(raw).hexdigest()})
     assert [r['id'] for r in gallery_rows] == list(range(51,1001))
     assert all(modes.get(str(level),'keep') == 'keep' for level in ANCHORS)
     assert all(gallery_rows[level-51].get('board') for level in REPLACEMENTS)
     write(WORK / "approved-candidate-subjects.json", {"version":1, "levels":effective})
     write(WORK / "proposal-verification.json", stats)
-    payload = json.dumps(gallery_rows, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c')
-    template = (HERE / "readable-review.html").read_text(encoding='utf-8')
-    temp = GALLERY / "index.html.tmp"
-    temp.write_text(template.replace('__READABLE_CATALOG__',payload), encoding='utf-8')
-    temp.replace(GALLERY / "index.html")
+    if not (GALLERY / "runtime-verification.txt").exists():
+        render_review(gallery_rows, GALLERY / "index.html")
     print(f"Reviewed {len(gallery_rows)} boards, {sum(r['arrows'] for r in stats)} solved arrows.",
           Counter(r['mode'] for r in stats), flush=True)
 

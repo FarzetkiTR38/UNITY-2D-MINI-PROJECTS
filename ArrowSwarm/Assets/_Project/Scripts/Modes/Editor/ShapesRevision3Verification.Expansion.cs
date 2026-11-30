@@ -16,7 +16,9 @@ namespace ArrowSwarm.Modes.Editor
     {
         private const string ExpansionFolder = "Captures/Shapes1000";
         private const string ShapesCatalogPath = "Assets/_Project/ScriptableObjects/Puzzles/ShapesCatalog.asset";
+        private static string _expansionEvidence;
         private static bool _expansionRunning;
+        private static bool _verifyBothThemes, _lightWon;
         private static int _lastNumber;
         private static string _proofKey;
         private static JObject _expandedMetrics;
@@ -24,15 +26,19 @@ namespace ArrowSwarm.Modes.Editor
         private static readonly WaitForEndOfFrame Rendered = new WaitForEndOfFrame();
 
         /// <summary>Plays the selected interval through the actual puzzle scene. Only matching, completed proofs are reused.</summary>
-        public static void BeginExpansion(int first = 1, int last = 1000, bool resume = true)
+        public static void BeginExpansion(int first = 1, int last = 1000, bool resume = true,
+            string evidence = ExpansionFolder, bool verifyBothThemes = false)
         {
             if (_running || !Application.isPlaying || !DataManager.HasInstance)
                 throw new InvalidOperationException("Use a booted, isolated Play Mode session.");
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(ShapesCatalogPath);
             if (catalog == null || first < 1 || last < first || last > catalog.Count)
                 throw new ArgumentOutOfRangeException(nameof(last), "Requested interval is outside the live Shapes catalog.");
-            Directory.CreateDirectory(ExpansionFolder + "/records");
-            Directory.CreateDirectory(ExpansionFolder + "/screens");
+            _expansionEvidence = evidence;
+            _verifyBothThemes = verifyBothThemes;
+            _lightWon = false;
+            Directory.CreateDirectory(evidence + "/records");
+            Directory.CreateDirectory(evidence + "/screens");
             _proofKey = ExpansionFingerprint();
             _lastNumber = last;
             _allowResume = resume;
@@ -86,6 +92,7 @@ namespace ArrowSwarm.Modes.Editor
                 if (_stage == 1) return;
                 if (_stage == 2)
                 {
+                    if (_verifyBothThemes && !_lightWon) SetTheme(ThemeMode.Light);
                     while (_step < _solution.Steps.Count)
                     {
                         int action = _solution.Steps[_step++]; var head = s.Level.Arrows[action].Head;
@@ -100,15 +107,27 @@ namespace ArrowSwarm.Modes.Editor
                 Require(s.Lives == 3 && !s.HasActiveShots && s.Remaining == 0 && _peakShots >= 2 &&
                     s.RocketCharges == s.Config.RocketCharges, "normal taps did not produce a clean win");
                 VerifyNoSaveWrites();
+                if (_verifyBothThemes && !_lightWon)
+                {
+                    _lightWon = true;
+                    SetTheme(ThemeMode.Dark);
+                    s.LoadLevel(_level);
+                    Require(!s.Won && s.Remaining == _solution.Steps.Count, "could not restart the board for Dark");
+                    _step = 0;
+                    _stage = 2;
+                    return;
+                }
                 _metrics.SetResult(_peakShots, _step);
                 _expandedMetrics = JObject.Parse(_metrics.Json());
                 _expandedMetrics["light_capture"] = ScreenPath(_level, "light");
                 _expandedMetrics["dark_capture"] = ScreenPath(_level, "dark");
                 _expandedMetrics["proof"] = _proofKey; _expandedMetrics["result"] = "PASS";
+                if (_verifyBothThemes) _expandedMetrics["played_themes"] = new JArray("light", "dark");
                 SaveRecord(_level, _expandedMetrics);
                 _level++; SkipVerified();
                 if (_level > _lastNumber) { EndExpansion("PASS: Unity playthroughs through " + _lastNumber); return; }
                 s.LoadLevel(_level);
+                _lightWon = false;
                 _stage = 0; _deadline = EditorApplication.timeSinceStartup + 120;
             }
             catch (Exception error) { EndExpansion("FAIL: level " + _level + ": " + error.Message); Debug.LogException(error); }
@@ -129,7 +148,7 @@ namespace ArrowSwarm.Modes.Editor
             ReleaseScreenBuffers();
             try { Restore(); } catch (Exception error) { result += " / RESTORE FAILED: " + error.Message; }
             Status = result;
-            File.WriteAllText(ExpansionFolder + "/runtime-verification.txt", result + Environment.NewLine);
+            File.WriteAllText(_expansionEvidence + "/runtime-verification.txt", result + Environment.NewLine);
             Debug.Log("[ArrowSwarm] " + result);
         }
     }
