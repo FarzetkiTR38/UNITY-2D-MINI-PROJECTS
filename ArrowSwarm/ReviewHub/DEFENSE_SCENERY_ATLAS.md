@@ -34,3 +34,14 @@ Beş oyun içi görüntü ve doğrulama raporu `Captures/DefenseSceneryApproval/
 - [x] Galeride önceki kare, yeni Unity karesi ve onaylanan simülasyonu aç. [Arka plan netliği galerisi](http://127.0.0.1:8200/#%2Fcaptures%2FDefenseBackdropClarity%2Findex.html)
 
 Android ASTC bloklarının toplam artışı 7,36 MiB. AAB indirme boyutu ölçülmedi. Bir sonraki arka plan revizyonunda `DefenseThemeArtImport` ayarlarını ve `DefenseThemesVerification.BeginTextReview` ile alınan iki çözünürlüğü kontrol et.
+
+## HUD çerçeve parlaklığı önizlemesi
+
+- [x] Unity MCP ile 31 temalı katalog, ilk beş klasik bölüm ve 56. bölümün Kaktüs Düzlüğü eşleşmesi doğrulandı. Ölçümler mevcut 1080 × 1920 ve 1080 × 2400 Unity çekimlerinden alındı.
+- [x] 11 tema için yaklaşık %4–11 çerçeve koyulaştırması simüle edildi. 20 tema mevcut tonuyla karşılaştırmaya dahil. Kaktüs Düzlüğü'nün parlak çerçeve ölçümü 86,8 L* değerinden 78,7 L* değerine indi.
+- [x] 62 görüntü çiftinde oyun alanı, başlık ve yıldızlar, yetenek ikonları ve duraklatma simgesinin pikselleri karşılaştırıldı. Tarayıcıda tüm temalar, iki çözünürlük, HUD yakın planı ve tam sahne doğrulandı.
+- [ ] Onaydan sonra seçilen renk miktarlarını katalogda sakla. Mevcut `DefenseHudPalette.shader` çerçeve tonunu ve doygunluğunu kullanıyor. Parlaklık ayarını aynı çerçeve maskesinde ayrı bir parametreyle denetle ve yeni Unity çekimlerini simülasyonla karşılaştır.
+
+Önizleme `Tools/DefenseHudReview/render.py` ile yeniden üretilebilir. Uygulanması önerilen değerler ve kaynak kare izleri `Captures/DefenseHudReview/themes.json` dosyasında.
+
+[HUD öncesi ve sonrası simülasyonunu aç](http://127.0.0.1:8200/#%2Fcaptures%2FDefenseHudReview%2Findex.html)

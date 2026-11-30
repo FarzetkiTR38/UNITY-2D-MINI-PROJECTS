@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Savunma · HUD parlaklığı karşılaştırması</title>
+<style>
+:root{color-scheme:dark;--bg:#111a23;--panel:#182530;--lift:#223341;--line:#3a4e5e;--text:#f1f6f8;--sub:#b6c9d5;--accent:#98d7bc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1130px,100%);margin:auto;padding:clamp(13px,3.3vw,35px)}h1,h2,p{margin:0}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.04em;line-height:1.12}h2{font-size:clamp(19px,3vw,26px)}p,small{color:var(--sub)}header p{margin-top:9px}a{color:var(--accent);text-underline-offset:3px}h2,#detail p{overflow-wrap:anywhere}
+.settings,.button-group{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.settings{margin:22px 0 14px}.field{display:grid;gap:4px;min-width:0}.field:first-child{flex:1 1 220px}.button-group{flex:0 0 auto}
+label{font-size:.84rem;color:var(--sub)}button,select{min-height:42px;font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--panel);padding:6px 11px;max-width:100%}button{cursor:pointer}button[aria-pressed=true],button[aria-current=true]{border-color:var(--accent);color:var(--accent);background:#1d3b38}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#detail{scroll-margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:clamp(10px,2.5vw,20px);background:var(--panel)}
+.detail-header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.detail-header p{font-size:.88rem;margin-top:2px}.tone{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}.swatch{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #c2d4de8c;vertical-align:middle;background:var(--tone)}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.7vw,16px);width:100%;margin:auto}.comparison[data-view=full]{max-width:780px}
+figure{margin:0;min-width:0}figcaption{margin:4px 1px 8px;font-size:.88rem}figcaption strong{display:block}figcaption a{font-size:.82rem}
+.frame{display:none;width:100%;height:auto;border-radius:9px}.crop{position:relative;overflow:hidden;aspect-ratio:1080 / 244;border-radius:7px;background:#0f1720;margin-bottom:5px}.crop img{display:block;position:absolute;width:100%;height:auto;left:0}.crop.top img{top:0}.crop.bottom img{bottom:0}.comparison[data-view=full] .frame{display:block}.comparison[data-view=full] .crop{display:none}
+#loading{margin-top:8px;font-size:.88rem}[hidden]{display:none!important}.review-list{margin-top:24px}.list-heading{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px}.theme-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.theme-list button{display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;padding:8px 10px}.theme-list button strong,.theme-list button small{display:block}.theme-list button small{font-size:.79rem}.theme-list .amount{white-space:nowrap;font-size:.85rem;color:var(--sub)}.theme-list .change{color:var(--accent)}details{margin-top:13px;font-size:.86rem}summary{cursor:pointer;color:var(--accent)}details p{max-width:75ch;margin-top:5px}
+@media(max-width:560px){.theme-list{grid-template-columns:1fr}.settings{align-items:flex-end}.field:first-child{flex-basis:100%}.detail-header{align-items:flex-start}.button-group button{font-size:.87rem;padding-inline:8px}.crop{border-radius:4px}}
+</style>
+<main>
+<header>
+  <h1>Savunma HUD parlaklığı</h1>
+  <p>31 temanın üst ve alt HUD çerçevelerini Unity çekimleri üzerinden karşılaştır.</p>
+</header>
+<div class="settings">
+  <label class="field" for="theme">Tema<select id="theme"></select></label>
+  <label class="field" for="resolution">Çözünürlük<select id="resolution"><option value="1920">1080 × 1920</option><option value="2400">1080 × 2400</option></select></label>
+  <div class="button-group" aria-label="Görüntü alanı">
+    <button id="closeup" aria-pressed="true">HUD yakın plan</button><button id="full" aria-pressed="false">Tam sahne</button>
+  </div>
+</div>
+<section id="detail">
+  <div class="detail-header">
+    <div><h2 id="theme-name"></h2><p id="theme-note"></p></div>
+    <div id="tone" class="tone"></div>
+  </div>
+  <div id="comparison" class="comparison" data-view="closeup">
+    <figure id="before"><figcaption><strong>Mevcut Unity çekimi</strong><a target="_blank" rel="noopener">Tam boy aç</a></figcaption>
+      <img class="frame" alt="Mevcut oyun ekranı"><div class="crop top"><img alt="Mevcut üst HUD"></div><div class="crop bottom"><img alt="Mevcut alt HUD"></div>
+    </figure>
+    <figure id="after"><figcaption><strong>Öneri · Simülasyon</strong><a target="_blank" rel="noopener">Tam boy aç</a></figcaption>
+      <img class="frame" alt="Önerilen oyun ekranı"><div class="crop top"><img alt="Önerilen üst HUD"></div><div class="crop bottom"><img alt="Önerilen alt HUD"></div>
+    </figure>
+  </div>
+  <p id="loading" role="status">Görüntüler yükleniyor…</p>
+  <details><summary>Ölçüm ve simülasyon</summary><p>Parlaklık ölçümü, iki çözünürlükteki parlak renkli çerçevenin L* değerinden gelir. Yüzde, o çerçeveye uygulanan koyulaştırma miktarını gösterir. Temanın tonu, panel içleri, oyun alanı, beceri ikonları ve duraklatma simgesi korunur. Duraklatma düğmesinin dış çerçevesi HUD ile birlikte ele alındı.</p></details>
+</section>
+<section class="review-list" aria-label="Tüm tema sonuçları">
+  <div class="list-heading"><h2>Tema incelemesi</h2><div class="button-group"><button id="affected" aria-pressed="true">Önerilenler</button><button id="all" aria-pressed="false">Tüm 31 tema</button></div></div>
+  <div id="rows" class="theme-list"></div>
+</section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const theme = el('theme'), resolution = el('resolution');
+const comparison = el('comparison'), notice = el('loading');
+let themes = [], proposalsOnly = true, revision = 0;
+const number = value => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(value);
+const percent = value => '%' + number(value);
+const range = item => `${item.level}–${item.level + item.span - 1}. bölümler`;
+function swatch(color){
+  const mark=document.createElement('span');mark.className='swatch';mark.style.setProperty('--tone',color);mark.setAttribute('aria-hidden','true');return mark;
+}
+function setImage(figure,url){
+  figure.querySelector('a').href=url;
+  const images = [...figure.querySelectorAll('img')];
+  for(const image of images) image.src=url;
+  return images[0].decode();
+}
+async function show(){
+  const item=themes.find(item=>item.id===theme.value);
+  if(!item)return;
+  const token=++revision, img=item.versions[resolution.value];
+  el('theme-name').textContent=item.name;
+  el('theme-note').textContent=`${range(item)} · ${item.strength?`${percent(item.strength)} daha yumuşak çerçeve`:'Mevcut ton öneriliyor'}`;
+  el('tone').replaceChildren(swatch(item.swatches[0]),document.createTextNode('L* '+number(item.before)),
+    document.createTextNode('→'),swatch(item.swatches[1]),document.createTextNode(number(item.after)));
+  el('after').querySelector('strong').textContent=item.strength?'Öneri · Simülasyon':'Mevcut ton';
+  notice.hidden=false;notice.textContent='Görüntüler yükleniyor…';
+  comparison.setAttribute('aria-busy','true');
+  try{
+    await Promise.all([setImage(el('before'),img.original),setImage(el('after'),img.proposal)]);
+    if(token===revision)notice.hidden=true;
+  }catch{
+    if(token===revision)notice.textContent='Görüntü açılamadı. Temayı yeniden seç.';
+  }finally{
+    if(token===revision)comparison.setAttribute('aria-busy','false');
+  }
+}
+function rows(){
+  el('affected').setAttribute('aria-pressed',proposalsOnly);
+  el('all').setAttribute('aria-pressed',!proposalsOnly);
+  const items=themes.filter(item=>!proposalsOnly||item.strength).sort((a,b)=>b.before-a.before);
+  el('rows').replaceChildren(...items.map(item=>{
+    const button=document.createElement('button'), text=document.createElement('span');
+    const name=document.createElement('strong'), desc=document.createElement('small'), score=document.createElement('span');
+    button.dataset.theme=item.id;button.setAttribute('aria-current',item.id===theme.value);
+    name.textContent=item.name;
+    desc.textContent=`${range(item)} · L* ${number(item.before)} → ${number(item.after)}`;
+    score.className=item.strength?'amount change':'amount';score.textContent=item.strength?percent(item.strength)+' koyu':'Mevcut ton';
+    text.append(name,desc);button.append(text,score);
+    return button;
+  }));
+}
+el('rows').addEventListener('click',event=>{
+  const button=event.target.closest('[data-theme]');if(!button)return;
+  theme.value=button.dataset.theme;rows();show();
+  el('detail').scrollIntoView({block:'start',behavior:'smooth'});
+});
+theme.addEventListener('change',()=>{rows();show()});
+resolution.addEventListener('change',show);
+for(const id of ['affected','all'])el(id).addEventListener('click',()=>{proposalsOnly=id==='affected';rows()});
+for(const id of ['closeup','full'])el(id).addEventListener('click',()=>{
+  comparison.dataset.view=id;el('closeup').setAttribute('aria-pressed',id==='closeup');el('full').setAttribute('aria-pressed',id==='full');
+});
+fetch('themes.json').then(response=>{
+  if(!response.ok)throw Error(response.status);
+  return response.json();
+}).then(data=>{
+  themes=data;theme.replaceChildren(...themes.map(item=>new Option(`${item.name} · Böl. ${item.level}`,item.id)));
+  theme.value='cactus';rows();show();
+}).catch(()=>{notice.textContent='Tema listesi yüklenemedi. Sayfayı yenile.'});
+</script>
+</html>
