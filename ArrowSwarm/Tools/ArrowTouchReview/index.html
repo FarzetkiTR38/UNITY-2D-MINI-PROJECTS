@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArrowSwarm · Ok dokunma testleri</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui,sans-serif; background: #0b1628; color: #eaf1ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 28px, 720px); margin: 36px auto 60px; }
+    h1 { margin: 6px 0 10px; font-size: clamp(1.6rem,5vw,2.45rem); line-height: 1.1; }
+    h2 { margin: 0 0 8px; font-size: clamp(1.15rem,3vw,1.6rem); }
+    p { margin: 0; color: #b6c6dc; line-height: 1.5; }
+    .context { color: #79dafb; font-size: .8rem; font-weight: 700; letter-spacing: .05em; }
+    .controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 22px 0 14px; }
+    label { color: #b6c6dc; font-size: .82rem; }
+    select { width: 100%; min-height: 42px; margin-top: 5px; padding: 5px; border: 1px solid #42617e; border-radius: 9px; background: #10243b; color: inherit; font: inherit; }
+    .evidence { background: #102036; padding: clamp(12px,3vw,20px); border: 1px solid #2e4968; border-radius: 15px; }
+    .views { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px,2vw,16px); margin-top: 15px; }
+    figure { min-width: 0; margin: 0; }
+    figure a { display: block; position: relative; border: 1px solid #486481; border-radius: 9px; overflow: hidden; }
+    img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+    figcaption { display: grid; gap: 2px; margin-top: 8px; font-size: .9rem; }
+    figcaption span { color: #a7bfd8; font-size: .78rem; }
+    .point { position: absolute; pointer-events: none; left: var(--x); top: var(--y); transform: translate(-50%,-50%); width: 13px; height: 13px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #142136; }
+    .point::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #ff374f; }
+    details { margin-top: 18px; color: #becde0; }
+    summary { cursor: pointer; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
+    @media (max-width:480px) {
+      main { margin-top: 22px; }
+      .controls { grid-template-columns: 1fr 1fr; }
+      label:first-child { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <p class="context">ARROWSWARM · UNITY GAME VIEW</p>
+  <h1>Ok dokunma testleri</h1>
+  <p>Unity Input System üzerinden gönderilen dokunuşlar. Halkayla işaretlenen noktayı yakın planda inceleyebilir, görsele tıklayarak tam ekran kaydını açabilirsin.</p>
+  <div class="controls">
+    <label>Oyun modu <select id="mode"><option value="defense">Savunma</option><option value="shapes">Şekiller</option><option value="color-shift">Renk Değişimi</option></select></label>
+    <label>Dokunma <select id="action"><option value="gap">Okların arasına</option><option value="shaft">Kapalı okun gövdesine</option></select></label>
+    <label>Çekim <select id="size"><option value="1920">1080×1920 · Açık</option><option value="2400">1080×2400 · Koyu</option></select></label>
+  </div>
+  <p id="loading" role="status">Unity çekimleri yükleniyor…</p>
+  <section class="evidence" id="evidence" hidden aria-live="polite">
+    <h2 id="result"></h2>
+    <p id="description"></p>
+    <div class="views">
+      <figure data-stage="before">
+        <a target="_blank" rel="noopener"><img width="230" height="230" alt="Dokunma öncesinde oklar"><span class="point" aria-hidden="true"></span></a>
+        <figcaption><strong>Dokunmadan önce</strong><span>İşaret, basılan noktayı gösterir.</span></figcaption>
+      </figure>
+      <figure data-stage="after">
+        <a target="_blank" rel="noopener"><img width="230" height="230" alt="Hamle sonrasında oklar"></a>
+        <figcaption><strong>Hamleden sonra</strong><span id="after-label"></span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <details><summary>Unity test günlüğü</summary><pre id="log"></pre></details>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  async function loadReview() {
+    const response = await fetch("data.json");
+    if (!response.ok) throw new Error("Capture metadata HTTP " + response.status);
+    const review = await response.json();
+    function showCase() {
+      const height = byId("size").value;
+      const mode = byId("mode").value;
+      const action = byId("action").value;
+      const caseId = mode + "-" + action;
+      const data = review[height].cases[caseId];
+      const gap = action === "gap";
+      byId("result").textContent = gap ? "Ateşlenebilir komşu ok çıktı" : "Kapalı ok seçildi";
+      byId("description").textContent = "Bölüm " + data.level + " · " + (gap ?
+        "Dokunuş boşluğun kapalı oka yakın kenarında. Bir ok çıktı. Can kaybı yok." :
+        "Dokunuş kapalı okun görünen gövdesinde. Ok geri döndü. Bir can eksildi.");
+      byId("after-label").textContent = gap ? "Çıkan okun yeri boş." : "İki ok da tahtada kaldı.";
+      for (const frame of document.querySelectorAll("[data-stage]")) {
+        const path = "native/" + height + "/" + caseId + "-" + frame.dataset.stage;
+        frame.querySelector("a").href = path + ".png";
+        frame.querySelector("img").src = path + "-crop.webp";
+        frame.style.setProperty("--x", (data.x * 100) + "%");
+        frame.style.setProperty("--y", (data.y * 100) + "%");
+      }
+      byId("log").textContent = review[height].results.join("\n");
+    }
+    for (const control of document.querySelectorAll("select")) control.addEventListener("change", showCase);
+    showCase();
+    byId("loading").hidden = true;
+    byId("evidence").hidden = false;
+  }
+  loadReview().catch(() => { byId("loading").textContent = "Unity çekimleri yüklenemedi."; });
+</script>
+</body>
+</html>
