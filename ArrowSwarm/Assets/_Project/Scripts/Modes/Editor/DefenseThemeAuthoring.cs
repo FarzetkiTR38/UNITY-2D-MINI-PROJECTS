@@ -96,6 +96,7 @@ namespace ArrowSwarm.Modes.Editor
                 previous.TryGetValue((string)entries[i]["id"], out var authored);
                 item.FindPropertyRelative("_portalInterior").rectValue = authored != null ? authored.PortalInterior : default;
                 item.FindPropertyRelative("_portalInteriorColor").colorValue = authored != null ? authored.PortalInteriorColor : default;
+                item.FindPropertyRelative("_rimSoftening").floatValue = authored != null ? authored.RimSoftening : 0f;
                 WriteTheme(item, entries[i]);
             }
             asset.ApplyModifiedPropertiesWithoutUndo();

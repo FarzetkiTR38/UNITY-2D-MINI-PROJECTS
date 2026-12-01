@@ -53,6 +53,7 @@ namespace ArrowSwarm.Core
         [SerializeField] private Color _gridTop;
         [SerializeField] private Color _gridBottom;
         [SerializeField] private Color _rim;
+        [SerializeField, Range(0f, 1f)] private float _rimSoftening;
         [SerializeField] private Color _ink;
         [SerializeField] private Color _hpColor;
 
@@ -94,6 +95,8 @@ namespace ArrowSwarm.Core
         public Color GridBottom => _gridBottom;
         /// <summary>Accent for the existing HUD chrome.</summary>
         public Color Rim => _rim;
+        /// <summary>Amount of value and chroma reduction for the colored HUD border.</summary>
+        public float RimSoftening => _rimSoftening;
         /// <summary>Foreground for the live HUD captions.</summary>
         public Color Ink => _ink;
         /// <summary>Theme color of the enemy health indicator above half health.</summary>

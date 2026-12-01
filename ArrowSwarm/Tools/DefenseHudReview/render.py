@@ -33,8 +33,9 @@ def catalog_rows():
                           lambda match: chr(int(match[1] or match[2], 16)), name[1:-1])
         rim = tuple(float(value) for value in re.search(
             r"_rim: \{r: ([\d.eE-]+), g: ([\d.eE-]+), b: ([\d.eE-]+), a: 1\}", block).groups())
+        softening = re.search(r"^    _rimSoftening: ([\d.]+)$", block, re.M)
         yield {"id": key, "name": name, "level": classic + 1 + slot * step, "span": step,
-               "hue": colorsys.rgb_to_hsv(*rim)[0]}
+               "hue": colorsys.rgb_to_hsv(*rim)[0], "softening": float(softening[1]) if softening else 0}
 
 
 def frame_path(row, height):
@@ -156,7 +157,7 @@ def main():
         ]
         bright = sum(sampled) / len(sampled)
         amount = proposal_strength(bright)
-        result = {key: value for key, value in row.items() if key != "hue"}
+        result = {key: value for key, value in row.items() if key not in ("hue", "softening")}
         result.update(before=round(bright, 1), strength=round(amount * 100, 1), versions={})
         if args.measure:
             results.append(result)

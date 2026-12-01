@@ -28,6 +28,9 @@ figure{margin:0;min-width:0}figcaption{margin:4px 1px 8px;font-size:.88rem}figca
   <div class="button-group" aria-label="Görüntü alanı">
     <button id="closeup" aria-pressed="true">HUD yakın plan</button><button id="full" aria-pressed="false">Tam sahne</button>
   </div>
+  <div class="button-group" id="source-controls" aria-label="Karşılaştırma kaynağı" hidden>
+    <button id="native" aria-pressed="true">Unity çekimi</button><button id="simulation" aria-pressed="false">Onaylanan simülasyon</button>
+  </div>
 </div>
 <section id="detail">
   <div class="detail-header">
@@ -35,7 +38,7 @@ figure{margin:0;min-width:0}figcaption{margin:4px 1px 8px;font-size:.88rem}figca
     <div id="tone" class="tone"></div>
   </div>
   <div id="comparison" class="comparison" data-view="closeup">
-    <figure id="before"><figcaption><strong>Mevcut Unity çekimi</strong><a target="_blank" rel="noopener">Tam boy aç</a></figcaption>
+    <figure id="before"><figcaption><strong>Önce · Unity çekimi</strong><a target="_blank" rel="noopener">Tam boy aç</a></figcaption>
       <img class="frame" alt="Mevcut oyun ekranı"><div class="crop top"><img alt="Mevcut üst HUD"></div><div class="crop bottom"><img alt="Mevcut alt HUD"></div>
     </figure>
     <figure id="after"><figcaption><strong>Öneri · Simülasyon</strong><a target="_blank" rel="noopener">Tam boy aç</a></figcaption>
@@ -55,7 +58,7 @@ figure{margin:0;min-width:0}figcaption{margin:4px 1px 8px;font-size:.88rem}figca
 const el = id => document.getElementById(id);
 const theme = el('theme'), resolution = el('resolution');
 const comparison = el('comparison'), notice = el('loading');
-let themes = [], proposalsOnly = true, revision = 0;
+let themes = [], native = {}, source = 'native', proposalsOnly = true, revision = 0;
 const number = value => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(value);
 const percent = value => '%' + number(value);
 const range = item => `${item.level}–${item.level + item.span - 1}. bölümler`;
@@ -72,15 +75,18 @@ async function show(){
   const item=themes.find(item=>item.id===theme.value);
   if(!item)return;
   const token=++revision, img=item.versions[resolution.value];
+  const captured=source==='native' ? native[item.id] : null;
+  const result=captured || item;
   el('theme-name').textContent=item.name;
-  el('theme-note').textContent=`${range(item)} · ${item.strength?`${percent(item.strength)} daha yumuşak çerçeve`:'Mevcut ton öneriliyor'}`;
+  el('theme-note').textContent=`${range(item)} · ${item.strength?`Çerçeve ayarı ${percent(item.strength)}`:'Mevcut ton'}`;
   el('tone').replaceChildren(swatch(item.swatches[0]),document.createTextNode('L* '+number(item.before)),
-    document.createTextNode('→'),swatch(item.swatches[1]),document.createTextNode(number(item.after)));
-  el('after').querySelector('strong').textContent=item.strength?'Öneri · Simülasyon':'Mevcut ton';
+    document.createTextNode('→'),swatch(result.swatches[1]),document.createTextNode(number(result.after)));
+  el('after').querySelector('strong').textContent=captured?'Sonra · Unity çekimi':item.strength?'Öneri · Simülasyon':'Mevcut ton';
   notice.hidden=false;notice.textContent='Görüntüler yükleniyor…';
   comparison.setAttribute('aria-busy','true');
   try{
-    await Promise.all([setImage(el('before'),img.original),setImage(el('after'),img.proposal)]);
+    await Promise.all([setImage(el('before'),img.original),
+      setImage(el('after'),captured ? captured.versions[resolution.value] : img.proposal)]);
     if(token===revision)notice.hidden=true;
   }catch{
     if(token===revision)notice.textContent='Görüntü açılamadı. Temayı yeniden seç.';
@@ -97,7 +103,8 @@ function rows(){
     const name=document.createElement('strong'), desc=document.createElement('small'), score=document.createElement('span');
     button.dataset.theme=item.id;button.setAttribute('aria-current',item.id===theme.value);
     name.textContent=item.name;
-    desc.textContent=`${range(item)} · L* ${number(item.before)} → ${number(item.after)}`;
+    const result=source==='native' && native[item.id] || item;
+    desc.textContent=`${range(item)} · L* ${number(item.before)} → ${number(result.after)}`;
     score.className=item.strength?'amount change':'amount';score.textContent=item.strength?percent(item.strength)+' koyu':'Mevcut ton';
     text.append(name,desc);button.append(text,score);
     return button;
@@ -114,11 +121,21 @@ for(const id of ['affected','all'])el(id).addEventListener('click',()=>{proposal
 for(const id of ['closeup','full'])el(id).addEventListener('click',()=>{
   comparison.dataset.view=id;el('closeup').setAttribute('aria-pressed',id==='closeup');el('full').setAttribute('aria-pressed',id==='full');
 });
-fetch('themes.json').then(response=>{
+for(const id of ['native','simulation'])el(id).addEventListener('click',()=>{
+  source=id;el('native').setAttribute('aria-pressed',id==='native');
+  el('simulation').setAttribute('aria-pressed',id==='simulation');rows();show();
+});
+async function data(path){
+  const response=await fetch(path);
   if(!response.ok)throw Error(response.status);
   return response.json();
-}).then(data=>{
-  themes=data;theme.replaceChildren(...themes.map(item=>new Option(`${item.name} · Böl. ${item.level}`,item.id)));
+}
+Promise.all([data('themes.json'),data('native-audit.json').catch(()=>({}))]).then(([catalog,captured])=>{
+  themes=catalog;
+  if(!!catalog.length && catalog.every(item=>captured[item.id]?.strength===item.strength)){
+    native=captured;el('source-controls').hidden=false;el('affected').textContent='Revize edilenler';
+  }
+  theme.replaceChildren(...themes.map(item=>new Option(`${item.name} · Böl. ${item.level}`,item.id)));
   theme.value='cactus';rows();show();
 }).catch(()=>{notice.textContent='Tema listesi yüklenemedi. Sayfayı yenile.'});
 </script>
