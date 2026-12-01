@@ -18,7 +18,6 @@ namespace ArrowSwarm.Core
         private const float DefaultFlickMaxSeconds = 0.28f;
         private const float DefaultArrowToleranceMm = 2.5f;
         private const float DefaultArrowMaxCells = 0.72f;
-        private const float DefaultArrowNeighborBiasCells = 0.18f;
 
         private static GameConfig Config => GameManager.Instance != null ? GameManager.Instance.Config : null;
 
@@ -45,15 +44,6 @@ namespace ArrowSwarm.Core
         /// <summary>Empty cells can select a nearby path, within a capped fraction of one cell.</summary>
         public static float ArrowTargetRadius(float spacing, float fingerTolerance) =>
             Mathf.Min(spacing * 0.5f + fingerTolerance, spacing * (Config != null ? Config.ArrowTouchMaxCells : DefaultArrowMaxCells));
-
-        /// <summary>Limits legal-neighbor selection to ambiguous touches near a cell boundary and within normal reach.</summary>
-        public static float ArrowNeighborRadius(float spacing, float fingerTolerance, float targetRadius, float targetDistance)
-        {
-            float maxBias = Config != null ? Config.ArrowNeighborBiasCells : DefaultArrowNeighborBiasCells;
-            float tolerance = Mathf.Min(fingerTolerance, spacing * maxBias);
-            if (tolerance <= 0f || targetDistance < (spacing - tolerance) * 0.5f) return 0f;
-            return Mathf.Min(targetRadius, targetDistance + tolerance);
-        }
 
         /// <summary>
         /// True once a press should become a camera pan: it left the tap slop after being

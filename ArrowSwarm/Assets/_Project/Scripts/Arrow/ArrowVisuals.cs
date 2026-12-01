@@ -45,6 +45,10 @@ namespace ArrowSwarm.Arrow
         /// <summary>Whether this arrow is currently playing its birth/spawn animation.</summary>
         public bool IsSpawning => _isSpawning;
 
+        /// <summary>Tests the painted shaft and triangle, independent of the wider fallback collider.</summary>
+        public bool ContainsPaint(Vector2 world) => ArrowTouchGeometry.ContainsHead(_headRenderer, world) ||
+            ArrowTouchGeometry.ContainsStroke(_lineRenderer, world);
+
         // Multi-color traveling rainbow gradient cache (8 sample keys for full spectrum coverage)
         private readonly Gradient _rainbowGradient = new Gradient();
         private readonly GradientColorKey[] _rainbowColorKeys = new GradientColorKey[8];

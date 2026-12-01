@@ -55,8 +55,6 @@ namespace ArrowSwarm.Core
         [SerializeField, Min(0f)] private float _arrowTouchToleranceMm = 2.5f;
         [Tooltip("Maximum reach for a nearby arrow, in grid cells.")]
         [SerializeField, Range(0.5f, 1f)] private float _arrowTouchMaxCells = 0.72f;
-        [Tooltip("Maximum distance advantage, in grid cells, of a blocked path over a nearby fireable path at an ambiguous tap.")]
-        [SerializeField, Range(0f, 0.25f)] private float _arrowNeighborBiasCells = 0.18f;
 
         [Header("Timing")]
         [SerializeField] private float _mobSpawnDelay = 2.5f;
@@ -149,8 +147,6 @@ namespace ArrowSwarm.Core
         public float ArrowTouchToleranceMm => _arrowTouchToleranceMm;
         /// <summary>Maximum touch tolerance in grid cells.</summary>
         public float ArrowTouchMaxCells => _arrowTouchMaxCells;
-        /// <summary>Maximum distance difference allowed when preferring a nearby fireable arrow at a cell boundary.</summary>
-        public float ArrowNeighborBiasCells => _arrowNeighborBiasCells;
 
         /// <summary>Array of map data assets (5 maps, cyclic).</summary>
         public MapData[] Maps => _maps;

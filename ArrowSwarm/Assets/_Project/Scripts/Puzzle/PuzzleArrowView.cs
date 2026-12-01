@@ -3,6 +3,7 @@ namespace ArrowSwarm.Puzzle
     using ArrowSwarm.Modes;
     using ArrowSwarm.Core;
     using ArrowSwarm.Data;
+    using ArrowSwarm.Utils;
     using UnityEngine;
 
     /// <summary>Pooled bent stroke with a sliding path window, independent of combat Arrow.</summary>
@@ -130,23 +131,30 @@ namespace ArrowSwarm.Puzzle
         }
 
         /// <summary>Exact point-to-segment distance used for touch selection.</summary>
-        public float DistanceTo(Vector2 world) => HasCenteredHead
-            ? Mathf.Min(DistanceToPath(world), HeadDistanceTo(world)) : DistanceToPath(world);
+        public float DistanceTo(Vector2 world) => Mathf.Sqrt(DistanceToWithHead(world, (world - ClosestOnPath(world)).sqrMagnitude));
+
+        internal float DistanceToWithHead(Vector2 world, float pathDistanceSquared)
+        {
+            if (!HasCenteredHead) return pathDistanceSquared;
+            float headDistance = HeadDistanceTo(world);
+            return Mathf.Min(pathDistanceSquared, headDistance * headDistance);
+        }
 
         private bool HasCenteredHead => _usingFilledHead && _config.CenterHeadOnGridPoint;
 
-        internal bool ContainsCenteredHead(Vector2 world) => HasCenteredHead && HeadDistanceTo(world) == 0f;
+        /// <summary>Tests the painted shaft and the current rendered arrowhead.</summary>
+        public bool ContainsPaint(Vector2 world) => ArrowTouchGeometry.ContainsStroke(_body, world) ||
+            (_usingFilledHead ? ArrowTouchGeometry.ContainsHead(_filledHead, world) : ArrowTouchGeometry.ContainsStroke(_head, world));
 
-        internal float DistanceToPath(Vector2 world)
+        internal Vector2 ClosestOnPath(Vector2 world)
         {
-            float result = float.PositiveInfinity;
+            Vector2 closest = _path[0];
             for (int i = 1; i < _path.Length; i++)
             {
-                Vector2 a = _path[i - 1], b = _path[i];
-                float t = Mathf.Clamp01(Vector2.Dot(world - a, b - a) / (b - a).sqrMagnitude);
-                result = Mathf.Min(result, Vector2.Distance(world, Vector2.Lerp(a, b, t)));
+                Vector2 candidate = ArrowTouchGeometry.ClosestOnSegment(world, _path[i - 1], _path[i]);
+                if ((world - candidate).sqrMagnitude < (world - closest).sqrMagnitude) closest = candidate;
             }
-            return result;
+            return closest;
         }
 
         /// <summary>Highlights a safe hint without changing its configured color.</summary>

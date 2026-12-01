@@ -3,9 +3,12 @@ namespace ArrowSwarm.Core.Editor
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Globalization;
+    using System.IO;
     using System.Linq;
     using System.Reflection;
     using ArrowSwarm.Arrow;
+    using ArrowSwarm.Data;
     using ArrowSwarm.Grid;
     using ArrowSwarm.Mob;
     using ArrowSwarm.Modes;
@@ -18,20 +21,37 @@ namespace ArrowSwarm.Core.Editor
     /// <summary>Injects native taps near neighboring paths and checks the selected arrow and life count.</summary>
     public static partial class TapGestureVerification
     {
-        /// <summary>Runs a side-of-midpoint touch regression on live boards in all three modes.</summary>
-        [MenuItem("ArrowSwarm/Verification/Arrow Neighbor Tap (Play Mode)")]
-        public static void RunNeighbors() => StartVerification(NeighborSteps(), infiniteLives: false);
+        private const float GapFraction = .21f;
+        private const float ShaftFraction = .12f;
+        private static string _reviewFolder;
 
-        private static IEnumerator NeighborSteps()
+        /// <summary>Runs native touches on the shaft and in the gap between neighboring arrows.</summary>
+        [MenuItem("ArrowSwarm/Verification/Arrow Neighbor Tap (Play Mode)")]
+        public static void RunNeighbors() => StartVerification(NeighborSteps(null), infiniteLives: false);
+
+        /// <summary>Runs the same checks and writes Game View evidence for the review gallery.</summary>
+        public static void RunNeighborReview(string folder, bool dark)
         {
-            yield return DefenseNeighbors();
-            yield return PuzzleNeighbors(GameModeId.Shapes, "ShapesScene", 6);
-            yield return PuzzleNeighbors(GameModeId.ColorShift, "ColorShiftScene", 4);
+            if (!Application.isPlaying || _routine != null) return;
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "presses.csv"), "case,level,x,y\n");
+            string results = Path.Combine(folder, "results.txt");
+            if (File.Exists(results)) File.Delete(results);
+            _reviewFolder = folder;
+            StartVerification(NeighborSteps(folder, dark), infiniteLives: false);
+        }
+
+        private static IEnumerator NeighborSteps(string folder, bool dark = false)
+        {
+            if (folder != null) DataManager.Instance.SetTheme(dark ? ThemeMode.Dark : ThemeMode.Light);
+            yield return DefenseNeighbors(folder);
+            yield return PuzzleNeighbors(GameModeId.Shapes, "ShapesScene", 6, folder);
+            yield return PuzzleNeighbors(GameModeId.ColorShift, "ColorShiftScene", 4, folder);
             GameManager.Instance.GoToMainMenu();
             yield return WaitFor(() => SceneReady("MainMenuScene"));
         }
 
-        private static IEnumerator DefenseNeighbors()
+        private static IEnumerator DefenseNeighbors(string folder)
         {
             GameManager.Instance.StartGame();
             yield return WaitFor(() => SceneReady("GameScene") && GameManager.Instance.CurrentState == GameState.Playing);
@@ -46,28 +66,39 @@ namespace ArrowSwarm.Core.Editor
             var paths = arrows.Select(arrow => arrow.PathPoints).ToArray();
             bool[] legal = arrows.Select(arrow => grid.IsPathClear(arrow.HeadPoint, arrow.HeadDirection)).ToArray();
             float spacing = grid.PointSpacing;
-            float finger = NativeFingerTolerance();
-            float fraction = NearSideFraction(spacing, finger, TapGesture.ArrowTargetRadius(spacing, finger));
-            if (!FindNeighbor(paths, legal, spacing, grid.Origin, fraction, false, out var pair))
+            if (!FindNeighbor(paths, legal, spacing, grid.Origin, GapFraction, false, out var pair,
+                (center, edge, owner, _) => !arrows.Any(arrow => arrow.Visuals.ContainsPaint(edge)) &&
+                    arrows[owner].Visuals.ContainsPaint(Vector2.Lerp(center, edge, ShaftFraction / GapFraction))))
             { Check(false, "Defense has an intentionally blocked near-side tap next to a clear path"); yield break; }
 
             var blocked = arrows[pair.Owner];
             var clear = arrows[pair.Neighbor];
+            Vector2 shaft = Vector2.Lerp(pair.Center, pair.Edge, ShaftFraction / GapFraction);
             int lives = GameManager.Instance.CurrentLives, clicks = _clicks;
-            yield return NativeTap(pair.Center);
+            yield return RecordPress(folder, "defense-shaft", shaft, LevelManager.Instance.CurrentParams.Level);
+            yield return NativeTap(shaft);
             Check(_clicks == clicks + 1 && _lastClicked == blocked && !_lastClickClear &&
-                GameManager.Instance.CurrentLives == lives - 1, "Defense center tap keeps the blocked shot and costs one life");
+                GameManager.Instance.CurrentLives == lives - 1, "Defense painted shaft selects the blocked arrow and costs one life");
             yield return WaitFor(() => !blocked.IsBlockedAnimating);
-            yield return .2f;
+            yield return CaptureTouchFrame(folder, "defense-shaft-after");
+            clicks = _clicks; lives = GameManager.Instance.CurrentLives;
+            yield return NativeTap(shaft);
+            Check(_clicks == clicks && GameManager.Instance.CurrentLives == lives,
+                "Defense repeated shaft tap fires no neighbor and costs no life");
+            yield return .25f;
             lives = GameManager.Instance.CurrentLives; clicks = _clicks;
+            yield return RecordPress(folder, "defense-gap", pair.Edge, LevelManager.Instance.CurrentParams.Level);
             yield return NativeTap(pair.Edge);
             Check(_clicks == clicks + 1 && _lastClicked == clear && _lastClickClear &&
-                GameManager.Instance.CurrentLives == lives, "Defense blocked-side edge tap fires its clear neighbor without costing a life");
+                GameManager.Instance.CurrentLives == lives, "Defense deep gap fires its clear neighbor without costing a life");
+            yield return WaitFor(() => clear == null || !ArrowSpawner.Instance.ActiveArrows.Contains(clear));
+            yield return .5f;
+            yield return CaptureTouchFrame(folder, "defense-gap-after");
 
             arrows = ArrowSpawner.Instance.ActiveArrows.Where(Selectable).ToArray();
             paths = arrows.Select(arrow => arrow.PathPoints).ToArray();
             legal = arrows.Select(arrow => grid.IsPathClear(arrow.HeadPoint, arrow.HeadDirection)).ToArray();
-            if (!FindNeighbor(paths, legal, spacing, grid.Origin, fraction, true, out var twoClear))
+            if (!FindNeighbor(paths, legal, spacing, grid.Origin, .475f, true, out var twoClear))
             { Check(false, "Defense has two remaining neighboring clear paths"); yield break; }
             clicks = _clicks;
             yield return NativeTap(twoClear.Edge);
@@ -75,7 +106,7 @@ namespace ArrowSwarm.Core.Editor
                 "Defense two-clear edge tap keeps the original path");
         }
 
-        private static IEnumerator PuzzleNeighbors(GameModeId mode, string scene, int firstLevel)
+        private static IEnumerator PuzzleNeighbors(GameModeId mode, string scene, int firstLevel, string folder)
         {
             PuzzleLaunch.Preview = true; PuzzleLaunch.PreviewMode = mode; PuzzleLaunch.PreviewLevel = firstLevel;
             GameModeSelection.Load(scene);
@@ -95,36 +126,41 @@ namespace ArrowSwarm.Core.Editor
                 var removed = (bool[])removedField.GetValue(session);
                 bool[] legal = paths.Select((_, index) => PuzzleRules.CanRemove(session.Level, removed, index, session.Orientation)).ToArray();
                 var views = (PuzzleArrowView[])viewsField.GetValue(session);
-                float finger = NativeFingerTolerance();
-                float radius = TapGesture.ArrowTargetRadius(1f, finger);
                 var origin = new Vector2(-(session.Level.Width - 1) * .5f, -(session.Level.Height - 1) * .5f);
-                bool ValidPuzzlePair(Vector2 point, int owner, int neighbor) =>
+                bool ValidPuzzlePair(Vector2 center, Vector2 point, int owner, int neighbor) =>
                     (mode != GameModeId.ColorShift || !PuzzleRules.MatchesWall(session.Level, owner, session.Orientation)) &&
-                    views[owner].DistanceTo(point) + .001f < views[neighbor].DistanceTo(point) &&
-                    views.Where((_, index) => index != owner && index != neighbor).All(view => view.DistanceTo(point) > views[neighbor].DistanceTo(point));
-                if (FindNeighbor(paths, legal, 1f, origin, NearSideFraction(1f, finger, radius), false, out pair, ValidPuzzlePair)) break;
+                    views.All(view => !view.ContainsPaint(point)) &&
+                    views[owner].ContainsPaint(Vector2.Lerp(center, point, ShaftFraction / GapFraction)) &&
+                    views[owner].DistanceTo(point) < views[neighbor].DistanceTo(point);
+                if (FindNeighbor(paths, legal, 1f, origin, GapFraction, false, out pair, ValidPuzzlePair)) break;
             }
             if (pair.Center == pair.Edge)
             { Check(false, mode + " has an intentionally blocked near-side tap next to a clear path"); yield break; }
 
+            string slug = mode == GameModeId.Shapes ? "shapes" : "color-shift";
+            Vector2 shaft = Vector2.Lerp(pair.Center, pair.Edge, ShaftFraction / GapFraction);
             int lives = session.Lives, remaining = session.Remaining;
-            yield return NativeTap(pair.Center);
+            yield return RecordPress(folder, slug + "-shaft", shaft, session.LevelNumber);
+            yield return NativeTap(shaft);
             yield return WaitFor(() => !session.HasActiveShots);
             Check(session.Lives == lives - 1 && session.Remaining == remaining,
-                mode + " center tap keeps the blocked shot and costs one life (level " + session.LevelNumber + ")");
+                mode + " painted shaft selects the blocked arrow and costs one life (level " + session.LevelNumber + ")");
+            yield return CaptureTouchFrame(folder, slug + "-shaft-after");
             lives = session.Lives;
             if (mode == GameModeId.Shapes)
             {
-                yield return NativeTap(pair.Center);
+                yield return NativeTap(shaft);
                 yield return WaitFor(() => !session.HasActiveShots);
                 Check(session.Lives == lives && session.Remaining == remaining,
                     "Shapes repeated center tap on the returned arrow costs no life and fires no neighbor");
             }
+            yield return RecordPress(folder, slug + "-gap", pair.Edge, session.LevelNumber);
             yield return NativeTap(pair.Edge);
             yield return WaitFor(() => !session.HasActiveShots);
             bool[] after = (bool[])removedField.GetValue(session);
             Check(after[pair.Neighbor] && !after[pair.Owner] && session.Remaining == remaining - 1 && session.Lives == lives,
-                mode + " blocked-side edge tap fires its clear neighbor without costing a life");
+                mode + " deep gap fires its clear neighbor without costing a life");
+            yield return CaptureTouchFrame(folder, slug + "-gap-after");
 
             if (mode == GameModeId.Shapes)
             {
@@ -148,7 +184,7 @@ namespace ArrowSwarm.Core.Editor
             session.Retry();
             int charges = session.RocketCharges;
             session.ToggleRocket();
-            yield return NativeTap(pair.Edge);
+            yield return NativeTap(Vector2.Lerp(pair.Center, pair.Edge, .475f / GapFraction));
             after = (bool[])removedField.GetValue(session);
             Check(after[pair.Owner] && !after[pair.Neighbor] && charges > 0 && session.RocketCharges == charges - 1,
                 mode + " armed Rocket still targets the original blocked path");
@@ -157,7 +193,7 @@ namespace ArrowSwarm.Core.Editor
 
         private static bool FindNeighbor(IReadOnlyList<Vector2Int>[] paths, bool[] legal, float spacing, Vector2 origin,
             float fraction, bool twoClear, out (int Owner, int Neighbor, Vector2 Center, Vector2 Edge) tap,
-            Func<Vector2, int, int, bool> accept = null)
+            Func<Vector2, Vector2, int, int, bool> accept = null)
         {
             tap = default;
             if (fraction >= .5f) return false;
@@ -181,7 +217,7 @@ namespace ArrowSwarm.Core.Editor
                     Vector2 edge = center + (Vector2)side * (spacing * fraction);
                     Vector3 screen = UnityEngine.Camera.main.WorldToViewportPoint(edge);
                     if (screen.x < .12f || screen.x > .88f || screen.y < .22f || screen.y > .78f ||
-                        (accept != null && !accept(edge, entry.Value, neighbor))) continue;
+                        (accept != null && !accept(center, edge, entry.Value, neighbor))) continue;
                     tap = (entry.Value, neighbor, center, edge);
                     return true;
                 }
@@ -189,12 +225,25 @@ namespace ArrowSwarm.Core.Editor
             return false;
         }
 
-        private static float NativeFingerTolerance() =>
-            TapGesture.ArrowTouchTolerance(UnityEngine.Camera.main.orthographicSize * 2f / Mathf.Max(1f, Screen.height));
+        private static IEnumerator RecordPress(string folder, string name, Vector2 point, int level)
+        {
+            if (folder == null) yield break;
+            Vector3 viewport = UnityEngine.Camera.main.WorldToViewportPoint(point);
+            File.AppendAllText(Path.Combine(folder, "presses.csv"), string.Format(CultureInfo.InvariantCulture,
+                "{0},{1},{2:F6},{3:F6}\n", name, level, viewport.x, 1f - viewport.y));
+            yield return CaptureTouchFrame(folder, name + "-before");
+        }
 
-        private static float NearSideFraction(float spacing, float finger, float normalRadius) =>
-            .5f - Mathf.Max(0f, Mathf.Min(.025f, finger / (spacing * 4f),
-                GameManager.Instance.Config.ArrowNeighborBiasCells * .25f, (normalRadius / spacing - .5f) * .5f));
+        private static IEnumerator CaptureTouchFrame(string folder, string name)
+        {
+            if (folder == null) yield break;
+            string path = Path.Combine(folder, name + ".png");
+            if (File.Exists(path)) File.Delete(path);
+            Canvas.ForceUpdateCanvases();
+            ScreenCapture.CaptureScreenshot(path);
+            yield return WaitFor(() => File.Exists(path) && new FileInfo(path).Length > 1024);
+            if (!File.Exists(path)) Check(false, "Missing Game View capture " + name);
+        }
 
         private static IEnumerator NativeTap(Vector2 world)
         {

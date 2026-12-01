@@ -44,57 +44,59 @@ namespace ArrowSwarm.Core
             float worldPerPixel = MainCamera.orthographicSize * 2f / Mathf.Max(1f, Screen.height);
             float finger = TapGesture.ArrowTouchTolerance(worldPerPixel);
             float radius = TapGesture.ArrowTargetRadius(spacing, finger);
+            bool tutorial = TutorialManager.Instance != null && TutorialManager.Instance.IsTutorialActive;
+            if (!tutorial)
+            {
+                var painted = FindNearestArrow(world, grid, spawner, float.PositiveInfinity, paintedOnly: true);
+                if (painted != null) return painted;
+            }
+
             var point = grid.WorldToPoint(world);
             var owner = point != null ? spawner.GetArrowAt(point.GridPosition) : null;
             if (owner == null || owner.IsFired || !IsAllowedInTutorial(owner))
                 owner = FindNearestArrow(world, grid, spawner, radius);
-            if (owner == null || owner.IsBlockedAnimating ||
-                (TutorialManager.Instance != null && TutorialManager.Instance.IsTutorialActive)) return owner;
+            if (owner == null || owner.IsBlockedAnimating || tutorial ||
+                grid.IsPathClear(owner.HeadPoint, owner.HeadDirection)) return owner;
 
-            float distance = Mathf.Sqrt(SqrDistanceToPath(world, owner, grid));
-            float neighborRadius = TapGesture.ArrowNeighborRadius(spacing, finger, radius, distance);
-            if (neighborRadius <= 0f || grid.IsPathClear(owner.HeadPoint, owner.HeadDirection)) return owner;
-            return FindNearestArrow(world, grid, spawner, neighborRadius, fireableOnly: true) ?? owner;
+            return FindNearestArrow(world, grid, spawner, spacing, blockedOwner: owner) ?? owner;
         }
 
         private static Arrow FindNearestArrow(Vector2 world, GridManager grid, ArrowSpawner spawner, float radius,
-            bool fireableOnly = false)
+            bool paintedOnly = false, Arrow blockedOwner = null)
         {
+            Vector2 ownerPoint = blockedOwner == null ? default : ClosestOnPath(world, blockedOwner, grid);
             float bestSqr = radius * radius;
             Arrow best = null;
             var arrows = spawner.ActiveArrows;
             for (int i = 0; i < arrows.Count; i++)
             {
                 var arrow = arrows[i];
-                if (arrow == null || arrow.IsFired || arrow.PathPoints.Count == 0) continue;
-                float distance = SqrDistanceToPath(world, arrow, grid);
-                if (distance >= bestSqr || (fireableOnly &&
-                    (arrow.IsBlockedAnimating || !grid.IsPathClear(arrow.HeadPoint, arrow.HeadDirection)))) continue;
+                if (arrow == null || arrow.IsFired || arrow.PathPoints.Count == 0 ||
+                    (paintedOnly && (arrow.Visuals == null || !arrow.Visuals.ContainsPaint(world)))) continue;
+                Vector2 closest = ClosestOnPath(world, arrow, grid);
+                float distance = (world - closest).sqrMagnitude;
+                if (distance >= bestSqr || (blockedOwner != null &&
+                    (arrow.IsBlockedAnimating || !ArrowTouchGeometry.IsBetweenNeighbors(world, ownerPoint, closest, grid.PointSpacing) ||
+                    !grid.IsPathClear(arrow.HeadPoint, arrow.HeadDirection)))) continue;
                 bestSqr = distance;
                 best = arrow;
             }
             return best;
         }
 
-        private static float SqrDistanceToPath(Vector2 world, Arrow arrow, GridManager grid)
+        private static Vector2 ClosestOnPath(Vector2 world, Arrow arrow, GridManager grid)
         {
             var points = arrow.PathPoints;
             Vector2 previous = points[0].PointToWorld(grid.PointSpacing, grid.Origin);
-            float distance = (world - previous).sqrMagnitude;
+            Vector2 closest = previous;
             for (int i = 1; i < points.Count; i++)
             {
                 Vector2 next = points[i].PointToWorld(grid.PointSpacing, grid.Origin);
-                distance = Mathf.Min(distance, SqrDistanceToSegment(world, previous, next));
+                Vector2 candidate = ArrowTouchGeometry.ClosestOnSegment(world, previous, next);
+                if ((world - candidate).sqrMagnitude < (world - closest).sqrMagnitude) closest = candidate;
                 previous = next;
             }
-            return distance;
-        }
-
-        private static float SqrDistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
-        {
-            Vector2 ab = b - a;
-            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-8f, ab.sqrMagnitude));
-            return (p - (a + ab * t)).sqrMagnitude;
+            return closest;
         }
     }
 }
