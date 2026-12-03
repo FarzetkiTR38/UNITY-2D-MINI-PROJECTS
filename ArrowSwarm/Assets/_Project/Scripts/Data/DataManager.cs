@@ -211,9 +211,28 @@ namespace ArrowSwarm.Data
             return _playerData.GetStarsForLevel(level);
         }
 
+        /// <summary>Records a Defense win and advances the saved selection before the player leaves the result.</summary>
+        public void CompleteDefenseLevel(int level, int stars)
+        {
+            if (_playerData == null || level < 1) return;
+
+            StoreBestDefenseStars(level, stars);
+            int nextLevel = level + 1;
+            _playerData.highestLevel = Mathf.Max(_playerData.highestLevel, nextLevel);
+            if (_playerData.currentLevel == level)
+                _playerData.currentLevel = nextLevel;
+            NotifyAndSave();
+        }
+
         public void SetLevelStars(int level, int stars)
         {
             if (_playerData == null) return;
+            StoreBestDefenseStars(level, stars);
+            NotifyAndSave();
+        }
+
+        private void StoreBestDefenseStars(int level, int stars)
+        {
             if (_playerData.levelStars == null) 
                 _playerData.levelStars = new System.Collections.Generic.List<LevelStarData>();
 
@@ -236,8 +255,6 @@ namespace ArrowSwarm.Data
 
             if (!found)
                 _playerData.levelStars.Add(new LevelStarData { level = level, stars = stars });
-
-            NotifyAndSave();
         }
 
         /// <summary>

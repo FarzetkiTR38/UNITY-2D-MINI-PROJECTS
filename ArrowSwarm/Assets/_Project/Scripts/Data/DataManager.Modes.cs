@@ -33,11 +33,14 @@ namespace ArrowSwarm.Data
             NotifyAndSave();
         }
 
-        /// <summary>Stores a valid puzzle result and refreshes the existing aggregate leaderboard.</summary>
+        /// <summary>Stores a puzzle result, advances its saved selection and refreshes the aggregate leaderboard.</summary>
         public void CompletePuzzleLevel(GameModeId mode, int level, int lives, int levelCount)
         {
             if (mode == GameModeId.Defense) return;
-            PlayerData.GetModeProgress(mode).Complete(level, lives, levelCount);
+            var progress = PlayerData.GetModeProgress(mode);
+            progress.Complete(level, lives, levelCount);
+            if (lives > 0 && level < levelCount && progress.CurrentLevel == level && level < progress.HighestLevel)
+                progress.Select(level + 1);
             NotifyAndSave();
         }
 
