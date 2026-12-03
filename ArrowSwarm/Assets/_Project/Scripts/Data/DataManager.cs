@@ -72,7 +72,9 @@ namespace ArrowSwarm.Data
             LogDebug("Player data saved (and backed up).");
         }
 
-        internal bool CanSyncPlayGamesProgress => !_mapTestSession && _autoSaveOnChange && _playerData != null;
+        internal bool CanAutoSave => !_mapTestSession && _autoSaveOnChange && _playerData != null;
+
+        internal bool CanSyncPlayGamesProgress => CanAutoSave;
 
         internal bool AcceptPlayGamesProgress(string owner, PlayGamesProgress progress)
         {
@@ -484,6 +486,8 @@ namespace ArrowSwarm.Data
             {
                 PlayerPrefs.DeleteKey(SAVE_KEY);
                 PlayerPrefs.DeleteKey(BACKUP_KEY);
+                PlayerPrefs.DeleteKey(DefenseBoardStore.PreferenceKey);
+                if (LevelManager.HasInstance) LevelManager.Instance.ClearSavedBoard();
             }
             _playerData = PlayerData.CreateDefault();
             Save();

@@ -23,7 +23,8 @@ namespace ArrowSwarm.Marketing.Editor
         private static void SavePreferences()
         {
             var data = new Prefs();
-            foreach (var key in new[] { "ArrowSwarm_PlayerData", "ArrowSwarm_PlayerData_Backup", "ArrowSwarm_SelectedLanguage", "ArrowSwarm_CachedLeaderboard" })
+            foreach (var key in new[] { "ArrowSwarm_PlayerData", "ArrowSwarm_PlayerData_Backup", "ArrowSwarm_SelectedLanguage",
+                "ArrowSwarm_CachedLeaderboard", "ArrowSwarm_DefenseBoard" })
                 data.items.Add(new Pref { key = key, value = PlayerPrefs.GetString(key), exists = PlayerPrefs.HasKey(key) });
             data.pendingExists = PlayerPrefs.HasKey("ArrowSwarm_PendingCloudSync");
             data.pending = PlayerPrefs.GetInt("ArrowSwarm_PendingCloudSync", 0);
@@ -46,7 +47,7 @@ namespace ArrowSwarm.Marketing.Editor
                 (data.pendingExists && PlayerPrefs.GetInt("ArrowSwarm_PendingCloudSync") != data.pending))
                 throw new InvalidOperationException("Pending cloud-sync restoration verification failed.");
             Directory.CreateDirectory("ArrowSwarm_Marketing/01_Game_Audit");
-            File.WriteAllText("ArrowSwarm_Marketing/01_Game_Audit/player_state_restoration.txt", "PASS: all four string preferences and pending-sync key restored after leaving Play. Private values excluded.");
+            File.WriteAllText("ArrowSwarm_Marketing/01_Game_Audit/player_state_restoration.txt", "PASS: captured string preferences and pending-sync key restored after leaving Play. Private values excluded.");
         }
         private static void InstallOffline()
         {

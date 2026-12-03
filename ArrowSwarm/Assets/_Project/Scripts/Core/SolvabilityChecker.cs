@@ -16,6 +16,7 @@ namespace ArrowSwarm.Core
         /// <summary>
         /// Data structure representing a multi-point arrow placement for simulation.
         /// </summary>
+        [System.Serializable]
         public struct ArrowPlacement
         {
             /// <summary>All grid points this arrow occupies. First = head, last = tail.</summary>
