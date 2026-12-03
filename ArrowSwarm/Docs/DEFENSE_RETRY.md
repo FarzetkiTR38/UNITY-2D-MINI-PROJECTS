@@ -7,6 +7,7 @@
 - [x] Unity MCP ile yenilgi panelinden 110. bölümü yeniden başlat. İki 1080×1920 oyun içi çekim piksel piksel eşleşti.
 - [x] Kazanma panelinden 111'e geç, duraklatma panelinden yeniden başlat ve 110'a dön. 111 kaydı 110'un yerini aldı ve 110'a sonraki dönüşte yeni bir tahta üretildi.
 - [x] Yerel kayıttan bellekteki veri olmadan yeniden yüklemeyi, gecikmiş ödülün engellenmesini ve oyuncu verisi sıfırlanırken kaydın silinmesini doğrula.
+- [x] Unity MCP ile editörü tamamen kapatıp yeni bir Unity sürecinde 110. bölümü Oyna düğmesiyle aç. Yeni süreç Play Mode öncesinde aynı kaydı okudu. 105 ok, canlar ve dalga ayarları eşleşti. Üretici çalışmadı ve iki 1080×1920 çekim piksel piksel aynı çıktı.
 
 Tekrar Dene düğmesi aktif denemenin bölüm numarasını kullanır. Normal menüden gelen seçim mevcut bölüm yükleme akışını kullanır.
 
