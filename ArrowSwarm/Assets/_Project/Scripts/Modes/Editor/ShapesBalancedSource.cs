@@ -11,7 +11,9 @@ namespace ArrowSwarm.Modes.Editor
         public static Color[,] Read(int index, Color[,] fallback, out bool published)
         {
             var level = AssetDatabase.LoadAssetAtPath<PuzzleLevel>(ModeAuthoringUtility.Data + "Shapes_" + (index + 1) + ".asset");
-            published = level != null;
+            // The historical tile generator can rebuild from its own reference when the project
+            // contains the newer single-cell brush boards. Those boards have no 2x2 color contract.
+            published = level != null && Mathf.Max(level.Width, level.Height) > ShapesCompactGeneration.MaximumSide;
             if (!published) return fallback;
             if ((level.Width & 1) != 0 || (level.Height & 1) != 0) throw new InvalidOperationException("Published Shapes grid must be even.");
             var cells = new Color[level.Width, level.Height];

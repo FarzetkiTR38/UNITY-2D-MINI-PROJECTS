@@ -15,9 +15,8 @@ namespace ArrowSwarm.Modes.Editor
         private static IEnumerator CheckPopups(PuzzleSession session, PuzzleHUD hud, PuzzlePopups popups)
         {
             Status = session.Mode + ": loss, hints and deterministic rewarded callbacks";
-            int wrong = FindFixture(session, false);
-            Check(wrong >= 0, session.Mode + ": result fixture contains a repeatable wrong shot");
-            yield return LoseThree(session, wrong); yield return .40f;
+            int[] blocked = PuzzlePlaytestRunner.LoadLossFixture(session);
+            yield return LoseThree(session, blocked); yield return .40f;
             var lose = PopupGroup(popups, 2); var hintPanel = PopupGroup(popups, 3);
             Check(lose.alpha > .99f && lose.interactable && lose.blocksRaycasts,
                 session.Mode + ": three actual wrong shots open animated Lose popup");
@@ -70,7 +69,7 @@ namespace ArrowSwarm.Modes.Editor
                 Check(_data.PlayerData.tipCount == 0 && !session.HintPromptOpen && session.Ready,
                     session.Mode + ": actual Hint button consumes earned hint and highlights solution");
 
-                yield return LoseThree(session, wrong); yield return .35f;
+                yield return LoseThree(session, blocked); yield return .35f;
                 Check(session.CanContinue && continued.gameObject.activeSelf && continued.interactable && lose.alpha > .99f,
                     session.Mode + ": loss exposes one rewarded continuation outside preview");
                 continued.onClick.Invoke(); continued.onClick.Invoke();
@@ -100,12 +99,12 @@ namespace ArrowSwarm.Modes.Editor
                 session.Mode + ": test restores preview, original hint inventory and original ad service");
         }
 
-        private static IEnumerator LoseThree(PuzzleSession session, int wrong)
+        private static IEnumerator LoseThree(PuzzleSession session, int[] blocked)
         {
             for (int expected = 2; expected >= 0; expected--)
             {
                 Check(session.Idle, session.Mode + ": wrong-shot fixture is idle");
-                session.Fire(wrong);
+                session.Fire(blocked[expected]);
                 yield return (Func<bool>)(() => !session.HasActiveShots && (session.Idle || session.Lost));
                 Check(session.Lives == expected, session.Mode + ": actual wrong shot leaves " + expected + " lives");
             }

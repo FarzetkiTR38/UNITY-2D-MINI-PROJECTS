@@ -8,7 +8,7 @@ namespace ArrowSwarm.Puzzle
 
     /// <summary>Scene-authored rounded board layers using the existing gameplay card theme.</summary>
     [DisallowMultipleComponent]
-    public sealed class PuzzleBoardSurface : MonoBehaviour
+    public sealed partial class PuzzleBoardSurface : MonoBehaviour
     {
         [Header("Card Renderers")]
         [SerializeField] private SpriteRenderer _innerCard;
@@ -81,7 +81,11 @@ namespace ArrowSwarm.Puzzle
                 float radius = session.Mode == GameModeId.ColorShift
                     ? Mathf.Min(.8f, session.Config.WallOffset - session.Config.WallWidth * .5f) * 100f : _innerCornerRadius;
                 Vector2 size = gridSize + Vector2.one * (2f * margin);
-                if (_useInlaidCard) ResizeInlaidCard(size, margin, radius);
+                if (_useInlaidCard)
+                {
+                    ResizeInlaidCard(size, margin, radius);
+                    if (session.Mode == GameModeId.Shapes && _innerCard != null) PrepareSilhouette(level);
+                }
                 else Resize(_innerCard, size, radius);
             }
             ApplyTheme(ThemeManager.CurrentTheme);
@@ -125,6 +129,7 @@ namespace ArrowSwarm.Puzzle
         {
             bool dark = theme == ThemeMode.Dark;
             if (_innerCard != null) _innerCard.color = dark ? _darkInnerGridColor : _innerGridColor;
+            if (_silhouetteMask != null) UpdateSilhouetteTint(theme);
         }
     }
 }

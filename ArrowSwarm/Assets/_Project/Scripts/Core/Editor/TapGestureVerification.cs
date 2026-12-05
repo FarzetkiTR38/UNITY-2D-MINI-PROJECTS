@@ -161,7 +161,13 @@ namespace ArrowSwarm.Core.Editor
             bool restored = _data != null && _data.IsRestored(); _data = null;
             Check(restored, "player data and preferences restored");
             string outcome = _failures == 0 ? "PASS" : "FAIL (" + _failures + ")";
-            UnityEngine.Debug.Log("[ArrowSwarm] TapGesture " + outcome + "\n" + string.Join("\n", Results));
+            string report = outcome + "\n" + string.Join("\n", Results);
+            if (_reviewFolder != null)
+            {
+                System.IO.File.WriteAllText(System.IO.Path.Combine(_reviewFolder, "results.txt"), report);
+                _reviewFolder = null;
+            }
+            UnityEngine.Debug.Log("[ArrowSwarm] TapGesture " + report);
         }
     }
 }

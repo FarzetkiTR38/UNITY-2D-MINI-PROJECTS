@@ -5,6 +5,7 @@ namespace ArrowSwarm.Marketing.Editor
     using System.IO;
     using ArrowSwarm.Data;
     using ArrowSwarm.Modes;
+    using ArrowSwarm.Modes.Editor;
     using ArrowSwarm.Puzzle;
     using UnityEditor;
     using UnityEngine;
@@ -35,18 +36,11 @@ namespace ArrowSwarm.Marketing.Editor
             var session = PuzzleSession.Active;
             if (session == null || !session.Idle || Screen.width != 1080 || Screen.height != 1920)
                 throw new InvalidOperationException("Idle native Shapes at1080x1920 required.");
-            var removed = new bool[session.Level.Arrows.Count];
-            int blocked = -1; float bestDistance = -1;
-            for (int i = 0; i < removed.Length; i++)
-            {
-                if (PuzzleRules.CanRemove(session.Level, removed, i, session.Orientation)) continue;
-                var arrow = session.Level.Arrows[i];
-                float wall = arrow.Direction.x > 0 ? session.Level.Width - 1 - arrow.Head.x :
-                    arrow.Direction.x < 0 ? arrow.Head.x : arrow.Direction.y > 0 ? session.Level.Height - 1 - arrow.Head.y : arrow.Head.y;
-                float travel = Mathf.Min(PuzzleRules.ObstacleDistance(session.Level, removed, i), wall + session.Config.WallOffset);
-                if (travel > bestDistance) { bestDistance = travel; blocked = i; }
-            }
-            if (blocked < 0) throw new InvalidOperationException("A genuinely blocked arrow is required.");
+            int total = session.Remaining;
+            int[] blockedShots = PuzzlePlaytestRunner.InitialBlockedShots(session);
+            if (blockedShots.Length < 3) throw new InvalidOperationException("Three distinct blocked arrows are required.");
+            Array.Resize(ref blockedShots, 3);
+            int blocked = -1;
             ExportGeometry(session, PuzzleSolver.Solve(session.Level));
             int shots = 0, nextShot = 60, lastLives = session.Lives, returnCount = 0;
             bool awaitingReturn = false, lossLogged = false;
@@ -69,8 +63,9 @@ namespace ArrowSwarm.Marketing.Editor
                 }
                 if (_frame >= nextShot && shots < 3 && session.Idle && !awaitingReturn)
                 {
+                    blocked = blockedShots[shots];
                     session.Fire(blocked);
-                    if (!session.HasActiveShots || session.Remaining != removed.Length)
+                    if (!session.HasActiveShots || session.Remaining != total)
                         throw new InvalidOperationException("Production wrong shot did not start.");
                     shots++; awaitingReturn = true; StoreFailEvent("wrong_fire", blocked, session);
                 }
@@ -86,10 +81,10 @@ namespace ArrowSwarm.Marketing.Editor
                 finally { if (image != null) UnityEngine.Object.Destroy(image); }
                 if (_frame % 30 == 0) Status = "Recording fail " + _frame + "/450";
             }
-            if (shots != 3 || returnCount != 3 || !session.Lost || session.Remaining != removed.Length)
+            if (shots != 3 || returnCount != 3 || !session.Lost || session.Remaining != total)
                 throw new InvalidOperationException("Three complete genuine wrong-shot returns and loss required.");
             File.WriteAllLines(_folder + "/events.csv", Events);
-            File.WriteAllText(_folder + "/provenance.json", "{\"scene\":\"Assets/_Project/Scenes/ShapesScene.unity\",\"mode\":\"Shapes\",\"level\":2,\"language\":\"en\",\"frames\":450,\"fps\":30,\"width\":1080,\"height\":1920,\"wrongShots\":3,\"returnedShots\":3,\"lost\":true,\"forcedOutcome\":false,\"sourceAudioRecorded\":false,\"blockedArrow\":" + blocked + "}");
+            File.WriteAllText(_folder + "/provenance.json", "{\"scene\":\"Assets/_Project/Scenes/ShapesScene.unity\",\"mode\":\"Shapes\",\"level\":2,\"language\":\"en\",\"frames\":450,\"fps\":30,\"width\":1080,\"height\":1920,\"wrongShots\":3,\"returnedShots\":3,\"lost\":true,\"forcedOutcome\":false,\"sourceAudioRecorded\":false,\"blockedArrow\":" + blockedShots[0] + ",\"blockedArrows\":[" + string.Join(",", blockedShots) + "]}");
             SceneManager.LoadScene("MainMenuScene"); yield return null;
             Status = "PASS: " + _folder;
         }

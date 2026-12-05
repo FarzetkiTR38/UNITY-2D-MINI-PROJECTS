@@ -17,9 +17,12 @@ namespace ArrowSwarm.Core
     public class LevelManager : Singleton<LevelManager>
     {
         private LevelGenerator.LevelData _currentLevelData;
+        private readonly DefenseBoardStore _campaignBoard = new DefenseBoardStore(persistent: true);
+        private readonly DefenseBoardStore _previewBoard = new DefenseBoardStore(persistent: false);
         private LevelParams _currentParams;
         private int _arrowsFired;
         private int _totalArrows;
+        private int? _retryLevel;
 
         /// <summary>Current level data.</summary>
         public LevelGenerator.LevelData CurrentLevelData => _currentLevelData;
@@ -42,8 +45,6 @@ namespace ArrowSwarm.Core
 
         /// <summary>Fired when arrow count changes (fired, total).</summary>
         public static event Action<int, int> OnArrowCountChanged;
-
-        private bool _isLevelLoaded;
 
         private void OnEnable()
         {
@@ -68,6 +69,9 @@ namespace ArrowSwarm.Core
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if (mode == LoadSceneMode.Single && scene.name != "GameScene")
+                _retryLevel = null;
+
             if (IsPlayableGameScene(scene.name) &&
                 (mode == LoadSceneMode.Single || !MapSceneController.IsTestSession))
             {
@@ -99,7 +103,7 @@ namespace ArrowSwarm.Core
         }
 
         /// <summary>
-        /// Called when GameScene loads. Generates and starts the current level.
+        /// Called when GameScene loads. Starts the current level.
         /// </summary>
         public void LoadLevel()
         {
@@ -116,6 +120,13 @@ namespace ArrowSwarm.Core
                 return;
             }
 
+            if (_retryLevel is int retryLevel)
+            {
+                _retryLevel = null;
+                LoadLevel(retryLevel);
+                return;
+            }
+
             int level;
             if (ArrowSwarm.Debug.DebugManager.Instance != null && ArrowSwarm.Debug.DebugManager.Instance.UseDebugLevel)
             {
@@ -129,12 +140,11 @@ namespace ArrowSwarm.Core
         }
 
         /// <summary>
-        /// Generates and starts a specific level.
+        /// Starts a fresh attempt of the selected level, reusing its saved board if available.
         /// </summary>
         public void LoadLevel(int level)
         {
             if (MapSceneController.ActiveTest != null) Time.timeScale = 1f;
-            _isLevelLoaded = true;
             CleanupLevel();
             
             GameConfig config = GameManager.Instance?.Config;
@@ -147,8 +157,8 @@ namespace ArrowSwarm.Core
             OnLevelLoading?.Invoke(level);
             GameManager.Instance.SetState(GameState.Loading);
 
-            // Generate level
-            _currentLevelData = LevelGenerator.Generate(level, config);
+            var board = IsCampaignLoad() ? _campaignBoard : _previewBoard;
+            _currentLevelData = board.Load(level, config);
             if (!_currentLevelData.IsValid)
             {
                 Debug.LogError($"[ArrowSwarm] LevelManager: Failed to generate level {level}!");
@@ -198,6 +208,14 @@ namespace ArrowSwarm.Core
             LogDebug($"Level {level} loaded and started. {_currentParams}");
         }
 
+        private static bool IsCampaignLoad() =>
+            !MapSceneController.IsTestSession &&
+            SceneManager.GetActiveScene().name == "GameScene" &&
+            DataManager.HasInstance && DataManager.Instance.CanAutoSave &&
+            (!ArrowSwarm.Debug.DebugManager.HasInstance || !ArrowSwarm.Debug.DebugManager.Instance.UseDebugLevel);
+
+        internal void ClearSavedBoard() => _campaignBoard.Clear();
+
         /// <summary>
         /// Advances to the highest unlocked level.
         /// </summary>
@@ -209,6 +227,7 @@ namespace ArrowSwarm.Core
                 test.NextMapLevel();
                 return;
             }
+            _retryLevel = null;
             CleanupLevel();
 
             int nextLevel = DataManager.Instance?.PlayerData?.highestLevel ?? 1;
@@ -222,7 +241,11 @@ namespace ArrowSwarm.Core
         /// </summary>
         public void RetryLevel()
         {
-            if (MapSceneController.ActiveTest == null) CleanupLevel();
+            if (MapSceneController.ActiveTest == null)
+            {
+                _retryLevel = _currentLevelData.IsValid ? _currentLevelData.Level : (int?)null;
+                CleanupLevel();
+            }
             GameManager.Instance.RestartLevel();
         }
 

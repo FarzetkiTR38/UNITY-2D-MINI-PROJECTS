@@ -108,6 +108,7 @@ namespace ArrowSwarm.Modes.Editor
             Color.RGBToHSV(theme.Rim, out float hue, out float saturation, out _);
             var palette = material.GetVector("_RimPalette");
             return Mathf.Approximately(material.GetFloat("_DarkFill"), 0f) &&
+                Mathf.Approximately(material.GetFloat("_RimSoftening"), theme.RimSoftening) &&
                 Mathf.Approximately(material.GetFloat("_PauseArtwork"), pause ? 1f : 0f) &&
                 Mathf.Approximately(palette.x, hue) && Mathf.Approximately(palette.y, saturation);
         }

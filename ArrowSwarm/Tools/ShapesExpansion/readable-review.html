@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shapes · 51–1000 Silüet Revizyonu</title>
+<style>
+:root{color-scheme:light;--paper:#f4f7fb;--surface:#fff;--ink:#172f49;--sub:#465f79;--line:#d9e3ef;--accent:#164bb7;--tint:#e7efff;--board:#f4efe3}
+:root[data-theme=dark]{color-scheme:dark;--paper:#111928;--surface:#182437;--ink:#eef5ff;--sub:#b5c8e3;--line:#33465f;--accent:#a9c5ff;--tint:#293f60;--board:#171c28}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}main{width:min(1180px,100%);margin:auto;padding:clamp(14px,3vw,32px)}h1,h2,p{margin:0}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.035em;line-height:1.15}p,.muted{color:var(--sub)}header p{margin:10px 0 16px}a{color:var(--accent);text-underline-offset:3px}.toolbar,.pager,.switch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,input,select{font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);min-height:42px;padding:6px 11px}button{cursor:pointer}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true],.tile[aria-current=true]{border-color:var(--accent);color:var(--accent);background:var(--tint)}label{font-size:.85rem}.field{display:grid;gap:4px}.field input{width:135px}.toolbar{border-block:1px solid var(--line);padding:12px 0;margin-top:20px;align-items:end}.switch{margin-left:auto}.hero{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:clamp(10px,2.2vw,23px)}.hero-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}.hero-head p{margin-top:5px}.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,1.8vw,16px);margin-top:14px}.comparison figure{margin:0;min-width:0}.comparison figcaption{margin-top:6px;font-size:.85rem;overflow-wrap:anywhere}.stage{background:var(--board);height:clamp(155px,34vw,360px);border-radius:12px;display:grid;place-items:center;overflow:hidden}.stage img,.stage canvas{max-width:100%;max-height:100%;object-fit:contain}.stage img{image-rendering:auto}.click-image{display:grid;place-items:center;width:100%;height:100%;min-height:0}.click-image img{height:100%;width:100%;min-height:0}.stage canvas{width:100%;height:100%;object-fit:contain}.pager{margin:14px 0;justify-content:space-between}.pager span{font-size:.85rem}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}.tile{padding:5px;text-align:left;background:var(--surface);min-width:0;overflow:hidden}.tile .stage{height:109px;border-radius:6px}.tile strong,.tile small{display:block;overflow-wrap:anywhere;padding-inline:3px}.tile small{color:var(--sub);line-height:1.15;margin-bottom:4px}.tile strong{margin-top:3px;font-size:.89rem}.audit-note{margin-top:8px;font-size:.82rem}.audit-note summary{cursor:pointer;color:var(--accent)}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:540px){.switch{margin-left:0}.toolbar{gap:8px}.stage img,.stage canvas{image-rendering:auto}.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}
+</style>
+<main>
+<header><h1>Shapes silüet revizyonu</h1><p id="subtitle">51–1000. bölümler · Tasarım onayı</p><a href="../Shapes1000/index.html">Önceki Unity galerisi</a></header>
+<div class="toolbar">
+  <label class="field">Bölüm veya nesne<input id="search" type="search" placeholder="52, avokado…"></label>
+  <label class="field">Göster<select id="filter"><option value="all">Bütün bölümler</option><option value="focus">Verdiğin örnekler</option><option value="changes">Revize edilenler</option><option value="kept">Korunanlar</option><option value="marked">İşaretlediklerim</option></select></label>
+  <div id="views" class="switch" role="group" aria-label="Karşılaştırma" hidden><button id="game" aria-pressed="true">Oyun içi</button><button id="design" aria-pressed="false">Tasarım</button></div>
+  <div class="switch" role="group" aria-label="Tema"><button id="light" aria-pressed="true">Açık</button><button id="dark" aria-pressed="false">Koyu</button><button id="blind" aria-pressed="false">İsimleri gizle</button></div>
+</div>
+<section class="hero" id="hero" aria-label="Seçilen bölüm">
+  <div class="hero-head"><div><h2 id="title"></h2><p id="reason"></p></div><button id="mark" aria-pressed="false">İncelemek için işaretle</button></div>
+  <div class="comparison">
+    <figure><div class="stage" id="previous"></div><figcaption id="before-caption"></figcaption></figure>
+    <figure><div class="stage" id="proposal"></div><figcaption id="after-caption"></figcaption></figure>
+  </div>
+  <details class="audit-note"><summary>Önizleme nasıl hazırlandı?</summary><p id="capture-note">Mevcut görüntü Unity çekimidir. Yeni çizimler, çözümü doğrulanan ok yollarının tarayıcı önizlemesidir. Tasarımlar onay bekliyor.</p></details>
+</section>
+<nav class="pager" aria-label="Bölüm sayfaları"><button id="back">Önceki</button><span id="summary" aria-live="polite"></span><button id="forward">Sonraki</button></nav>
+<div id="tiles" class="tiles"></div>
+</main>
+<script type="application/json" id="catalog">__READABLE_CATALOG__</script>
+<script type="application/json" id="capture-metadata">__READABLE_CAPTURE_METADATA__</script>
+<script>
+'use strict';
+const catalog = JSON.parse(document.querySelector('#catalog').textContent);
+const byId = id => document.getElementById(id);
+const capture = JSON.parse(byId('capture-metadata').textContent);
+const state = {theme:'light', blind:false, view:capture?'game':'design', selected:52, page:0, marked:new Set()};
+const pageSize = 32;
+const changeName={replace:'Yeni nesne',redraw:'Yeniden çizildi',contrast:'Renk ayrımı',keep:'Korundu'};
+if(capture){
+  byId('subtitle').textContent=`1–${capture.levels}. bölümler · ${capture.revisions} oyun içi revizyon`;
+  byId('capture-note').textContent='Oyun içi görünümün iki tarafı da tam çözümü Unity’de doğrulanmış bölümlerin çekimleridir. Tasarım görünümünde onaylanan ok yerleşimini açabilirsin. Tam ekran görüntüsü için çekime tıkla.';
+  byId('views').hidden=false;
+}
+try{state.marked=new Set(JSON.parse(localStorage.getItem('shapes-silhouettes-review'))||[])}catch{}
+const format=id=>String(id).padStart(4,'0');
+const frameUrl=(id,kind,current=false)=>`${current?'':'../Shapes1000/'}${kind}/${format(id)}-${state.theme}.${kind==='screens'?'jpg':'webp'}`;
+function img(url,alt,rank){const node=new Image();node.alt=alt;node.loading=rank;node.decoding='async';node.src=url;return node}
+function channel(linear){return linear<.0031308?12.92*linear:1.055*linear**(1/2.4)-.055}
+function themed(hex){
+  const linear=hex.slice(1).match(/../g).map(byte=>parseInt(byte,16)/255).map(c=>c<.04045?c/12.92:((c+.055)/1.055)**2.4);
+  const y=linear[0]*.2126+linear[1]*.7152+linear[2]*.0722;
+  const mix=state.theme==='dark'&&y<.28?(.28-y)/(1-y):0;
+  const scale=state.theme==='light'&&y>.46?.46/y:1;
+  return linear.map(c=>Math.round(255*channel((c*(1-mix)+mix)*scale))).join(',');
+}
+function drawBoard(item,large){
+  const [width,height,palette,arrows]=item.board;
+  const canvas=document.createElement('canvas');const size=large?720:244;
+  canvas.width=size;canvas.height=large?590:200;canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label',state.blind?`Bölüm ${item.id} okları`:`${item.name} okları`);
+  const ctx=canvas.getContext('2d');
+  const step=Math.min(canvas.width*.88/(width+1),canvas.height*.88/(height+1));
+  const left=(canvas.width-width*step)/2,top=(canvas.height-height*step)/2;
+  const dark=state.theme==='dark';
+  ctx.fillStyle=dark?'#1a202d':'#faf8f1';ctx.strokeStyle=dark?'#35445d':'#d6dee2';ctx.lineWidth=large?2:1;
+  ctx.beginPath();ctx.roundRect(left-step*.36,top-step*.36,(width+.72)*step,(height+.72)*step,large?13:6);ctx.fill();ctx.stroke();
+  const inks=palette.map(themed);
+  function point(index){return [left+(index%width+.5)*step,top+(Math.floor(index/width)+.5)*step]}
+  for(const [ink,head,...tail] of arrows){
+    ctx.fillStyle=`rgba(${inks[ink]},${dark?.14:.24})`;
+    for(const index of [head,...tail]){const [x,y]=point(index);ctx.fillRect(x-step/2,y-step/2,step,step)}
+  }
+  for(const [ink,head,...tail] of arrows){
+    const [x,y]=point(head),[nx,ny]=point(tail[0]),dx=(x-nx)/step,dy=(y-ny)/step;
+    ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=.35*step;
+    ctx.strokeStyle=ctx.fillStyle=`rgb(${inks[ink]})`;
+    ctx.beginPath();ctx.moveTo(x-dx*step*.18,y-dy*step*.18);
+    for(const value of tail)ctx.lineTo(...point(value));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+dx*step*.41,y+dy*step*.41);
+    ctx.lineTo(x-(dx*.35+dy*.35)*step,y-(dy*.35-dx*.35)*step);
+    ctx.lineTo(x-(dx*.35-dy*.35)*step,y-(dy*.35+dx*.35)*step);ctx.closePath();ctx.fill();
+  }
+  return canvas;
+}
+function visibleItems(){
+  const query=byId('search').value.trim().toLocaleLowerCase('tr');
+  const filter=byId('filter').value;
+  return catalog.filter(item=>{
+    if(filter==='focus'&&!item.focus||filter==='changes'&&!item.board||filter==='kept'&&item.board||filter==='marked'&&!state.marked.has(item.id))return false;
+    return !query || (/^\d+$/.test(query)?item.id===Number(query):`${item.name} ${item.old}`.toLocaleLowerCase('tr').includes(query));
+  });
+}
+function screenshot(item,current=false){
+  const link=document.createElement('a');link.className='click-image';link.href=frameUrl(item.id,'screens',current);link.target='_blank';link.rel='noopener';
+  link.append(img(frameUrl(item.id,'thumbs',current),`Bölüm ${item.id} ${current?'sonraki':'önceki'} Unity çekimi`,'eager'));return link;
+}
+function showDesign(item){return state.view==='design'&&Boolean(item.board)}
+function setHero(item){
+  byId('hero').hidden=!item;
+  if(!item)return;
+  state.selected=item.id;
+  const names=!state.blind;
+  byId('title').textContent=`Bölüm ${item.id}${names?' · '+item.name:''}`;
+  byId('reason').textContent=names?item.note:'';
+  byId('previous').replaceChildren(screenshot(item));
+  const design=showDesign(item);
+  byId('proposal').replaceChildren(design?drawBoard(item,true):screenshot(item,Boolean(capture)));
+  byId('before-caption').textContent=`${capture?'Önce':'Mevcut Unity çekimi'}${names?' · '+item.old:''}`;
+  byId('after-caption').textContent=design?`${capture?'Onaylanan tasarım':'Önerilen ok yerleşimi'} · ${item.board[3].length} ok`:
+    capture?`${item.board?'Sonra · Unity çekimi':'Korunan bölüm · Unity çekimi'} · ${item.arrows} ok`:'Korunan bölüm · Unity çekimi';
+  byId('mark').setAttribute('aria-pressed',state.marked.has(item.id));
+}
+function paint(){
+  document.documentElement.dataset.theme=state.theme;
+  byId('light').setAttribute('aria-pressed',state.theme==='light');byId('dark').setAttribute('aria-pressed',state.theme==='dark');
+  byId('blind').setAttribute('aria-pressed',state.blind);
+  byId('game').setAttribute('aria-pressed',state.view==='game');byId('design').setAttribute('aria-pressed',state.view==='design');
+  const available=visibleItems(),pages=Math.ceil(available.length/pageSize);
+  state.page=Math.max(0,Math.min(state.page,pages-1));
+  const subset=available.slice(state.page*pageSize,(state.page+1)*pageSize);
+  setHero(subset.find(item=>item.id===state.selected)||subset[0]);
+  const content=document.createDocumentFragment();
+  for(const item of subset){
+    const button=document.createElement('button'),name=document.createElement('strong'),status=document.createElement('small');
+    button.className='tile';button.dataset.level=item.id;button.setAttribute('aria-current',item.id===state.selected);
+    const thumb=document.createElement('div');thumb.className='stage';
+    thumb.append(showDesign(item)?drawBoard(item,false):img(frameUrl(item.id,'thumbs',Boolean(capture)),`Bölüm ${item.id}`,'lazy'));
+    name.textContent=`${item.id}${state.blind?'':' · '+item.name}`;
+    status.textContent=state.marked.has(item.id)?'İşaretli':changeName[item.mode];
+    button.append(thumb,name,status);content.append(button);
+  }
+  byId('tiles').replaceChildren(content);
+  byId('summary').textContent=pages?`${available.length} bölüm · Sayfa ${state.page+1}/${pages}`:'Bölüm bulunamadı';
+  byId('back').disabled=state.page<=0;byId('forward').disabled=state.page+1>=pages;
+}
+byId('tiles').addEventListener('click',event=>{
+  const tile=event.target.closest('[data-level]');if(!tile)return;
+  setHero(catalog.find(item=>item.id===Number(tile.dataset.level)));
+  byId('tiles').querySelector('[aria-current="true"]')?.setAttribute('aria-current','false');tile.setAttribute('aria-current','true');
+  byId('hero').scrollIntoView({block:'start',behavior:'smooth'});
+});
+for(const [id,action] of [['light',()=>state.theme='light'],['dark',()=>state.theme='dark'],['blind',()=>state.blind=!state.blind],['back',()=>state.page--],['forward',()=>state.page++]]){
+  byId(id).addEventListener('click',()=>{action();paint()});
+}
+for(const view of ['game','design'])byId(view).addEventListener('click',()=>{state.view=view;paint()});
+byId('mark').addEventListener('click',()=>{
+  const id=state.selected;state.marked.has(id)?state.marked.delete(id):state.marked.add(id);
+  try{localStorage.setItem('shapes-silhouettes-review',JSON.stringify([...state.marked]))}catch{}
+  paint();
+});
+for(const id of ['search','filter'])byId(id).addEventListener('input',()=>{state.page=0;paint()});
+const initial=Number(new URLSearchParams(location.search).get('level'));
+if(catalog.some(item=>item.id===initial))state.selected=initial;
+state.page=Math.floor((state.selected-catalog[0].id)/pageSize);
+paint();
+</script>
+</html>

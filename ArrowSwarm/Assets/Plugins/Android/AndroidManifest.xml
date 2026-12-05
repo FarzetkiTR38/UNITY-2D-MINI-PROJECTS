@@ -7,6 +7,10 @@
                   android:required="false"
                   tools:replace="android:required" />
     <application>
+        <meta-data android:name="com.google.android.gms.games.APP_ID"
+                   android:value="@string/arrowswarm_play_games_project_id" />
+        <meta-data android:name="com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION"
+                   android:value="true" />
         <!-- Application Entry is set to GameActivity (androidApplicationEntry: 2) -->
         <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
                   android:exported="true"

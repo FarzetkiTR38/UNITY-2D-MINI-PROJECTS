@@ -118,3 +118,18 @@ The November 10 follow-up simplifies the Home logo and compacts all 50 Shapes bo
 - [x] Add the native captures to `Captures/UIRollout/SettingsFooterIcons/index.html`. The verification logs sit beside the captures.
 
 Resume at the existing numbered board approval gate.
+
+## Destekçiler paneli
+
+- [x] Gönderilen 26 isim sahneye sırasıyla eklendi. İki 13 kişilik sütun sola hizalandı, satır araları açıldı ve ince bir ayraç eklendi.
+- [x] Unity MCP’de 1080×1920 ve 1080×2400, açık ve koyu tema, Türkçe ve İngilizce doğrulandı. İsimler ve Türkçe karakterler sığıyor. Ayarlar’daki Destekçiler kartı, geri ve kapat düğmeleri gerçek tıklama yoluyla çalışıyor. [Önce/sonra görüntülerini aç](http://127.0.0.1:8200/#%2Fcaptures%2FUIRollout%2FSupportersRefresh%2Findex.html)
+
+Sonraki Destekçiler düzenlemesinde MainMenuScene içindeki SupportersUI listesini kullan.
+
+## Profil nick sınırı
+
+- [x] Nick alanı 15 karakter kabul ediyor. Rastgele üretilen nickler iki haneli son ekle birlikte bu sınıra uyuyor.
+- [x] Lider tablosunda normal ve vurgulu nick alanları genişletildi. Unity MCP’de çevrimdışı test verileriyle on satır ve oyuncu özeti ölçüldü. Açık tema Türkçe 1080×1920, koyu tema İngilizce 1080×2400. Geniş Latin, Kiril ve Japonca örnekler sığdı. Profil Kaydet 15. karakteri korudu ve giriş 16. karakteri reddetti.
+- [x] [Önce/sonra Unity çekimleri](http://127.0.0.1:8200/#%2Fcaptures%2FUIRollout%2FNicknameLimit%2Findex.html)
+
+Sonraki nick düzenlemesinde `ProfileSetupModalUI.NicknameCharacterLimit` sabitini ve sahne ile editör şablonundaki iki satır durumunu birlikte kontrol et.

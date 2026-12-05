@@ -4,7 +4,7 @@ namespace ArrowSwarm.Modes.Editor
     using System.Collections.Generic;
     using UnityEngine;
 
-    /// <summary>Samples painted silhouettes onto compact boards with complete 2x2 tiles.</summary>
+    /// <summary>Samples painted silhouettes at playable cell pitch, retaining thin subject details.</summary>
     internal static class ShapesCompactLayout
     {
         private const int ProbeSteps = 192;
@@ -14,7 +14,35 @@ namespace ArrowSwarm.Modes.Editor
         {
             if (index < 0 || index >= DenseShapeLibrary.Count)
                 throw new ArgumentOutOfRangeException(nameof(index));
-            return Layouts[index] ?? (Layouts[index] = Rasterize(index));
+            return Layouts[index] ?? (Layouts[index] = index == 0 ? Heart() : Rasterize(index));
+        }
+
+        // The cleft and the single-cell tip give the introductory heart a clear silhouette on a phone.
+        private static Color[,] Heart()
+        {
+            string[] rows = {
+                "....RRRR.....RRRR....", "..RPPPPRR...RRRRRRR..", ".RPPPPPRRR.RRRRRRRRR.",
+                ".RPPPPPRRR.RRRRRRRSS.", "RPPPPPRRRRRRRRRRRRRSS", "RPPPPRRRRRRRRRRRRRRSS",
+                "RRRRRRRRRRRRRRRRRRRSS", "RRRRRRRRRRRRRRRRRRSSS", ".RRRRRRRRRRRRRRRRSSS.",
+                "..RRRRRRRRRRRRRRSSS..", "...RRRRRRRRRRRRSSS...", "....RRRRRRRRRRSSS....",
+                ".....RRRRRRRRSSS.....", "......RRRRRRSSS......", ".......RRRSSSS.......",
+                "........RRSSS........", ".........RSS.........", "..........S.........."
+            };
+            var cells = new Color[rows[0].Length, rows.Length];
+            for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < rows[y].Length; x++)
+            {
+                Color32 color;
+                switch (rows[y][x])
+                {
+                    case 'R': color = new Color32(229, 69, 110, 255); break;
+                    case 'P': color = new Color32(255, 136, 163, 255); break;
+                    case 'S': color = new Color32(185, 53, 98, 255); break;
+                    default: continue;
+                }
+                cells[x, rows.Length - 1 - y] = color;
+            }
+            return cells;
         }
 
         private static Color[,] Rasterize(int index)
@@ -35,9 +63,9 @@ namespace ArrowSwarm.Modes.Editor
 
             var center = (min + max) * .5f;
             int longSide = GridLongSide(index);
-            float pitch = Mathf.Max(span.x, span.y) / (longSide / 2);
-            int width = Mathf.Min(longSide / 2, Mathf.CeilToInt(span.x / pitch));
-            int height = Mathf.Min(longSide / 2, Mathf.CeilToInt(span.y / pitch));
+            float pitch = Mathf.Max(span.x, span.y) / longSide;
+            int width = Mathf.Min(longSide, Mathf.CeilToInt(span.x / pitch));
+            int height = Mathf.Min(longSide, Mathf.CeilToInt(span.y / pitch));
             var tiles = new Color[width, height];
             int left = width, right = -1, bottom = height, top = -1;
             var inks = new Dictionary<Color32, int>();
@@ -55,6 +83,12 @@ namespace ArrowSwarm.Modes.Editor
                 bottom = Mathf.Min(bottom, y);
                 top = Mathf.Max(top, y);
             }
+            // Tiny disconnected samples of a diagonal edge cannot form a two-cell arrow.
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                if ((x == 0 || tiles[x - 1, y].a == 0) && (x + 1 == width || tiles[x + 1, y].a == 0) &&
+                    (y == 0 || tiles[x, y - 1].a == 0) && (y + 1 == height || tiles[x, y + 1].a == 0))
+                    tiles[x, y] = Color.clear;
             if (right < left || top < bottom)
                 throw new InvalidOperationException("Compact sampling lost Shapes level " + (index + 1));
             var trimmed = new Color[right - left + 1, top - bottom + 1];
@@ -94,22 +128,40 @@ namespace ArrowSwarm.Modes.Editor
 
         private static int GridLongSide(int index)
         {
-            // Reserve the largest grids for thin appendages and distinctive internal regions.
+            // Keep broad, densely filled faces compact. Slender bodies need more
+            // samples to separate pairs of legs, fins or the holes in a handle.
             switch (index)
             {
+                case 31: // Lily Frog
+                case 32: // Bamboo Panda
+                    return 19;
+                case 49: // Royal Peacock
+                    return 18;
+                case 11: // Emerald Turtle
+                case 13: // Sunset Crab
+                case 23: // Ruby Ladybug
+                    return 20;
+                case 36: // Golden Pineapple
+                    return 21;
+                case 48: // Meadow Windmill
+                    return 21;
                 case 4:  // Starlight Rocket
                 case 12: // Blue Whale
                 case 17: // Coral Seahorse
-                case 27: // Emerald Dragon
                 case 28: // Coral Flamingo
                 case 38: // Summer Sunflower
                 case 42: // Ocean Anchor
                 case 46: // Triple Scoop
-                case 48: // Meadow Windmill
-                case 49: // Royal Peacock
-                    return 32;
+                    return 24;
+                case 16: // Pearl Swan
+                case 24: // Azure Dragonfly
+                case 27: // Emerald Dragon
+                case 40: // Royal Crown
+                case 43: // Sunburst Guitar
+                case 47: // Porcelain Teapot
+                    return 23;
                 default:
-                    return index < 10 ? 28 : 30;
+                    return index < 10 ? 19 : 21;
             }
         }
     }

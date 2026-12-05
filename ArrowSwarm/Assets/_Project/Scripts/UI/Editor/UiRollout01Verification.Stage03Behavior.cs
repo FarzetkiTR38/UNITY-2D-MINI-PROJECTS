@@ -18,14 +18,14 @@ namespace ArrowSwarm.UI.Editor
             var player = DataManager.Instance.PlayerData;
             string before = JsonUtility.ToJson(player), language = LocalizationManager.Instance.CurrentLanguage;
             var input = Field<TMP_InputField>(profile, "_nameInput");
-            Check(input != null && input.characterLimit == 14 && !input.readOnly,
-                "Profile keeps its real editable TMP input and fourteen-character limit");
+            Check(input != null && input.characterLimit == 15 && !input.readOnly,
+                "Profile keeps its real editable TMP input and fifteen-character limit");
             try
             {
                 menu.OpenProfileModal(); yield return Profile03Ready(profile);
                 input.SetTextWithoutNotify("DraftKeep_03");
                 yield return Click(mouse, Field<Button>(profile, "_diceButton"), true);
-                Check(!string.IsNullOrWhiteSpace(input.text) && input.text != "DraftKeep_03" && input.text.Length <= 14,
+                Check(!string.IsNullOrWhiteSpace(input.text) && input.text != "DraftKeep_03" && input.text.Length <= 15,
                     "Actual Dice generates a nonblank nickname through the retained input limit");
 
                 Set03(profile, "_currentCountryIndex", 0);

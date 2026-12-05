@@ -31,6 +31,7 @@ namespace ArrowSwarm.Modes.Editor
             var config = AssetDatabase.LoadAssetAtPath<PuzzleConfig>(ConfigPath);
             U.Set(config, "_strokeWidth", .35f); U.Set(config, "_headSize", .75f);
             U.Set(config, "_centerHeadOnGridPoint", true);
+            U.Set(config, "_poolSize", ShapesCompactGeneration.MaximumArrows);
             U.Set(config, "_hitRadius", .42f);
             U.Set(config, "_minimumDarkLuminance", .28f); U.Set(config, "_maximumLightLuminance", .46f);
             AssetDatabase.SaveAssetIfDirty(config);

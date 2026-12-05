@@ -67,7 +67,7 @@ namespace ArrowSwarm.Modes.Editor
                 File.WriteAllBytes(path, comparison.EncodeToPNG());
                 File.WriteAllLines(Folder + "/capture-verification.txt", new[]
                 {
-                    "PASS: real Unity camera renders of production PuzzleArrow.prefab in an isolated preview scene.",
+                    "PASS: real Unity camera renders of production ShapesArrow.prefab in an isolated preview scene.",
                     "Before/upper row: cloned config with tip anchored at logical head (previous Shapes presentation).",
                     "After/lower row: cloned config with sprite center on logical head (Defense-style presentation).",
                     "Columns: up normal/hint, right normal/hint, down normal/hint, left normal/hint.",

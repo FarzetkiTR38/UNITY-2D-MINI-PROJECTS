@@ -23,8 +23,10 @@ namespace ArrowSwarm.Puzzle
         private readonly Dictionary<Vector2Int, int> _cellOwners = new Dictionary<Vector2Int, int>();
         private Vector2 _boardOrigin;
         private bool[] _removed, _inFlight;
+        private bool[] _knownBlocked;
         private bool _busy, _awarded, _continued;
         private int _version, _activeShots;
+        private int _lastBlockedArrow = -1;
         public static PuzzleSession Active { get; private set; }
         public static event Action OnChanged;
         public PuzzleLevel Level { get; private set; }
@@ -76,23 +78,27 @@ namespace ArrowSwarm.Puzzle
         public void LoadLevel(int number)
         {
             ResetHintSuggestion();
+            _lastBlockedArrow = -1;
             StopAllCoroutines(); _activeShots = 0; _version++; Time.timeScale = 1f;
             if (_views != null) foreach (var view in _views) if (view != null && view.gameObject.activeSelf) _pool.Release(view);
+            if (number != LevelNumber) _catalog.ReleaseExpanded(LevelNumber);
             LevelNumber = number; Level = _catalog.Get(number);
             var solution = PuzzleSolver.Solve(Level);
             if (!solution.Solvable) { Level = null; SetMessage("", solution.Error); Debug.LogError("[ArrowSwarm] Invalid puzzle: " + Message); Notify(); return; }
-            Lives = _config.Lives; Turns = Level.TurnBudget; Orientation = Level.InitialOrientation;
+            Lives = _config.Lives; Turns = Level.TurnBudget;
+            Orientation = Level.InitialOrientation & (PuzzleRules.RotationPeriod(Level) - 1);
             Remaining = Level.Arrows.Count; Won = Lost = Paused = _busy = _awarded = _continued = false;
             HintPromptOpen = false;
             ResetRocket();
             _removed = new bool[Remaining]; _inFlight = new bool[Remaining]; _views = new PuzzleArrowView[Remaining];
+            if (_mode == GameModeId.Shapes) _knownBlocked = new bool[Remaining];
             _boardOrigin = new Vector2(-(Level.Width - 1) * .5f, -(Level.Height - 1) * .5f);
             _cellOwners.Clear();
             for (int i = 0; i < _views.Length; i++)
             {
                 var arrow = Level.Arrows[i];
                 _views[i] = _pool.Get();
-                _views[i].Bind(arrow, i, _boardOrigin, _config);
+                _views[i].Bind(arrow, i, _boardOrigin, _config, _mode == GameModeId.ColorShift);
                 foreach (var cell in arrow.Points) _cellOwners[cell] = i;
             }
             _frame.Setup(Level, _config);
@@ -154,6 +160,7 @@ namespace ArrowSwarm.Puzzle
         private void OnDestroy()
         {
             ResetHintSuggestion();
+            if (_catalog != null) _catalog.ReleaseExpanded(LevelNumber);
             _version++; Time.timeScale = 1f;
             if (Active == this) Active = null;
         }

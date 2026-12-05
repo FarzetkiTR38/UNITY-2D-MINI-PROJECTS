@@ -24,6 +24,7 @@ namespace ArrowSwarm.Puzzle
         private int _generation, _orientation;
         private float _paintOffset, _cornerBlendLength;
         private readonly float[] _wallLengths = new float[4];
+        private readonly SpriteRenderer[] _wallSymbols = new SpriteRenderer[4];
         public bool IsAnimating { get; private set; }
         public int VisualOrientation => _orientation;
         public float PaintPhase => _paintOffset;
@@ -44,13 +45,14 @@ namespace ArrowSwarm.Puzzle
         {
             _theme = theme;
             PaintWalls();
+            UpdateWallSymbols();
         }
 
         /// <summary>Sets level-dependent wall geometry and palette, leaving arrow transforms alone.</summary>
         public void Setup(PuzzleLevel level, PuzzleConfig config)
         {
             _generation++; IsAnimating = false;
-            _level = level; _config = config; _orientation = level.InitialOrientation & 1;
+            _level = level; _config = config; _orientation = level.InitialOrientation & (PuzzleRules.RotationPeriod(level) - 1);
             _paintOffset = _orientation;
             transform.rotation = Quaternion.identity;
             bool visible = level.Mode == GameModeId.ColorShift;
@@ -58,6 +60,7 @@ namespace ArrowSwarm.Puzzle
             float x = (level.Width - 1) * .5f + config.WallOffset;
             float y = (level.Height - 1) * .5f + config.WallOffset;
             BuildRoundedWalls(x, y);
+            PlaceWallSymbols(x, y);
             ApplyTheme(ThemeManager.CurrentTheme);
             gameObject.SetActive(true);
         }
@@ -68,7 +71,7 @@ namespace ArrowSwarm.Puzzle
             if (_level == null || _level.Mode != GameModeId.ColorShift) yield break;
             int generation = ++_generation;
             float from = _paintOffset, to = from + (direction > 0 ? 1f : -1f);
-            float elapsed = 0f; duration = Mathf.Max(.01f, duration); IsAnimating = true;
+            float elapsed = 0f; duration = Mathf.Max(.01f, duration); IsAnimating = true; UpdateWallSymbols();
             try
             {
                 while (elapsed < duration)
@@ -82,16 +85,45 @@ namespace ArrowSwarm.Puzzle
                     yield return null;
                 }
                 if (generation != _generation) yield break;
-                _paintOffset = Mathf.Repeat(to, 2f); _orientation ^= 1;
+                _orientation = PuzzleRules.Rotate(_level, _orientation, direction);
+                _paintOffset = _orientation;
                 PaintWalls();
             }
-            finally { if (generation == _generation) IsAnimating = false; }
+            finally { if (generation == _generation) { IsAnimating = false; UpdateWallSymbols(); } }
         }
 
         private void CancelFlow()
         {
             _generation++; IsAnimating = false; _paintOffset = _orientation;
             PaintWalls();
+            UpdateWallSymbols();
+        }
+
+        private void PlaceWallSymbols(float x, float y)
+        {
+            if (_walls == null || _walls.Length < 4) return;
+            for (int i = 0; i < 4; i++)
+            {
+                if (_walls[i] == null) continue;
+                var mark = _wallSymbols[i] ?? (_wallSymbols[i] = PuzzleColorMark.Create(transform, _walls[i].sortingOrder + 1));
+                mark.transform.localPosition = i == 0 ? new Vector3(0, y) : i == 1 ? new Vector3(x, 0) :
+                    i == 2 ? new Vector3(0, -y) : new Vector3(-x, 0);
+            }
+        }
+
+        private void UpdateWallSymbols()
+        {
+            if (_level == null || _level.Mode != GameModeId.ColorShift) return;
+            for (int side = 0; side < _wallSymbols.Length; side++)
+            {
+                var mark = _wallSymbols[side];
+                if (mark == null) continue;
+                mark.enabled = !IsAnimating;
+                if (!mark.enabled) continue;
+                int id = PuzzleRules.WallId(_level, side, _orientation);
+                var hue = _config.ThemeColor(_level.WallColors[id], _theme);
+                PuzzleColorMark.Paint(mark, id, hue, _config.WallWidth * .90f);
+            }
         }
     }
 }

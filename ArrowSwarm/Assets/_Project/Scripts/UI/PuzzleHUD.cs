@@ -68,7 +68,7 @@ namespace ArrowSwarm.UI
             if (_rocketCount != null) _rocketCount.text = s.RocketCharges.ToString();
             if (_rotationButton != null) _rotationButton.interactable = s.Ready && s.Turns > 0;
             _instruction.text = s.RocketNeeded ? Text("puzzle_rocket_needed", "Use the rocket to rescue an arrow") :
-                Text("puzzle_swipe", "Tap or swipe left / right to rotate");
+                s.HasRotationHint ? s.Message : Text("puzzle_swipe", "Tap or swipe left / right to rotate");
         }
         private void OnDestroy()
         {

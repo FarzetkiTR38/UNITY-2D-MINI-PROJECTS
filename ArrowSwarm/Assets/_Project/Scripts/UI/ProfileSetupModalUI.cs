@@ -17,6 +17,9 @@ namespace ArrowSwarm.UI
     /// </summary>
     public partial class ProfileSetupModalUI : MonoBehaviour
     {
+        /// <summary>Maximum number of characters accepted by the nickname field.</summary>
+        public const int NicknameCharacterLimit = 15;
+
         public static ProfileSetupModalUI Instance { get; private set; }
 
         [Header("Modal Containers")]
@@ -159,7 +162,7 @@ namespace ArrowSwarm.UI
             if (_skipButton == null) _skipButton = transform.Find("Card/SkipButton")?.GetComponent<Button>();
             if (_closeButton == null) _closeButton = transform.Find("Card/CloseButton")?.GetComponent<Button>();
 
-            if (_nameInput != null) _nameInput.characterLimit = 14;
+            if (_nameInput != null) _nameInput.characterLimit = NicknameCharacterLimit;
 
             // Safe glyph fallback for buttons
             if (_diceButtonText != null) _diceButtonText.text = "DICE";
@@ -336,7 +339,11 @@ namespace ArrowSwarm.UI
             string pre = NAME_PREFIXES[UnityEngine.Random.Range(0, NAME_PREFIXES.Length)];
             string suf = NAME_SUFFIXES[UnityEngine.Random.Range(0, NAME_SUFFIXES.Length)];
             int num = UnityEngine.Random.Range(10, 99);
-            return $"{pre}{suf}_{num}";
+            string ending = $"_{num}";
+            string stem = pre + suf;
+            int maxStemLength = NicknameCharacterLimit - ending.Length;
+            if (stem.Length > maxStemLength) stem = stem.Substring(0, maxStemLength);
+            return stem + ending;
         }
 
         private void OnDiceClicked()

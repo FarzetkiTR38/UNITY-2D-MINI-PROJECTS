@@ -3,6 +3,7 @@ namespace ArrowSwarm.Puzzle
     using ArrowSwarm.Modes;
     using ArrowSwarm.Core;
     using ArrowSwarm.Data;
+    using ArrowSwarm.Utils;
     using UnityEngine;
 
     /// <summary>Pooled bent stroke with a sliding path window, independent of combat Arrow.</summary>
@@ -18,6 +19,8 @@ namespace ArrowSwarm.Puzzle
         private Vector3[] _path;
         private float _length;
         private bool _usingFilledHead;
+        private bool _showWallMark;
+        private SpriteRenderer _wallMark;
         private Transform _filledHeadTransform;
         private Vector3 _filledHeadBaseScale, _filledHeadTipOffset;
         private float _filledHeadDepth, _headScale = 1f, _travel, _headForwardOffset, _headRearExtent;
@@ -41,10 +44,11 @@ namespace ArrowSwarm.Puzzle
             _body.startColor = _body.endColor = color;
             if (_head != null) _head.startColor = _head.endColor = color;
             if (_filledHead != null) _filledHead.color = color;
+            if (_showWallMark && _wallMark != null) UpdateWallMark(color);
         }
 
         /// <summary>Assigns path data and color when acquired from the pool.</summary>
-        public void Bind(PuzzleArrowData data, int index, Vector3 origin, PuzzleConfig config)
+        public void Bind(PuzzleArrowData data, int index, Vector3 origin, PuzzleConfig config, bool showWallMark = false)
         {
             if (!PuzzleRules.HasNaturalNeck(data))
                 throw new System.ArgumentException("Puzzle arrow requires an aligned unit neck behind its head.", nameof(data));
@@ -56,6 +60,10 @@ namespace ArrowSwarm.Puzzle
             _headScale = 1f;
             transform.localScale = Vector3.one;
             BindHead(config.ThemeColor(data.Color, ThemeManager.CurrentTheme));
+            _showWallMark = showWallMark && _usingFilledHead;
+            if (_showWallMark && _wallMark == null)
+                _wallMark = PuzzleColorMark.Create(transform, _filledHead.sortingOrder + 1);
+            if (_wallMark != null) _wallMark.enabled = _showWallMark;
             PrepareStroke();
             ApplyTheme(ThemeManager.CurrentTheme);
             RenderTravel(0);
@@ -103,6 +111,8 @@ namespace ArrowSwarm.Puzzle
                 Vector3 position = tip - rotation * (_filledHeadTipOffset * _headScale);
                 position.z += _filledHeadDepth;
                 _filledHeadTransform.SetPositionAndRotation(position, rotation);
+                if (_showWallMark)
+                    _wallMark.transform.position = tip - direction * (_config.HeadSize * .63f * _headScale);
                 return;
             }
             if (_head == null) return;
@@ -121,23 +131,30 @@ namespace ArrowSwarm.Puzzle
         }
 
         /// <summary>Exact point-to-segment distance used for touch selection.</summary>
-        public float DistanceTo(Vector2 world) => HasCenteredHead
-            ? Mathf.Min(DistanceToPath(world), HeadDistanceTo(world)) : DistanceToPath(world);
+        public float DistanceTo(Vector2 world) => Mathf.Sqrt(DistanceToWithHead(world, (world - ClosestOnPath(world)).sqrMagnitude));
+
+        internal float DistanceToWithHead(Vector2 world, float pathDistanceSquared)
+        {
+            if (!HasCenteredHead) return pathDistanceSquared;
+            float headDistance = HeadDistanceTo(world);
+            return Mathf.Min(pathDistanceSquared, headDistance * headDistance);
+        }
 
         private bool HasCenteredHead => _usingFilledHead && _config.CenterHeadOnGridPoint;
 
-        internal bool ContainsCenteredHead(Vector2 world) => HasCenteredHead && HeadDistanceTo(world) == 0f;
+        /// <summary>Tests the painted shaft and the current rendered arrowhead.</summary>
+        public bool ContainsPaint(Vector2 world) => ArrowTouchGeometry.ContainsStroke(_body, world) ||
+            (_usingFilledHead ? ArrowTouchGeometry.ContainsHead(_filledHead, world) : ArrowTouchGeometry.ContainsStroke(_head, world));
 
-        internal float DistanceToPath(Vector2 world)
+        internal Vector2 ClosestOnPath(Vector2 world)
         {
-            float result = float.PositiveInfinity;
+            Vector2 closest = _path[0];
             for (int i = 1; i < _path.Length; i++)
             {
-                Vector2 a = _path[i - 1], b = _path[i];
-                float t = Mathf.Clamp01(Vector2.Dot(world - a, b - a) / (b - a).sqrMagnitude);
-                result = Mathf.Min(result, Vector2.Distance(world, Vector2.Lerp(a, b, t)));
+                Vector2 candidate = ArrowTouchGeometry.ClosestOnSegment(world, _path[i - 1], _path[i]);
+                if ((world - candidate).sqrMagnitude < (world - closest).sqrMagnitude) closest = candidate;
             }
-            return result;
+            return closest;
         }
 
         /// <summary>Highlights a safe hint without changing its configured color.</summary>
@@ -153,8 +170,12 @@ namespace ArrowSwarm.Puzzle
                 _filledHeadTransform.localScale = new Vector3(
                     _filledHeadBaseScale.x * _headScale, _filledHeadBaseScale.y * _headScale, _filledHeadBaseScale.z);
             }
+            if (_showWallMark) UpdateWallMark(_filledHead.color);
             PrepareStroke();
             RenderTravel(_travel);
         }
+
+        private void UpdateWallMark(Color onColor) =>
+            PuzzleColorMark.Paint(_wallMark, _data.ColorId, onColor, _config.HeadSize * .37f * _headScale);
     }
 }

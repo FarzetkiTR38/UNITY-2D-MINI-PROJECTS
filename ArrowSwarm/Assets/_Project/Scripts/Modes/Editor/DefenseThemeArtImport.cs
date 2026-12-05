@@ -72,7 +72,13 @@ namespace ArrowSwarm.Modes.Editor
             importer.filterMode = FilterMode.Bilinear;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.maxTextureSize = atlas ? 512 : 1024;
+            importer.maxTextureSize = atlas ? 512 : 2048;
+            if (!atlas)
+            {
+                var defaultPlatform = importer.GetDefaultPlatformTextureSettings();
+                defaultPlatform.maxTextureSize = importer.maxTextureSize;
+                importer.SetPlatformTextureSettings(defaultPlatform);
+            }
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);

@@ -20,7 +20,9 @@ namespace ArrowSwarm.Modes.Editor
                 for (int i = 0; i < shapes.Length; i++)
                 {
                     EditorUtility.DisplayProgressBar("Dense puzzle campaigns", "Validating level " + (i + 1) + "/50", i / 50f);
-                    shapes[i] = DenseCampaignGeneration.CreateShape(i); shifts[i] = DenseCampaignGeneration.CreateColorShift(i);
+                    var original = AssetDatabase.LoadAssetAtPath<PuzzleLevel>(U.Data + "Shapes_" + (i + 1) + ".asset");
+                    shapes[i] = ShapesCompactGeneration.Create(i, original);
+                    shifts[i] = DenseCampaignGeneration.CreateColorShift(i);
                 }
                 for (int i = 0; i < shapes.Length; i++)
                 {
@@ -43,8 +45,8 @@ namespace ArrowSwarm.Modes.Editor
             string path = U.Data + name + ".asset";
             var existing = AssetDatabase.LoadAssetAtPath<PuzzleLevel>(path);
             if (existing == null) { generated.name = name; AssetDatabase.CreateAsset(generated, path); return generated; }
-            existing.Author(generated.Mode, generated.Title, generated.Width, generated.Height, generated.Arrows,
-                generated.WallColors, generated.TurnBudget, generated.SourceImage);
+                existing.Author(generated.Mode, generated.Title, generated.Width, generated.Height, generated.Arrows,
+                    generated.WallColors, generated.TurnBudget, generated.SourceImage, generated.InitialOrientation);
             EditorUtility.SetDirty(existing); UnityEngine.Object.DestroyImmediate(generated); return existing;
         }
 

@@ -1,6 +1,5 @@
 namespace ArrowSwarm.Modes.Editor
 {
-    using ArrowSwarm.Localization;
     using ArrowSwarm.UI;
     using TMPro;
     using UnityEditor;
@@ -48,10 +47,8 @@ namespace ArrowSwarm.Modes.Editor
                         new Vector2(100f, 110f), 100f, side < 0 ? "‹" : "›",
                         new Color(.12f, .44f, .86f, alpha), new Color(.58f, .85f, 1f, alpha));
                 }
-            var instruction = Label("Instruction", track, template, new Vector2(0f, -95f), new Vector2(900f, 34f), 25f,
+            Label("Instruction", track, template, new Vector2(0f, -95f), new Vector2(900f, 34f), 25f,
                 "Swipe left / right to rotate", new Color(.12f, .27f, .54f), new Color(.72f, .87f, 1f));
-            var localized = instruction.gameObject.AddComponent<LocalizedText>();
-            U.Set(localized, "_localizationKey", "puzzle_swipe");
             return track;
         }
 

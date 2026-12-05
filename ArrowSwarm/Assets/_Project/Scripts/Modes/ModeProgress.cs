@@ -29,13 +29,30 @@ namespace ArrowSwarm.Modes
         /// <summary>Selects an already unlocked level without unlocking any other level.</summary>
         public void Select(int level) => _currentLevel = Mathf.Clamp(level, 1, HighestLevel);
 
+        internal PlayGamesProgress.Campaign CaptureForCloud() =>
+            PlayGamesProgress.Campaign.Merge(new PlayGamesProgress.Campaign { highest = HighestLevel, stars = _stars }, null);
+
+        internal void ApplyFromCloud(PlayGamesProgress.Campaign campaign)
+        {
+            if (campaign.highest > HighestLevel) _currentLevel = campaign.highest;
+            _highestLevel = campaign.highest;
+            _stars = campaign.stars;
+        }
+
         /// <summary>Unlocks newly appended entries only after the contiguous completed prefix; preserves best stars and valid selection.</summary>
         public bool ExpandCatalog(int levelCount)
         {
             if (levelCount < 1) return false;
-            int next = 1;
-            while (next < levelCount && GetStars(next) > 0) next++;
-            int highest = Mathf.Clamp(Mathf.Max(HighestLevel, next), 1, levelCount);
+            int highest = Mathf.Clamp(HighestLevel, 1, levelCount);
+            // Only a completed current frontier can unlock another level during migration.
+            if (highest < levelCount && GetStars(highest) > 0)
+            {
+                var completed = new HashSet<int>();
+                foreach (var item in _stars) if (item.stars > 0) completed.Add(item.level);
+                int next = 1;
+                while (next < levelCount && completed.Contains(next)) next++;
+                highest = Mathf.Max(highest, next);
+            }
             int current = Mathf.Clamp(CurrentLevel, 1, highest);
             bool changed = _highestLevel != highest || _currentLevel != current;
             _highestLevel = highest; _currentLevel = current;

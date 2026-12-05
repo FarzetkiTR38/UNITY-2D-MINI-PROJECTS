@@ -17,11 +17,11 @@ namespace ArrowSwarm.Modes.Editor
         private static readonly List<string> Failures = new List<string>();
 
         /// <summary>Checks malformed authoring input and every authored Shapes head using the real prefab.</summary>
-        public static string Verify()
+        public static string Verify(string outputFolder = Folder)
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Verification requires Edit Mode.");
             _checks = _arrows = 0; _minimumNormalStem = _minimumHintStem = float.PositiveInfinity;
-            Failures.Clear(); Directory.CreateDirectory(Folder);
+            Failures.Clear(); Directory.CreateDirectory(outputFolder);
             Scene scene = EditorSceneManager.NewPreviewScene();
             var config = CloneConfig(true); var view = Spawn(scene);
             var rows = new List<string> { "level,arrows,valid_necks,centered_heads,tangent_joins" };
@@ -73,15 +73,15 @@ namespace ArrowSwarm.Modes.Editor
             string result = (Failures.Count == 0 ? "PASS" : "FAIL") + ": " + _checks + " assertions; " +
                 levels + " Shapes levels; " + _arrows + " natural necks; " + Failures.Count + " failures";
             var lines = new List<string> { result,
-                "Production PuzzleArrow.prefab, isolated preview scene, cloned config, no player data changes.",
+                "Production ShapesArrow.prefab, isolated preview scene, cloned config, no player data changes.",
                 "Logical head/direction remain unchanged; head sprite center coincides with its logical grid point.",
                 "One unit segment remains behind the head before the first turn; terminal shaft is tangent-aligned.",
                 "Every catalog head checked in normal and hint states; exposed stem excludes the portion beneath the triangle.",
                 "Tip, both wide base corners and interior head pixels remain selectable in normal and hint states.",
                 "Minimum exposed straight stem: normal=" + StemLength(_minimumNormalStem) + ", hint=" + StemLength(_minimumHintStem),
                 "Four directions, normal/hint, malformed authoring and runtime binding rejection included." };
-            lines.AddRange(Failures); File.WriteAllLines(Folder + "/neck-verification.txt", lines);
-            File.WriteAllLines(Folder + "/catalog-necks.csv", rows); return result;
+            lines.AddRange(Failures); File.WriteAllLines(System.IO.Path.Combine(outputFolder, "neck-verification.txt"), lines);
+            File.WriteAllLines(System.IO.Path.Combine(outputFolder, "catalog-necks.csv"), rows); return result;
         }
 
         private static void CheckView(PuzzleArrowView view, PuzzleArrowData data, PuzzleConfig config, bool hint,
@@ -94,6 +94,10 @@ namespace ArrowSwarm.Modes.Editor
             Vector3 origin = body.GetPosition(0) - (Vector3)(Vector2)data.Points[data.Points.Count - 1];
             centered = Vector2.Distance(head.transform.position, origin + logical) < .0001f;
             Check(centered, "head sprite center is on its logical grid point");
+            Check(body.numCornerVertices == 8 && body.numCapVertices == 8,
+                "shaft uses the native round Defense corners and cap");
+            Check(Vector2.Distance(body.GetPosition(body.positionCount - 1), head.transform.position) < .0001f,
+                "shaft ends at the center of the Defense triangle");
             Vector3 direction = (Vector3)(Vector2)data.Direction;
             Vector3 delta = body.GetPosition(body.positionCount - 1) - body.GetPosition(body.positionCount - 2);
             tangent = delta.sqrMagnitude > .00000001f && Vector3.Dot(delta.normalized, direction) > .9999f;
@@ -120,7 +124,7 @@ namespace ArrowSwarm.Modes.Editor
 
         private static PuzzleArrowView Spawn(Scene scene)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/PuzzleArrow.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/ShapesArrow.prefab");
             var instance = UnityEngine.Object.Instantiate(prefab);
             SceneManager.MoveGameObjectToScene(instance, scene); return instance.GetComponent<PuzzleArrowView>();
         }

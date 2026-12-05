@@ -71,6 +71,13 @@ namespace ArrowSwarm.Modes.Editor
             complete.Select(50); complete.ExpandCatalog(50); complete.Complete(51, 3, 50);
             Require(complete.HighestLevel == 50 && complete.CurrentLevel == 50 && complete.TotalStars == 150 &&
                 complete.GetStars(51) == 0, "finishing fifty never unlocks fifty-one or grants extra stars");
+            Require(complete.ExpandCatalog(1000) && complete.HighestLevel == 51 &&
+                complete.CurrentLevel == 50 && complete.TotalStars == 150, "the old completed campaign unlocks shape 51");
+            Require(!complete.ExpandCatalog(1000), "thousand-level migration is idempotent");
+            for (int level = 51; level <= 1000; level++) complete.Complete(level, 3, 1000);
+            complete.Select(1001); complete.Complete(1001, 3, 1000);
+            Require(complete.CurrentLevel == 1000 && complete.HighestLevel == 1000 &&
+                complete.TotalStars == 3000 && complete.GetStars(1001) == 0, "campaign ends at 1000 with 3000 stars");
         }
 
         private static void Require(bool condition, string message)

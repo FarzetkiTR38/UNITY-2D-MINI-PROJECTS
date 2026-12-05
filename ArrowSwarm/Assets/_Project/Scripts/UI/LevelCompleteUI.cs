@@ -33,6 +33,7 @@ namespace ArrowSwarm.UI
         private Coroutine _fadeCoroutine;
         private Coroutine _starsCoroutine;
         private bool _isShowing;
+        private int _completedLevel;
 
         private void Awake() => AutoWire();
 
@@ -98,6 +99,7 @@ namespace ArrowSwarm.UI
             int level = LevelManager.Instance != null && LevelManager.Instance.CurrentParams.Level > 0
                 ? LevelManager.Instance.CurrentParams.Level
                 : (DataManager.Instance?.PlayerData?.currentLevel ?? 1);
+            _completedLevel = level;
 
             if (_titleText != null && string.IsNullOrEmpty(_titleText.text)) _titleText.text = "LEVEL\nCOMPLETED";
             if (_levelText != null) _levelText.text = $"Level {level} Cleared";
@@ -106,10 +108,7 @@ namespace ArrowSwarm.UI
             int starsEarned = Mathf.Clamp(currentLives, 0, 3);
 
             if (MapSceneController.ActiveTest == null)
-            {
-                DataManager.Instance?.SetLevelStars(level, starsEarned);
-                DataManager.Instance?.UnlockNextLevel(level);
-            }
+                DataManager.Instance?.CompleteDefenseLevel(level, starsEarned);
 
             // Animate popup open and sequence stars pop-in
             if (_canvasGroup != null)
@@ -196,10 +195,9 @@ namespace ArrowSwarm.UI
                 LevelManager.Instance?.NextLevel();
                 return;
             }
-            int currentLevel = DataManager.Instance?.PlayerData != null ? DataManager.Instance.PlayerData.currentLevel : 1;
             if (ArrowSwarm.Ads.AdManager.Instance != null)
             {
-                ArrowSwarm.Ads.AdManager.Instance.ShowInterstitialWithPacing(currentLevel, () => LevelManager.Instance?.NextLevel());
+                ArrowSwarm.Ads.AdManager.Instance.ShowInterstitialWithPacing(_completedLevel, () => LevelManager.Instance?.NextLevel());
             }
             else
             {

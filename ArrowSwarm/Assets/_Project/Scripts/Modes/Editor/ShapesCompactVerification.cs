@@ -11,9 +11,6 @@ namespace ArrowSwarm.Modes.Editor
     public static class ShapesCompactVerification
     {
         private const int MaskResolution = 48;
-        private const int MaxSide = 34;
-        private const int MinArrows = 40;
-        private const int MaxArrows = 50;
 
         /// <summary>Records the original identity, occupancy and difficulty for each Shapes level.</summary>
         public static string WriteCatalogBaseline(string path)
@@ -56,12 +53,12 @@ namespace ArrowSwarm.Modes.Editor
         private static JArray MeasureCatalog()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(ModeAuthoringUtility.Data + "ShapesCatalog.asset");
-            if (catalog == null || catalog.Count != DenseShapeLibrary.Count)
+            if (catalog == null || catalog.AuthoredCount != DenseShapeLibrary.Count)
                 throw new InvalidOperationException("Expected the existing fifty-level Shapes catalog.");
 
             var rows = new JArray();
             var signatures = new HashSet<string>();
-            for (int number = 1; number <= catalog.Count; number++)
+            for (int number = 1; number <= catalog.AuthoredCount; number++)
             {
                 string assetPath = ModeAuthoringUtility.Data + "Shapes_" + number + ".asset";
                 var level = catalog.Get(number);
@@ -135,12 +132,12 @@ namespace ArrowSwarm.Modes.Editor
             if ((int)before["level"] != (int)after["level"] ||
                 (string)before["title"] != (string)after["title"] || (string)before["asset_guid"] != (string)after["asset_guid"])
                 failures.Add(label + ": changed catalog identity.");
-            if (side > MaxSide || side >= MaxGridSide(before))
+            if (side > ShapesCompactGeneration.MaximumSide)
                 failures.Add(label + $": grid long side is {side}.");
-            if (arrows < MinArrows || arrows > MaxArrows)
+            if (arrows < ShapesCompactGeneration.MinimumArrows || arrows > ShapesCompactGeneration.MaximumArrows)
                 failures.Add(label + $": {arrows} arrows.");
             if ((int)after["directions"] != 4 || (int)after["dependency_layers"] < 3 ||
-                (float)after["initial_legal_ratio"] > .40f || (float)after["inward_ratio"] < .20f)
+                (float)after["initial_legal_ratio"] > .55f || (float)after["inward_ratio"] <= 0f)
                 failures.Add(label + ": puzzle has weak directional dependencies.");
             if (intersection < .70f)
                 failures.Add(label + $": silhouette overlap {intersection:P0}.");

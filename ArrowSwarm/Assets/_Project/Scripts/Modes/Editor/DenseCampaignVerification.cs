@@ -68,9 +68,9 @@ namespace ArrowSwarm.Modes.Editor
             foreach (string name in new[] { "ShapesCatalog", "ColorShiftCatalog" })
             {
                 var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(U.Data + name + ".asset");
-                Require(catalog != null && catalog.Count == DenseShapeLibrary.Count, name + ": expected 50 levels");
+                Require(catalog != null && catalog.AuthoredCount == DenseShapeLibrary.Count, name + ": expected 50 levels");
                 var signatures = new HashSet<string>(); var titles = new HashSet<string>();
-                for (int i = 0; i < catalog.Count; i++)
+                for (int i = 0; i < catalog.AuthoredCount; i++)
                 {
                     var level = catalog.Get(i + 1); var solved = AssertLevel(level, i);
                     Require(signatures.Add(GeometrySignature(level)), name + ": repeated layout");

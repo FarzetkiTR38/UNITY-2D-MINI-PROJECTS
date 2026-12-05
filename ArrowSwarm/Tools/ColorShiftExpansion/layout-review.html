@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arrow Swarm · Color Shift · Önce ve Sonra</title>
+<style>
+  :root{color-scheme:light;--bg:#f4f2eb;--ink:#18243c;--sub:#52617b;--paper:#fffdfa;--line:#d9dce5;--focus:#1d65d4}
+  :root[data-theme=dark]{color-scheme:dark;--bg:#0d1424;--ink:#e9edf9;--sub:#acbbd5;--paper:#172239;--line:#364561;--focus:#83b7ff}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+  main{max-width:1120px;margin:auto;padding:clamp(15px,4vw,48px)}h1{font-size:clamp(27px,4.5vw,48px);line-height:1.1;margin:0 0 6px}p{margin:.4rem 0;color:var(--sub)}
+  header,.controls,.pages,.splash{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .controls{justify-content:flex-start;margin:24px 0 14px}.controls label{display:flex;align-items:center;gap:8px}
+  button,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+  button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{color:var(--focus);border-color:var(--focus)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}input{width:117px}
+  .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  figure,.tile{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  figcaption{padding:10px 13px;font-size:14px;line-height:1.4}.compare strong{display:block}.compare small{color:var(--sub)}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+  .shot{display:block;background:var(--bg)}
+  .shot img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain}
+  .compare.unity{max-width:760px;margin-inline:auto}
+  [hidden]{display:none!important}
+  .pages{margin:22px 0 12px}.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  .tile{padding:0 0 7px;min-width:0;font-size:13px;text-align:center}.tile span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tile[aria-current=true]{border-color:var(--focus);color:var(--focus)}
+  .empty{display:none}.empty.visible{display:block}
+  @media(max-width:680px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.compare{gap:7px}figcaption{padding:8px}.controls{margin-top:14px}}
+</style>
+<main>
+  <header><div><h1>Color Shift · Önce ve sonra</h1><p id="summary">Unity bölüm verisinden çizilmiş 1.000 oynanış planı</p></div>
+    <div role="group" aria-label="Tema"><button id="light" aria-pressed="true">Açık</button> <button id="dark" aria-pressed="false">Koyu</button></div>
+  </header>
+  <div class="controls">
+    <div id="view-switch" role="group" aria-label="Görüntü türü" hidden><button id="game" type="button" aria-pressed="true">Oyun içi</button> <button id="plan" type="button" aria-pressed="false">Bölüm planı</button></div>
+    <label>Bölüm <input id="level" type="number" min="1" max="1000" value="1"></label>
+    <label>Renk <select id="colors"><option value="0">Tümü</option><option>2</option><option>3</option><option>4</option></select></label>
+    <button id="early" data-level="1">1</button><button id="three" data-level="101">101</button>
+    <button id="four" data-level="351">351</button><button id="final" data-level="1000">1000</button>
+  </div>
+  <h2 id="heading">Bölüm 1</h2>
+  <div class="compare">
+    <figure>
+      <a id="old-shot" class="shot" target="_blank" rel="noopener" hidden><img width="540" height="960"></a>
+      <canvas id="previous" width="720" height="720" aria-label="Önceki bölüm planı"></canvas>
+      <figcaption><strong>Önceki</strong><small id="old-info"></small></figcaption>
+    </figure>
+    <figure>
+      <a id="new-shot" class="shot" target="_blank" rel="noopener" hidden><img width="540" height="960"></a>
+      <canvas id="current" width="720" height="720" aria-label="Yeni bölüm planı"></canvas>
+      <figcaption><strong>Yeni</strong><small id="new-info"></small></figcaption>
+    </figure>
+  </div>
+  <div class="pages"><button id="back">← Önceki</button><span id="range" aria-live="polite"></span><button id="next">Sonraki →</button></div>
+  <div id="tiles" class="tiles"></div><p id="empty" class="empty">Bu filtrede bölüm yok.</p>
+</main>
+<script id="boards" type="application/json">__BOARD_DATA__</script>
+<script>
+const boards = JSON.parse(document.querySelector('#boards').textContent);
+const $ = id => document.getElementById(id);
+const pageSize = 18;
+let theme = 'light', picked = 1, page = 0, source = boards.unity ? 'game' : 'plan';
+const linear = channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+const srgb = channel => channel <= .0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - .055;
+const luminance = values => values[0] * .2126 + values[1] * .7152 + values[2] * .0722;
+const css = rgb => 'rgb(' + rgb.join(',') + ')';
+
+function themeInk(color, previous) {
+  let values = color.map(v => linear(v / 255));
+  const lightness = luminance(values);
+  const limit = theme === 'dark' ? (previous ? .55 : .34) : (previous ? .38 : .36);
+  if (theme === 'dark' && lightness < limit) {
+    const amount = (limit - lightness) / (1 - lightness);
+    values = values.map(v => v + (1 - v) * amount);
+  } else if (theme === 'light' && lightness > limit) {
+    values = values.map(v => v * limit / lightness);
+  }
+  return values.map(v => Math.round(srgb(v) * 255));
+}
+
+function draw(canvas, board, previous = false) {
+  const [w,h,,orientation,pigments,arrows] = board;
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  const colors = pigments.map(color => themeInk(color, previous));
+  const sides = pigments.length === 2 ? [0,1,0,1] : pigments.length === 3 ? [0,1,0,2] : [0,1,2,3];
+  const wallId = i => sides[(i - orientation + 4) & 3];
+  const wall = [0,1,2,3].map(i => colors[wallId(i)]);
+  const scale = size * .9 / (Math.max(w,h) + 1.2);
+  const left = (size-(w-1)*scale)/2, top = (size-(h-1)*scale)/2;
+  const x = v => left + v * scale, y = v => top + (h-1-v)*scale;
+  const l=x(-.9), r=x(w-.1), t=y(h-.1), b=y(-.9), rad=scale*.75;
+  ctx.fillStyle = theme === 'dark' ? '#101a2d' : '#f2eee3';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle = theme === 'dark' ? '#20324f' : '#fcfaf7';
+  ctx.beginPath();ctx.roundRect(l,t,r-l,b-t,rad);ctx.fill();
+  const segments = [
+    [l,t+rad,l,t,l+rad,t,r-rad,t,r,t,r,t+rad],
+    [r-rad,t,r,t,r,t+rad,r,b-rad,r,b,r-rad,b],
+    [r,b-rad,r,b,r-rad,b,l+rad,b,l,b,l,b-rad],
+    [l+rad,b,l,b,l,b-rad,l,t+rad,l,t,l+rad,t]
+  ];
+  const centers=[[(l+r)/2,t],[r,(t+b)/2],[(l+r)/2,b],[l,(t+b)/2]];
+  ctx.lineWidth=.30*scale;ctx.lineCap='round';ctx.lineJoin='round';
+  for (let i=0;i<4;i++) {
+    const [sx,sy,cx,cy,ax,ay,ex,ey,dx,dy,fx,fy]=segments[i];
+    const blend=ctx.createLinearGradient(sx,sy,fx,fy);
+    blend.addColorStop(0,css(wall[(i+3)&3]));blend.addColorStop(.065,css(wall[i]));
+    blend.addColorStop(.935,css(wall[i]));blend.addColorStop(1,css(wall[(i+1)&3]));
+    ctx.strokeStyle=blend;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(cx,cy,ax,ay);
+    ctx.lineTo(ex,ey);ctx.quadraticCurveTo(dx,dy,fx,fy);ctx.stroke();
+  }
+  for (let i=0;i<4;i++) mark(...centers[i], .27*scale, wall[i], wallId(i));
+  for (const [id,...path] of arrows) {
+    const color=colors[id], hx=x(path[0]), hy=y(path[1]);
+    const dx=path[0]-path[2],dy=path[3]-path[1];
+    const head=.58*scale, baseX=hx-dx*head*.91, baseY=hy-dy*head*.91;
+    ctx.strokeStyle=css(color);ctx.lineWidth=.28*scale;ctx.beginPath();
+    ctx.moveTo(x(path.at(-2)),y(path.at(-1)));
+    for(let k=path.length-4;k>=2;k-=2) ctx.lineTo(x(path[k]),y(path[k+1]));
+    ctx.lineTo(baseX,baseY);ctx.stroke();
+    ctx.fillStyle=css(color);ctx.beginPath();ctx.moveTo(hx,hy);
+    ctx.lineTo(baseX-dy*head*.48,baseY+dx*head*.48);ctx.lineTo(baseX+dy*head*.48,baseY-dx*head*.48);
+    ctx.closePath();ctx.fill();
+    mark(hx-dx*head*.64,hy-dy*head*.64,head*.38,color,id);
+  }
+
+  function mark(mx,my,width,color,id) {
+    ctx.fillStyle=luminance(color.map(v=>linear(v/255)))>.20?'#111a2a':'#fff';
+    ctx.beginPath();
+    const a=width*.35;
+    if(id===0){ctx.arc(mx,my,a,0,2*Math.PI);ctx.fill()}
+    else if(id===1){ctx.moveTo(mx,my-a);ctx.lineTo(mx+a,my);ctx.lineTo(mx,my+a);ctx.lineTo(mx-a,my);ctx.fill()}
+    else if(id===2){ctx.fillRect(mx-a,my-a,a*.58,a*2);ctx.fillRect(mx+a*.42,my-a,a*.58,a*2)}
+    else{ctx.fillRect(mx-a,my-a*.29,a*2,a*.58);ctx.fillRect(mx-a*.29,my-a,a*.58,a*2)}
+  }
+}
+
+function list() {
+  const filter = Number($('colors').value);
+  return boards.current.map((_,i) => i+1).filter(n => !filter || boards.current[n-1][4].length===filter);
+}
+function inspect(n) {
+  picked=n;$('level').value=n;$('heading').textContent='Bölüm '+n;
+  const old=boards.previous[n-1], now=boards.current[n-1];
+  const game = source === 'game';
+  document.querySelector('.compare').classList.toggle('unity', game);
+  $('old-shot').hidden = $('new-shot').hidden = !game;
+  $('previous').hidden = $('current').hidden = game;
+  if (game) {
+    const suffix = String(n).padStart(4,'0')+'-'+theme+'.jpg';
+    setShot('old-shot',boards.unity.before + suffix,'Önceki');
+    setShot('new-shot',boards.unity.after + suffix,'Yeni');
+  } else {
+    draw($('previous'),old,true);draw($('current'),now);
+  }
+  const details=b=>b[0]+' × '+b[1]+' hücre · '+b[4].length+' renk · '+b[5].length+' ok';
+  $('old-info').textContent=details(old);
+  $('new-info').textContent=details(now)+' · '+boards.turns[n-1]+' dönüş';
+  for(const tile of $('tiles').children) tile.setAttribute('aria-current', String(Number(tile.dataset.level)===n));
+}
+function setShot(id, url, version) {
+  const link = $(id), image = link.querySelector('img');
+  link.href = url;
+  image.alt = version + ' bölüm ' + picked + ' · ' + (theme === 'dark' ? 'Koyu' : 'Açık') + ' tema · Unity';
+  image.src = url;
+}
+function render() {
+  const levels=list(), offset=page*pageSize;
+  const shown=levels.slice(offset,offset+pageSize);
+  $('range').textContent=(offset+1)+'–'+(offset+shown.length)+' / '+levels.length;
+  $('back').disabled=page===0;$('next').disabled=offset+shown.length>=levels.length;
+  $('empty').classList.toggle('visible',!shown.length);$('tiles').replaceChildren();
+  for(const n of shown) {
+    const tile=document.createElement('button'), mini=document.createElement('canvas'), caption=document.createElement('span');
+    tile.className='tile';tile.dataset.level=n;tile.type='button';
+    mini.width=mini.height=150;mini.setAttribute('aria-hidden','true');
+    caption.textContent=n+' · '+boards.current[n-1][4].length+' renk';
+    tile.append(mini,caption);$('tiles').append(tile);draw(mini,boards.current[n-1]);
+    tile.onclick=()=>{inspect(n);if(innerWidth<681)$('heading').scrollIntoView({block:'nearest'})};
+  }
+  inspect(picked);
+}
+function jump(n) {
+  if(!Number.isInteger(n)||n<1||n>boards.current.length)return;
+  let levels=list();
+  if(!levels.includes(n)){$('colors').value='0';levels=list()}
+  picked=n;page=Math.floor(levels.indexOf(n)/pageSize);render();
+}
+$('level').onchange=()=>jump(Number($('level').value));
+$('colors').onchange=()=>{page=0;picked=list()[0];render()};
+for(const button of document.querySelectorAll('[data-level]')) button.onclick=()=>jump(Number(button.dataset.level));
+$('back').onclick=()=>{page--;picked=list()[page*pageSize];render()};
+$('next').onclick=()=>{page++;picked=list()[page*pageSize];render()};
+for(const value of ['light','dark']) $(value).onclick=()=>{
+  theme=value;document.documentElement.dataset.theme=value;
+  for(const t of ['light','dark'])$(t).setAttribute('aria-pressed',String(t===value));
+  render();
+};
+if (boards.unity) {
+  $('view-switch').hidden = false;
+  $('summary').textContent = '1.000 bölüm · Açık ve koyu Unity oyun içi çekimleri';
+  for (const view of ['game','plan']) $(view).onclick=()=>{
+    source=view;
+    $('game').setAttribute('aria-pressed',String(view==='game'));
+    $('plan').setAttribute('aria-pressed',String(view==='plan'));
+    inspect(picked);
+  };
+}
+render();
+</script>
+</html>

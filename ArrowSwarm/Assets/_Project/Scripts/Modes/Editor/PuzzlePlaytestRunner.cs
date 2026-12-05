@@ -3,6 +3,7 @@ namespace ArrowSwarm.Modes.Editor
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using ArrowSwarm.Puzzle;
     using UnityEditor;
     using UnityEngine;
@@ -32,6 +33,35 @@ namespace ArrowSwarm.Modes.Editor
         /// <summary>Replays the complete campaign without duplicating the existing hundred gameplay images.</summary>
         public static void BeginWithoutCaptures(string reportFolder)
             => StartAt(reportFolder, false);
+
+        /// <summary>Returns distinct blocked arrows on a fresh board, longest visible bounce first.</summary>
+        internal static int[] InitialBlockedShots(PuzzleSession session)
+        {
+            var level = session.Level;
+            var removed = new bool[level.Arrows.Count];
+            float Travel(int index)
+            {
+                var arrow = level.Arrows[index];
+                int wall = arrow.Direction.x > 0 ? level.Width - 1 - arrow.Head.x : arrow.Direction.x < 0 ? arrow.Head.x :
+                    arrow.Direction.y > 0 ? level.Height - 1 - arrow.Head.y : arrow.Head.y;
+                return Mathf.Min(PuzzleRules.ObstacleDistance(level, removed, index), wall + session.Config.WallOffset);
+            }
+            return Enumerable.Range(0, removed.Length)
+                .Where(index => !PuzzleRules.CanRemove(level, removed, index, session.Orientation))
+                .OrderByDescending(Travel).ToArray();
+        }
+
+        /// <summary>Loads a fresh real board with enough different blocked arrows to lose the attempt.</summary>
+        internal static int[] LoadLossFixture(PuzzleSession session)
+        {
+            for (int number = 1; number <= session.LevelCount; number++)
+            {
+                session.LoadLevel(number);
+                int[] blocked = InitialBlockedShots(session);
+                if (blocked.Length >= session.Lives) return blocked;
+            }
+            throw new InvalidOperationException(session.Mode + ": no board with enough distinct blocked arrows.");
+        }
 
         private static void StartAt(string captureFolder, bool captureScreenshots)
         {
@@ -124,7 +154,7 @@ namespace ArrowSwarm.Modes.Editor
                 if (_step >= _solution.Steps.Count && session.HasActiveShots) return;
                 Require(_step < _solution.Steps.Count, "witness exhausted before runtime win");
                 int action = _solution.Steps[_step++];
-                if (action < 0) session.Rotate(1); else session.Fire(action);
+                if (action < 0) session.Rotate(PuzzleSolver.TurnDirection(action)); else session.Fire(action);
                 if (_stage == 0) { _stage = 1; session.Pause(true); _pauseUntil = now + .2; }
             }
             catch (Exception exception) { Finish("FAIL: " + exception.Message); Debug.LogException(exception); }

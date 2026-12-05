@@ -13,3 +13,5 @@ New previews: save their HTML and relative media under either discovery director
 Current video series files are present and independent encoded checks pass; its final browser/delivery checkpoint is tracked separately in `ArrowSwarm_Marketing/05_Reels/DEFENSE_SERIES_01.md`. Creating the hub does not claim that pending video delivery work has been completed.
 
 The [Defense scenery atlas](http://127.0.0.1:8200/#%2Fcaptures%2FDefenseSceneryApproval%2Findex.html) shows native Unity gameplay for all 31 revised backgrounds. [Verification record](DEFENSE_SCENERY_ATLAS.md)
+
+The arrow tap gallery shows the actual contact points and before/after Unity frames for all three modes. [Gallery](http://127.0.0.1:8200/#%2Fcaptures%2FArrowTouchReview%2Findex.html) · [Verification record](../Docs/ARROW_TOUCH_REVIEW.md)

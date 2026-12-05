@@ -28,30 +28,44 @@ namespace ArrowSwarm.Puzzle
                 return FindNearestTouchTarget(world, rocketRadius, useRenderedHead: true);
             }
 
+            if (!RocketArmed)
+            {
+                int painted = FindNearestTouchTarget(world, float.PositiveInfinity, paintedOnly: true);
+                if (painted >= 0) return painted;
+            }
+
             float radius = TapGesture.ArrowTargetRadius(spacing, fingerTolerance);
             int target = -1;
-            if (_cellOwners.TryGetValue(world.WorldToPoint(spacing, _boardOrigin), out int owner) &&
-                !_removed[owner] && !_inFlight[owner]) target = owner;
+            if (_cellOwners.TryGetValue(world.WorldToPoint(spacing, _boardOrigin), out int owner) && !_removed[owner])
+            {
+                // A returning arrow still owns its cells. A repeat tap cannot spill into a neighboring path.
+                if (_inFlight[owner]) return -1;
+                target = owner;
+            }
             if (target < 0) target = FindNearestTouchTarget(world, radius);
-            if (target < 0 || RocketArmed || _views[target].ContainsCenteredHead(world)) return target;
+            if (target < 0 || RocketArmed || PuzzleRules.CanRemove(Level, _removed, target, Orientation)) return target;
 
-            float distance = _views[target].DistanceToPath(world);
-            float neighborRadius = TapGesture.ArrowNeighborRadius(spacing, fingerTolerance, radius, distance);
-            if (neighborRadius <= 0f || PuzzleRules.CanRemove(Level, _removed, target, Orientation)) return target;
-
-            int neighbor = FindNearestTouchTarget(world, neighborRadius, fireableOnly: true);
+            int neighbor = FindNearestTouchTarget(world, spacing, blockedOwner: target);
             return neighbor >= 0 ? neighbor : target;
         }
 
-        private int FindNearestTouchTarget(Vector2 world, float radius, bool fireableOnly = false, bool useRenderedHead = false)
+        private int FindNearestTouchTarget(Vector2 world, float radius, bool useRenderedHead = false,
+            bool paintedOnly = false, int blockedOwner = -1)
         {
+            Vector2 ownerPoint = blockedOwner < 0 ? default : _views[blockedOwner].ClosestOnPath(world);
+            float bestSqr = radius * radius;
             int best = -1;
             for (int i = 0; i < _views.Length; i++)
             {
-                if (_removed[i] || _inFlight[i]) continue;
-                float distance = useRenderedHead ? _views[i].DistanceTo(world) : _views[i].DistanceToPath(world);
-                if (distance >= radius || (fireableOnly && !PuzzleRules.CanRemove(Level, _removed, i, Orientation))) continue;
-                radius = distance;
+                var view = _views[i];
+                if (_removed[i] || _inFlight[i] || (paintedOnly && !view.ContainsPaint(world))) continue;
+                Vector2 closest = view.ClosestOnPath(world);
+                float distance = (world - closest).sqrMagnitude;
+                if (useRenderedHead) distance = view.DistanceToWithHead(world, distance);
+                if (distance >= bestSqr || (blockedOwner >= 0 &&
+                    (!ArrowTouchGeometry.IsBetweenNeighbors(world, ownerPoint, closest, 1f) ||
+                    !PuzzleRules.CanRemove(Level, _removed, i, Orientation)))) continue;
+                bestSqr = distance;
                 best = i;
             }
             return best;

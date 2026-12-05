@@ -5,6 +5,7 @@ Shader "ArrowSwarm/UI/DefenseHudPalette"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _RimPalette ("Rim Hue / Saturation", Vector) = (0.58,0.8,0,0)
+        _RimSoftening ("Rim Softening", Range(0,1)) = 0
         _InkPalette ("Ink Hue / Saturation", Vector) = (0.66,0.95,0,0)
         _PauseArtwork ("Pause Artwork", Float) = 0
         _DarkFill ("Dark Appearance", Float) = 0
@@ -42,7 +43,7 @@ Shader "ArrowSwarm/UI/DefenseHudPalette"
             sampler2D _MainTex;
             fixed4 _Color, _TextureSampleAdd;
             float4 _ClipRect, _RimPalette, _InkPalette;
-            half _PauseArtwork, _DarkFill;
+            half _PauseArtwork, _DarkFill, _RimSoftening;
 
             v2f vert(appdata v)
             {
@@ -88,14 +89,27 @@ Shader "ArrowSwarm/UI/DefenseHudPalette"
                 half colored = smoothstep(0.40, 0.49, hsv.x) * (1 - smoothstep(0.72, 0.77, hsv.x))
                     * smoothstep(0.08, 0.31, hsv.y) * smoothstep(0.12, 0.28, hsv.z);
                 half panelInterior = InsideRoundRect(i.localUV, half2(0.467, 0.33), half2(0.07, 0.22));
-                half pauseBars = _PauseArtwork * InsideRoundRect(i.localUV, half2(0.28, 0.34), half2(0.12, 0.14))
-                    * smoothstep(0.58, 0.66, hsv.x);
+                half pauseInterior = InsideRoundRect(i.localUV, half2(0.28, 0.34), half2(0.12, 0.14));
+                half pauseBars = _PauseArtwork * pauseInterior * smoothstep(0.58, 0.66, hsv.x);
                 half2 palette = lerp(_RimPalette.xy, _InkPalette.xy, pauseBars);
                 half hue = frac(palette.x + (hsv.x - lerp(0.59, 0.66, pauseBars)) * 0.24);
                 half saturation = hsv.y * (0.52 + palette.y * 0.24);
                 half value = saturate(hsv.z * lerp(0.93, 0.75, pauseBars) + 0.012);
                 rgb = lerp(rgb, ToRgb(half3(hue, saturation, value)),
                     colored * lerp(1 - panelInterior, 1, _PauseArtwork));
+
+                if (_RimSoftening > 0)
+                {
+                    // Lift the darkest channel slightly while dimming colored chrome.
+                    // Neutral highlights, the panel fill and the pause glyph retain their artwork.
+                    half peak = max(rgb.r, max(rgb.g, rgb.b));
+                    half chroma = peak - min(rgb.r, min(rgb.g, rgb.b));
+                    half tint = saturate((chroma / max(peak, 0.001) - 0.09) / 0.14);
+                    half bright = saturate((peak - 0.48) / 0.18);
+                    half rim = colored * lerp(1 - panelInterior, 1 - pauseInterior, _PauseArtwork);
+                    half3 softened = lerp(rgb, peak.xxx, 0.60 * _RimSoftening) * (1 - _RimSoftening);
+                    rgb = lerp(rgb, softened, rim * tint * bright);
+                }
 
                 half3 darkPanel = ToRgb(half3(_RimPalette.x, 0.25, lerp(0.19, 0.32, i.localUV.y)));
                 half pale = 1 - smoothstep(0.35, 0.70, hsv.y);

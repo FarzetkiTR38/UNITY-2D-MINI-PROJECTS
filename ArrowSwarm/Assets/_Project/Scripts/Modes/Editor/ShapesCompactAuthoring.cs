@@ -21,7 +21,7 @@ namespace ArrowSwarm.Modes.Editor
 
         /// <summary>Starts the production compact catalog authoring pass.</summary>
         [MenuItem("Arrow Swarm/Puzzles/Build Compact 50 Shapes")]
-        public static void Begin() => Begin("Captures/UIRollout/Nov10/ShapesAuthoring");
+        public static void Begin() => Begin("Captures/ShapesDetail/authoring");
 
         /// <summary>Generates one in-memory candidate per editor update, then updates the existing assets.</summary>
         public static void Begin(string reportFolder)
@@ -32,10 +32,10 @@ namespace ArrowSwarm.Modes.Editor
                 throw new ArgumentException("Specify an authoring report folder.", nameof(reportFolder));
 
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(ModeAuthoringUtility.Data + "ShapesCatalog.asset");
-            if (catalog == null || catalog.Count != DenseShapeLibrary.Count)
+            if (catalog == null || catalog.AuthoredCount != DenseShapeLibrary.Count)
                 throw new InvalidOperationException("Expected the existing 50-level Shapes catalog.");
 
-            var originals = new PuzzleLevel[catalog.Count];
+            var originals = new PuzzleLevel[catalog.AuthoredCount];
             for (int i = 0; i < originals.Length; i++)
             {
                 originals[i] = AssetDatabase.LoadAssetAtPath<PuzzleLevel>(ModeAuthoringUtility.Data + "Shapes_" + (i + 1) + ".asset");

@@ -56,7 +56,7 @@ namespace ArrowSwarm.Modes.Editor
             {
                 if (session.Remaining <= 1) break;
                 Check(session.Preview && session.Idle, session.Mode + ": real witness action starts idle in preview");
-                if (action < 0) session.Rotate(1); else session.Fire(action);
+                if (action < 0) session.Rotate(PuzzleSolver.TurnDirection(action)); else session.Fire(action);
                 if (action < 0) yield return (Func<bool>)(() => session.Ready || session.Won || session.Lost);
                 else yield return (Func<bool>)(() => !session.HasActiveShots && (session.Idle || session.Won || session.Lost));
                 Check(!session.Won && !session.Lost, session.Mode + ": witness preserves last arrow for Rocket");

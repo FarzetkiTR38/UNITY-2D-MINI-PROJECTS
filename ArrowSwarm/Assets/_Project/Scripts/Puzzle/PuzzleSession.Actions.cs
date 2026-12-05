@@ -15,22 +15,29 @@ namespace ArrowSwarm.Puzzle
         public void Fire(int index)
         {
             if (!Ready || index < 0 || index >= _removed.Length || _removed[index] || _inFlight[index]) return;
+            if (index == _lastBlockedArrow) return;
+            float obstacle = PuzzleRules.ObstacleDistance(Level, _removed, index);
+            if (_mode == GameModeId.Shapes && !float.IsPositiveInfinity(obstacle))
+            {
+                if (_knownBlocked[index]) return;
+                _knownBlocked[index] = true;
+            }
             RocketArmed = false;
             ConsumeHintArrow(index);
             for (int i = 0; i < _views.Length; i++) if (!_removed[i] && !_inFlight[i]) _views[i].Highlight(false);
             RestoreHintHighlight();
             _inFlight[index] = true; _activeShots++;
-            StartCoroutine(Shot(index));
+            StartCoroutine(Shot(index, obstacle));
             Notify();
         }
 
-        private IEnumerator Shot(int index)
+        private IEnumerator Shot(int index, float obstacle)
         {
             int version = _version;
             var arrow = Level.Arrows[index]; var view = _views[index];
-            float obstacle = PuzzleRules.ObstacleDistance(Level, _removed, index);
             bool match = PuzzleRules.MatchesWall(Level, index, Orientation);
             bool blocked = !float.IsPositiveInfinity(obstacle) || !match;
+            if (_mode == GameModeId.ColorShift) _lastBlockedArrow = blocked ? index : -1;
             float wallDistance = arrow.Direction.x > 0 ? Level.Width - 1 - arrow.Head.x : arrow.Direction.x < 0 ? arrow.Head.x : arrow.Direction.y > 0 ? Level.Height - 1 - arrow.Head.y : arrow.Head.y;
             float distance = blocked ? Mathf.Max(.1f, Mathf.Min(obstacle - _config.StrokeWidth, wallDistance + _config.WallOffset - _config.StrokeWidth) - view.HeadForwardOffset)
                 : wallDistance + view.Length + _config.WallOffset + _config.HeadSize;
@@ -60,9 +67,11 @@ namespace ArrowSwarm.Puzzle
         public void Rotate(int direction)
         {
             if (!Ready || _mode != GameModeId.ColorShift || Turns <= 0) return;
+            _lastBlockedArrow = -1;
             ConsumeHintRotation();
             RocketArmed = false;
-            _busy = true; Turns--; Orientation ^= 1; Notify();
+            _busy = true; Turns--; Orientation = PuzzleRules.Rotate(Level, Orientation, direction); Notify();
+            HapticManager.TriggerLight();
             StartCoroutine(Turn(direction));
         }
         private IEnumerator Turn(int direction)
@@ -118,7 +127,7 @@ namespace ArrowSwarm.Puzzle
             int action = solution.Steps[0];
             RememberHintSuggestion(action);
             if (CanUseRewards) DataManager.Instance.ModifyTipCount(-1);
-            SetMessage(action < 0 ? "puzzle_hint_rotate" : "puzzle_hint_arrow");
+            SetMessage(HintMessage(action));
             if (action >= 0) _views[action].Highlight(true);
             AudioManager.Instance?.PlaySkillTips(); Notify();
         }

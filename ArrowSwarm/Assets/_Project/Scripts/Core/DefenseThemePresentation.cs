@@ -20,6 +20,7 @@ namespace ArrowSwarm.Core
         [SerializeField] private Shader _hudPaletteShader;
 
         private static readonly int RimPalette = Shader.PropertyToID("_RimPalette");
+        private static readonly int RimSoftening = Shader.PropertyToID("_RimSoftening");
         private static readonly int InkPalette = Shader.PropertyToID("_InkPalette");
         private static readonly int PauseArtwork = Shader.PropertyToID("_PauseArtwork");
         private static readonly int DarkFill = Shader.PropertyToID("_DarkFill");
@@ -181,6 +182,7 @@ namespace ArrowSwarm.Core
             Color.RGBToHSV(_theme.Rim, out float rimHue, out float rimSat, out _);
             Color.RGBToHSV(_theme.Ink, out float inkHue, out float inkSat, out _);
             material.SetVector(RimPalette, new Vector4(rimHue, rimSat, 0f, 0f));
+            material.SetFloat(RimSoftening, _theme.RimSoftening);
             material.SetVector(InkPalette, new Vector4(inkHue, inkSat, 0f, 0f));
             material.SetFloat(DarkFill, 0f);
         }

@@ -71,7 +71,11 @@ namespace ArrowSwarm.Modes.Editor
                 Tune("_rocketCharges", 2); Tune("_rocketDuration", .6f); Tune("_rotationDuration", 1f);
                 BindConfig(_session, _testConfig); _session.Retry();
                 yield return RocketChecks(_session);
-                if (mode == GameModeId.ColorShift) yield return FrameChecks(_session);
+                if (mode == GameModeId.ColorShift)
+                {
+                    yield return ColorShiftRepeatChecks(_session);
+                    yield return FrameChecks(_session);
+                }
                 yield return RecoveryAndFlightChecks(_session);
                 if (mode == GameModeId.Shapes) yield return RapidFireChecks(_session);
                 yield return LastArrowRocket(_session);

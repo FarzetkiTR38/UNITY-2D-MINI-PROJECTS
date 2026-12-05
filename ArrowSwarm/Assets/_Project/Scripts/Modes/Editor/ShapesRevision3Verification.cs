@@ -57,7 +57,11 @@ namespace ArrowSwarm.Modes.Editor
 
         /// <summary>Stops verification and restores player data, theme, config and runtime settings.</summary>
         [MenuItem("Arrow Swarm/Puzzles/Cancel Revision3 Verification")]
-        public static void Cancel() { if (_running) Finish("ABORT: cancelled after " + Results.Count + " levels"); }
+        public static void Cancel()
+        {
+            if (_expansionRunning) EndExpansion("ABORT: paused at Shapes " + _level);
+            else if (_running) Finish("ABORT: cancelled after " + Results.Count + " levels");
+        }
 
         private static void Tick()
         {
@@ -73,7 +77,7 @@ namespace ArrowSwarm.Modes.Editor
                 if (_initializing)
                 {
                     _initializing = false; Accelerate(session);
-                    Require(Field<PuzzleCatalog>(session, "_catalog").Count == 50, "expected fifty Shapes");
+                    Require(Field<PuzzleCatalog>(session, "_catalog").AuthoredCount == 50, "expected fifty original Shapes");
                 }
                 Require(!session.Lost, "solution witness lost a life");
                 if (session.Won) { CompleteLevel(session, now); return; }

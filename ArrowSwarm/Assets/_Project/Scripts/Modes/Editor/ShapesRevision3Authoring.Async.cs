@@ -19,7 +19,7 @@ namespace ArrowSwarm.Modes.Editor
         {
             if (_building || Application.isPlaying) throw new InvalidOperationException("Stop Play Mode and any existing Shapes build first.");
             var catalog = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>(ModeAuthoringUtility.Data + "ShapesCatalog.asset");
-            if (catalog == null || catalog.Count != 50) throw new InvalidOperationException("Expected the existing fifty-level Shapes catalog.");
+            if (catalog == null || catalog.AuthoredCount != 50) throw new InvalidOperationException("Expected the existing fifty-level Shapes catalog.");
             AssetDatabase.ReleaseCachedFileHandles();
             _pendingTargets = new PuzzleLevel[50]; _pendingLevels = new PuzzleLevel[50];
             for (int i = 0; i < 50; i++)

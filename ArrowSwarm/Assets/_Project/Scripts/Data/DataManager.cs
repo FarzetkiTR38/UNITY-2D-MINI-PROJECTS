@@ -72,6 +72,26 @@ namespace ArrowSwarm.Data
             LogDebug("Player data saved (and backed up).");
         }
 
+        internal bool CanAutoSave => !_mapTestSession && _autoSaveOnChange && _playerData != null;
+
+        internal bool CanSyncPlayGamesProgress => CanAutoSave;
+
+        internal bool AcceptPlayGamesProgress(string owner, PlayGamesProgress progress)
+        {
+            if (!CanSyncPlayGamesProgress || string.IsNullOrEmpty(owner)) return false;
+            bool newOwner = string.IsNullOrEmpty(_playerData.playGamesProgressOwner);
+            if (!newOwner && _playerData.playGamesProgressOwner != owner) return false;
+            _playerData.playGamesProgressOwner = owner;
+            bool changed = JsonUtility.ToJson(PlayGamesProgress.Capture(_playerData)) != JsonUtility.ToJson(progress);
+            if (changed)
+            {
+                progress.Apply(_playerData);
+                NotifyAndSave(false);
+            }
+            else if (newOwner) Save();
+            return true;
+        }
+
         /// <summary>
         /// Loads player data from local storage. Recovers from backup if primary save was damaged.
         /// </summary>
@@ -191,9 +211,28 @@ namespace ArrowSwarm.Data
             return _playerData.GetStarsForLevel(level);
         }
 
+        /// <summary>Records a Defense win and advances the saved selection before the player leaves the result.</summary>
+        public void CompleteDefenseLevel(int level, int stars)
+        {
+            if (_playerData == null || level < 1) return;
+
+            StoreBestDefenseStars(level, stars);
+            int nextLevel = level + 1;
+            _playerData.highestLevel = Mathf.Max(_playerData.highestLevel, nextLevel);
+            if (_playerData.currentLevel == level)
+                _playerData.currentLevel = nextLevel;
+            NotifyAndSave();
+        }
+
         public void SetLevelStars(int level, int stars)
         {
             if (_playerData == null) return;
+            StoreBestDefenseStars(level, stars);
+            NotifyAndSave();
+        }
+
+        private void StoreBestDefenseStars(int level, int stars)
+        {
             if (_playerData.levelStars == null) 
                 _playerData.levelStars = new System.Collections.Generic.List<LevelStarData>();
 
@@ -216,8 +255,6 @@ namespace ArrowSwarm.Data
 
             if (!found)
                 _playerData.levelStars.Add(new LevelStarData { level = level, stars = stars });
-
-            NotifyAndSave();
         }
 
         /// <summary>
@@ -466,6 +503,8 @@ namespace ArrowSwarm.Data
             {
                 PlayerPrefs.DeleteKey(SAVE_KEY);
                 PlayerPrefs.DeleteKey(BACKUP_KEY);
+                PlayerPrefs.DeleteKey(DefenseBoardStore.PreferenceKey);
+                if (LevelManager.HasInstance) LevelManager.Instance.ClearSavedBoard();
             }
             _playerData = PlayerData.CreateDefault();
             Save();
